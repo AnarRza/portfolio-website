@@ -1,33 +1,20 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Tiered packages with monthly/yearly toggle for commercial clarity.
-// ⚡ DESIGN DECISION: Data from `/api/public/marketing` → `pricing_tiers` (DB or `data/pricing.json`).
-// ♿ ACCESSIBILITY: Toggle as `role="switch"` pattern via two `button`s; highlighted tier has `aria-current`.
+// 🔍 Pricing — SiteConfig `pricing.tiers` (server-resolved).
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
+import type { PricingDoc, PricingTier } from "@/lib/marketing/default-home-data";
+import { DEFAULT_PRICING } from "@/lib/marketing/default-home-data";
+
 type L = { az?: string; en?: string; ru?: string };
 
 type FeatureRow = { az: string; en: string; ru: string; included: boolean };
-
-type Tier = {
-  id: string;
-  name: L;
-  description: L;
-  priceMonthly: number | null;
-  priceYearly: number | null;
-  customLabel?: L;
-  features: FeatureRow[];
-  cta: L;
-  ctaUrl?: string;
-  highlighted?: boolean;
-  badge?: L;
-};
 
 function loc(o: L | undefined, locale: string): string {
   if (!o) return "";
@@ -40,30 +27,18 @@ function locFeat(f: FeatureRow, locale: string): string {
   return f.az;
 }
 
-export default function Pricing() {
+export default function Pricing({ doc }: { doc: PricingDoc }) {
   const locale = useLocale();
   const [yearly, setYearly] = useState(false);
-  const [doc, setDoc] = useState<{
-    tiers?: Tier[];
-    yearlyDiscount?: number;
-    currency?: string;
-  } | null>(null);
   const revealRef = useScrollReveal<HTMLDivElement>({});
 
-  useEffect(() => {
-    fetch("/api/public/marketing")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((b: { pricing_tiers?: typeof doc } | null) => {
-        if (b?.pricing_tiers) setDoc(b.pricing_tiers);
-      })
-      .catch(() => {});
-  }, []);
-
-  const tiers = doc?.tiers ?? [];
-  if (tiers.length === 0) return null;
-
-  const currency = doc?.currency ?? "€";
-  const disc = typeof doc?.yearlyDiscount === "number" ? doc.yearlyDiscount : 0.2;
+  const tiers =
+    doc.tiers?.length > 0 ? doc.tiers : DEFAULT_PRICING.tiers;
+  const currency = doc.currency ?? DEFAULT_PRICING.currency ?? "€";
+  const disc =
+    typeof doc.yearlyDiscount === "number"
+      ? doc.yearlyDiscount
+      : DEFAULT_PRICING.yearlyDiscount ?? 0.2;
 
   const period =
     locale === "en" ? "/mo" : locale === "ru" ? "/мес" : "/ay";
@@ -120,7 +95,7 @@ export default function Pricing() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {tiers.map((tier) => {
+            {tiers.map((tier: PricingTier) => {
               const raw = tier.ctaUrl?.trim() || "/contact";
               const href = /^https?:\/\//i.test(raw)
                 ? raw
@@ -137,7 +112,7 @@ export default function Pricing() {
                 const show = yearly ? monthlyEquiv : base;
                 priceLabel = `${currency}${show}${yearly ? period : period}`;
               } else {
-                priceLabel = loc(tier.customLabel, locale) || "—";
+                priceLabel = loc(tier.customLabel as L | undefined, locale) || "—";
               }
 
               return (
@@ -150,16 +125,16 @@ export default function Pricing() {
                   }`}
                   aria-current={tier.highlighted ? "true" : undefined}
                 >
-                  {tier.badge && loc(tier.badge, locale) ? (
+                  {tier.badge && loc(tier.badge as L, locale) ? (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--ds-color-accent)] px-3 py-0.5 text-xs font-bold text-[var(--ds-color-accent-fg)]">
-                      {loc(tier.badge, locale)}
+                      {loc(tier.badge as L, locale)}
                     </span>
                   ) : null}
                   <h3 className="text-lg font-bold text-[var(--color-primary)] dark:text-white">
-                    {loc(tier.name, locale)}
+                    {loc(tier.name as L, locale)}
                   </h3>
                   <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                    {loc(tier.description, locale)}
+                    {loc(tier.description as L, locale)}
                   </p>
                   <p className="mt-4 text-3xl font-bold tabular-nums text-[var(--color-primary)] dark:text-white">
                     {priceLabel}
@@ -174,7 +149,7 @@ export default function Pricing() {
                     </p>
                   ) : null}
                   <ul className="mt-6 flex flex-1 flex-col gap-2 text-sm">
-                    {tier.features.map((f, i) => (
+                    {(tier.features as FeatureRow[]).map((f, i) => (
                       <li key={i} className="flex gap-2">
                         <span className={f.included ? "text-emerald-600" : "text-slate-300"}>
                           {f.included ? "✓" : "✗"}
@@ -199,7 +174,7 @@ export default function Pricing() {
                         : "border-2 border-[#E2E8F0] text-[var(--color-primary)] dark:border-slate-600 dark:text-white"
                     }`}
                   >
-                    {loc(tier.cta, locale)}
+                    {loc(tier.cta as L, locale)}
                   </Link>
                 </div>
               );

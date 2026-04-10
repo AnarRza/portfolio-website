@@ -1,30 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 
-type L = { az: string; en: string; ru: string };
+type L = { az?: string; en?: string; ru?: string };
 
 type FaqCategory = "services" | "payment" | "timelines";
 
-interface FAQItem {
+export interface FAQItemInput {
   id: number;
   question: L;
   answer: L;
-  enabled: boolean;
-  order: number;
-  category?: FaqCategory;
-}
-
-interface FAQData {
-  title?: L;
-  subtitle?: L;
-  items?: FAQItem[];
+  enabled?: boolean;
+  order?: number;
+  category?: string;
 }
 
 function loc(obj: L | undefined, locale: string): string {
   if (!obj) return "";
-  return obj[locale as keyof L] ?? obj.az ?? "";
+  return obj[locale as keyof L] ?? obj.az ?? obj.en ?? obj.ru ?? "";
 }
 
 const TAB_DEF: {
@@ -39,10 +33,7 @@ const TAB_DEF: {
   { id: "timelines", az: "Müddətlər", en: "Timelines", ru: "Сроки" },
 ];
 
-function tabLabel(
-  id: FaqCategory | "all",
-  locale: string,
-): string {
+function tabLabel(id: FaqCategory | "all", locale: string): string {
   const row = TAB_DEF.find((t) => t.id === id);
   if (!row) return "";
   return locale === "en" ? row.en : locale === "ru" ? row.ru : row.az;
@@ -53,25 +44,25 @@ function normalizeCategory(c?: string): FaqCategory {
   return "services";
 }
 
-export default function FAQ() {
+export default function FAQ({
+  items: itemsProp,
+  title,
+  subtitle,
+}: {
+  items: FAQItemInput[];
+  title?: L;
+  subtitle?: L;
+}) {
   const locale = useLocale();
-  const [data, setData] = useState<FAQData | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [tab, setTab] = useState<FaqCategory | "all">("all");
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    fetch("/api/faq")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: FAQData | null) => {
-        if (d) setData(d);
-      })
-      .catch(() => {});
-  }, []);
-
-  const baseItems =
-    data?.items?.filter((i) => i.enabled).sort((a, b) => a.order - b.order) ??
-    [];
+  const baseItems = useMemo(() => {
+    return (itemsProp ?? [])
+      .filter((i) => i.enabled !== false)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }, [itemsProp]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -84,8 +75,6 @@ export default function FAQ() {
     });
   }, [baseItems, tab, query, locale]);
 
-  if (!data || baseItems.length === 0) return null;
-
   const searchPlaceholder =
     locale === "en"
       ? "Search questions…"
@@ -93,18 +82,35 @@ export default function FAQ() {
         ? "Поиск по вопросам…"
         : "Suallarda axtar…";
 
+  const heading =
+    loc(title, locale) ||
+    (locale === "en" ? "FAQ" : locale === "ru" ? "Вопросы" : "Tez-tez verilən suallar");
+
+  if (baseItems.length === 0) {
+    return (
+      <section id="faq" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20 px-4 dark:border-slate-800 dark:bg-zinc-900/40">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-10 text-center dark:border-slate-600 dark:bg-zinc-900">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{heading}</h2>
+          <p className="mt-2 text-gray-600 dark:text-gray-300">
+            {locale === "en"
+              ? "FAQ entries will show here once configured."
+              : locale === "ru"
+                ? "FAQ появится после настройки."
+                : "FAQ admin-dən əlavə olunduqda burada görünəcək."}
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="faq" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20 px-4 dark:border-slate-800 dark:bg-zinc-900/40">
       <div className="mx-auto max-w-3xl">
         <div className="mb-10 text-center">
-          <h2 className="mb-3 text-4xl font-bold text-gray-900 dark:text-white">
-            {loc(data?.title, locale) || "Tez-tez verilən suallar"}
-          </h2>
-          {data?.subtitle && (
-            <p className="text-lg text-gray-600 dark:text-gray-300">
-              {loc(data.subtitle, locale)}
-            </p>
-          )}
+          <h2 className="mb-3 text-4xl font-bold text-gray-900 dark:text-white">{heading}</h2>
+          {(subtitle && loc(subtitle, locale)) ? (
+            <p className="text-lg text-gray-600 dark:text-gray-300">{loc(subtitle, locale)}</p>
+          ) : null}
         </div>
 
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

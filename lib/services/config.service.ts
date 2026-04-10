@@ -145,6 +145,17 @@ async function saveNavbarDocumentFromAdmin(
 
 const HERO_DOC_KEYS = ["profile", "content", "socialMedia", "appearance"] as const;
 
+async function getConfigValue(key: string): Promise<unknown | null> {
+  const row = await configRepository.get(key);
+  return row?.value ?? null;
+}
+
+/** SiteConfig row shape for pages that expect `{ value }`. */
+async function get(key: string): Promise<{ value: unknown } | null> {
+  const row = await configRepository.get(key);
+  return row ? { value: row.value } : null;
+}
+
 async function saveHeroDocumentFromAdmin(
   body: Record<string, unknown>,
 ): Promise<void> {
@@ -162,6 +173,8 @@ async function saveHeroDocumentFromAdmin(
 
 export const configService = {
   getSiteConfig,
+  getConfigValue,
+  get,
   updateConfig,
   getHeroDocumentJson,
   getNavbarDocumentJson,
