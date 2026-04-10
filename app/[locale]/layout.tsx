@@ -5,6 +5,7 @@ import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
 import Header from "@/components/layout/Header";
+import { configService } from "@/lib/services/config.service";
 import ConditionalFooter from "@/components/layout/ConditionalFooter";
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ConfigProvider } from '@/components/ConfigProvider';
@@ -18,6 +19,7 @@ import YandexMetrica from '@/components/seo/YandexMetrica';
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
 import HreflangTags from '@/components/seo/HreflangTags';
 import WebVitals from '@/components/seo/WebVitals';
+import { getSiteUrl } from '@/lib/seo/site-url';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import "../globals.css";
@@ -51,7 +53,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
     openGraph: {
       type: "website",
       locale: params.locale === 'az' ? 'az_AZ' : params.locale === 'ru' ? 'ru_RU' : 'en_US',
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getSiteUrl(),
       siteName: "Portfolio",
       title: t('title'),
       description: t('description'),
@@ -100,6 +102,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  const navbarDocument = await configService.getNavbarDocumentJson();
 
   return (
     <html
@@ -119,7 +122,7 @@ export default async function LocaleLayout({
 
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
 
-        <meta name="theme-color" content="#3b82f6" />
+        <meta name="theme-color" content="#0f172a" />
 
         <script src="/register-sw.js" defer />
       </head>
@@ -140,7 +143,7 @@ export default async function LocaleLayout({
                   <ConditionalMarketingTools />
                   <WebVitals />
                   <div className="flex flex-col min-h-screen">
-                    <Header />
+                    <Header navbarDocument={navbarDocument} />
                     <main className="flex-grow">
                       {children}
                     </main>

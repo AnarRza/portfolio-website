@@ -1,7 +1,9 @@
+import { getSiteUrl } from '@/lib/seo/site-url';
+
 type Props = { type: "Person" | "WebSite" };
 
 export default function StructuredData({ type }: Props) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001";
+  const site = getSiteUrl();
   const payload =
     type === "Person"
       ? { "@context": "https://schema.org", "@type": "Person", name: "Portfolio Owner", url: site }

@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { locales } from '@/i18n';
+import { getSiteUrl } from '@/lib/seo/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl = getSiteUrl();
 
   const routes = ['', '/about', '/projects', '/contact'];
   const priorities: Record<string, number> = {

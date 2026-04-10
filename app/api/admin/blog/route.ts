@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdmin } from '@/lib/admin/auth';
 import { notifySubscribers } from '@/lib/email';
+import { getSiteUrl } from '@/lib/seo/site-url';
 
 interface BlogPost {
   id: number;
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
       
       const { title, excerpt, slug } = blogData as BlogPost;
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+      const baseUrl = getSiteUrl();
 
       const locales = ['az', 'en', 'ru'];
       

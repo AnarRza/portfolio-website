@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import BlogPostContent from '@/components/blog/BlogPostContent';
+import { getSiteUrl } from '@/lib/seo/site-url';
 
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
@@ -9,7 +10,7 @@ interface BlogPostPageProps {
 
 async function getPost(slug: string, locale: string) {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const baseUrl = getSiteUrl();
     const res = await fetch(`${baseUrl}/api/blog/posts`, { cache: 'no-store' });
     if (!res.ok) return null;
     

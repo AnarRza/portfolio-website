@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { getSiteUrl } from '@/lib/seo/site-url';
 
 export async function GET() {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'
+    const baseUrl = getSiteUrl();
     const images: Array<{url: string, title?: string, caption?: string}> = [];
 
     try {
