@@ -16,7 +16,7 @@ import ScrollProgress from '@/components/ScrollProgress';
 import BackToTop from '@/components/BackToTop';
 import LoadingScreen from '@/components/LoadingScreen';
 import ConditionalMarketingTools from '@/components/marketing/ConditionalMarketingTools';
-import StructuredData from '@/components/seo/StructuredData';
+import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import GoogleAnalytics from '@/components/marketing/GoogleAnalytics';
 import YandexMetrica from '@/components/seo/YandexMetrica';
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
@@ -138,8 +138,7 @@ export default async function LocaleLayout({
       <head>
         <MobileMetaTags />
         <HreflangTags locales={locales as unknown as string[]} />
-        <StructuredData type="Person" />
-        <StructuredData type="WebSite" />
+        <SiteJsonLd locale={locale} />
         <GoogleAnalytics measurementId="G-XXXXXXXXXX" />
         <YandexMetrica counterId="XXXXXXXX" />
 

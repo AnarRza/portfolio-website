@@ -14,6 +14,7 @@ import {
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
 import { seoService } from "@/lib/services/seo.service";
+import BlogArticleJsonLd from "@/components/seo/BlogArticleJsonLd";
 
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
@@ -107,12 +108,33 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPostPage({ params: { locale, slug } }: BlogPostPageProps) {
+export default async function BlogPostPage({
+  params: { locale, slug },
+}: BlogPostPageProps) {
   const post = await getPost(slug, locale);
-  
+
   if (!post) {
     notFound();
   }
 
-  return <BlogPostContent post={post} locale={locale} />;
+  const seo = await seoService.getSeoForPage(`blog:${slug}`, locale);
+
+  return (
+    <>
+      <BlogArticleJsonLd
+        locale={locale}
+        slug={slug}
+        seoJsonLd={seo.jsonLd}
+        post={{
+          title: post.title,
+          excerpt: post.excerpt,
+          author: post.author,
+          publishedAt: post.publishedAt,
+          updatedAt: post.updatedAt,
+          coverImage: post.coverImage,
+        }}
+      />
+      <BlogPostContent post={post} locale={locale} />
+    </>
+  );
 }

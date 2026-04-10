@@ -1,26 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Script from 'next/script';
 import { motion } from 'framer-motion';
 import { useLocale } from 'next-intl';
 import ContactCards from '@/components/ContactCards';
 import ContactForm from '@/components/ContactForm';
 import FAQ from '@/components/FAQ';
 import MapLazy from '@/components/MapLazy';
-import { contactFAQs } from '@/lib/validation';
 
-const FULL_NAME = "Your Full Name"; 
-const JOB_TITLE = "Marketing Manager"; 
 const TAGLINE = "Layihəniz üçün 24 saat ərzində geri dönüş";
-const CITY_COUNTRY = "Bakı, Azərbaycan";
-const SITE_URL = "https://example.com"
-const ADDRESS = "Bakı şəhəri, Nizami rayonu, Məhəmməd Hadi küçəsi, 123"; 
-const EMAIL = "info@example.com"; 
-const PHONE = "+994501234567"; 
-const WHATSAPP_NUMBER = "994501234567"; 
-const LINKEDIN_URL = "https://example.com"
-const CALENDLY_URL = ""; 
+const ADDRESS = "Bakı şəhəri, Nizami rayonu, Məhəmməd Hadi küçəsi, 123";
+const CALENDLY_URL = "";
 
 interface ContactConfig {
   hero: {
@@ -34,67 +24,6 @@ interface ContactConfig {
     accentColor: string;
   };
 }
-
-const structuredData = {
-  "@context": "https://example.com",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: FULL_NAME,
-      jobTitle: JOB_TITLE,
-      description: TAGLINE,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Bakı",
-        addressCountry: "AZ",
-        streetAddress: ADDRESS
-      },
-      email: EMAIL,
-      telephone: PHONE,
-      url: SITE_URL,
-      sameAs: [
-        LINKEDIN_URL,
-        `${SITE_URL}`
-      ]
-    },
-    {
-      "@type": "ContactPage",
-      "@id": `${SITE_URL}/contact/#contactpage`,
-      url: `${SITE_URL}/contact`,
-      name: "Əlaqə Səhifəsi",
-      description: "Professional marketing xidmətləri üçün bizimlə əlaqə saxlayın",
-      mainEntity: {
-        "@type": "ContactPoint",
-        telephone: PHONE,
-        email: EMAIL,
-        contactType: "customer service",
-        availableLanguage: ["az", "en", "ru"],
-        areaServed: "AZ",
-        hoursAvailable: {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "09:00",
-          closes: "18:00",
-          timeZone: "Asia/Baku"
-        }
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/contact/#faq`,
-      mainEntity: contactFAQs.map((faq, index) => ({
-        "@type": "Question",
-        "@id": `${SITE_URL}/contact/#question-${index + 1}`,
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer
-        }
-      }))
-    }
-  ]
-};
 
 export default function ContactPage() {
   const locale = useLocale();
@@ -140,13 +69,6 @@ export default function ContactPage() {
 
   return (
     <>
-
-      <Script
-        id="structured-data"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-
       <main className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-16 md:pt-20">
 
         <section className="section-padding bg-gradient-to-br from-primary/5 via-white to-secondary/5 dark:from-primary/10 dark:via-gray-900 dark:to-secondary/10">

@@ -13,6 +13,7 @@ import {
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
 import { seoService } from "@/lib/services/seo.service";
+import ContactPageJsonLd from "@/components/seo/ContactPageJsonLd";
 
 export async function generateMetadata({
   params: { locale },
@@ -67,10 +68,17 @@ export async function generateMetadata({
   };
 }
 
-export default function ContactLayout({
+export default async function ContactLayout({
   children,
+  params: { locale },
 }: {
   children: React.ReactNode;
+  params: { locale: string };
 }) {
-  return children;
+  return (
+    <>
+      <ContactPageJsonLd locale={locale} />
+      {children}
+    </>
+  );
 }
