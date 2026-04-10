@@ -1,7 +1,10 @@
 {
   "title": { "az": "Bacarıqlarım", "en": "My Skills", "ru": "Мои Навыки" },
+  "overline": { "az": "XİDMƏTLƏR", "en": "SERVICES", "ru": "УСЛУГИ" },
+  "heading": { "az": "Nə edə bilərəm?", "en": "What I can do for you", "ru": "Чем я могу помочь" },
+  "subtitle": { "az": "Strategiya, texnologiya və ölçülən nəticələr bir yerdə.", "en": "Strategy, engineering, and measurable outcomes in one place.", "ru": "Стратегия, инженерия и измеримый результат в одном месте." },
   "skills": [
-    { "id": 1, "title": { "az": "React", "en": "React", "ru": "React" }, "description": { "az": "UI komponent kitabxanası", "en": "UI component library", "ru": "UI библиотека" }, "icon": "⚛️", "iconType": "text", "iconColor": "#61DAFB", "cardColor": "#f0f9ff", "enabled": true, "order": 1 },
+    { "id": 1, "title": { "az": "React", "en": "React", "ru": "React" }, "description": { "az": "UI komponent kitabxanası", "en": "UI component library", "ru": "UI библиотека" }, "icon": "⚛️", "iconType": "text", "iconColor": "#61DAFB", "cardColor": "#f0f9ff", "enabled": true, "order": 1, "badge": { "az": "CMS", "en": "CMS", "ru": "CMS" } },
     { "id": 2, "title": { "az": "Next.js", "en": "Next.js", "ru": "Next.js" }, "description": { "az": "React framework", "en": "React framework", "ru": "React фреймворк" }, "icon": "▲", "iconType": "text", "iconColor": "#000000", "cardColor": "#f8fafc", "enabled": true, "order": 2 },
     { "id": 3, "title": { "az": "TypeScript", "en": "TypeScript", "ru": "TypeScript" }, "description": { "az": "Tipli JavaScript", "en": "Typed JavaScript", "ru": "Типизированный JavaScript" }, "icon": "TS", "iconType": "text", "iconColor": "#3178C6", "cardColor": "#eff6ff", "enabled": true, "order": 3 },
     { "id": 4, "title": { "az": "Tailwind CSS", "en": "Tailwind CSS", "ru": "Tailwind CSS" }, "description": { "az": "Utility-first CSS", "en": "Utility-first CSS", "ru": "Utility-first CSS" }, "icon": "🎨", "iconType": "text", "iconColor": "#06B6D4", "cardColor": "#f0fdfa", "enabled": true, "order": 4 },
