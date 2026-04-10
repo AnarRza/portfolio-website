@@ -1,8 +1,19 @@
-import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-import BlogPostContent from '@/components/blog/BlogPostContent';
-import { getSiteUrl } from '@/lib/seo/site-url';
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 🔍 WHY THIS EXISTS: Blog article route; metadata merges per-slug SEO (`blog:${slug}`) with post fields.
+// ⚡ WHY THIS APPROACH: Parallel fetch post + SEO row; absolute canonicals/OG for crawlers and shares.
+// 🔍 SEO IMPACT: Article OG type, locale alternates per slug, optional noindex from admin.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import BlogPostContent from "@/components/blog/BlogPostContent";
+import { absoluteUrl, getSiteUrl } from "@/lib/seo/site-url";
+import {
+  resolveCanonicalUrl,
+  resolveOgImageUrl,
+  robotsDirectivesToMetadata,
+} from "@/lib/seo/metadata-utils";
+import { seoService } from "@/lib/services/seo.service";
 
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
@@ -22,56 +33,77 @@ async function getPost(slug: string, locale: string) {
   }
 }
 
-export async function generateMetadata({ params: { locale, slug } }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params: { locale, slug },
+}: BlogPostPageProps): Promise<Metadata> {
   const post = await getPost(slug, locale);
-  
+
   if (!post) {
     return {
-      title: 'Post Not Found',
-      description: 'The requested blog post was not found.'
+      title: "Post Not Found",
+      description: "The requested blog post was not found.",
     };
   }
 
-  const title = post.seo?.metaTitle?.[locale] || post.title[locale];
-  const description = post.seo?.metaDescription?.[locale] || post.excerpt[locale];
+  const seo = await seoService.getSeoForPage(`blog:${slug}`, locale);
+
+  const fallbackTitle =
+    post.seo?.metaTitle?.[locale] || post.title[locale];
+  const fallbackDescription =
+    post.seo?.metaDescription?.[locale] || post.excerpt[locale];
+  const title = seo.title.trim() ? seo.title : fallbackTitle;
+  const description = seo.description.trim()
+    ? seo.description
+    : fallbackDescription;
+
+  const coverFallback =
+    typeof post.coverImage === "string" && post.coverImage.trim()
+      ? post.coverImage.trim()
+      : "/og-image.jpg";
+  const ogImageUrl = resolveOgImageUrl(seo.ogImage, coverFallback);
 
   return {
     title,
     description,
-    keywords: post.seo?.keywords?.join(', '),
+    keywords: post.seo?.keywords?.join(", "),
     authors: [{ name: post.author }],
     openGraph: {
       title,
       description,
-      type: 'article',
+      type: "article",
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
       authors: [post.author],
+      url: absoluteUrl(`/${locale}/blog/${slug}`),
       images: [
         {
-          url: post.coverImage,
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: title
-        }
+          alt: title,
+        },
       ],
-      locale: locale,
-      alternateLocale: ['az', 'en', 'ru'].filter(l => l !== locale)
+      locale,
+      alternateLocale: ["az", "en", "ru"].filter((l) => l !== locale),
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
-      images: [post.coverImage]
+      images: [ogImageUrl],
     },
+    robots: robotsDirectivesToMetadata(seo.robots),
     alternates: {
-      canonical: `/${locale}/blog/${slug}`,
+      canonical: resolveCanonicalUrl(
+        seo.canonical,
+        `/${locale}/blog/${slug}`,
+      ),
       languages: {
-        'az': `/az/blog/${post.slug.az}`,
-        'en': `/en/blog/${post.slug.en}`,
-        'ru': `/ru/blog/${post.slug.ru}`
-      }
-    }
+        az: absoluteUrl(`/az/blog/${post.slug.az}`),
+        en: absoluteUrl(`/en/blog/${post.slug.en}`),
+        ru: absoluteUrl(`/ru/blog/${post.slug.ru}`),
+      },
+    },
   };
 }
 

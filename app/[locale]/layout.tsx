@@ -1,6 +1,9 @@
+
+
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import type { Metadata } from "next";
 import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
@@ -19,7 +22,13 @@ import YandexMetrica from '@/components/seo/YandexMetrica';
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
 import HreflangTags from '@/components/seo/HreflangTags';
 import WebVitals from '@/components/seo/WebVitals';
-import { getSiteUrl } from '@/lib/seo/site-url';
+import { absoluteUrl } from '@/lib/seo/site-url';
+import {
+  resolveCanonicalUrl,
+  resolveOgImageUrl,
+  robotsDirectivesToMetadata,
+} from "@/lib/seo/metadata-utils";
+import { seoService } from "@/lib/services/seo.service";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import "../globals.css";
@@ -40,47 +49,63 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: { params: { locale: string } }) {
-  const t = await getTranslations({ locale: params.locale, namespace: 'meta' });
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const { locale } = params;
+  const [seo, t] = await Promise.all([
+    seoService.getSeoForPage("home", locale),
+    getTranslations({ locale, namespace: "meta" }),
+  ]);
+
+  const defaultTitle = t("title");
+  const defaultDescription = t("description");
+  const title = seo.title.trim() ? seo.title : defaultTitle;
+  const description = seo.description.trim()
+    ? seo.description
+    : defaultDescription;
+  const ogFallback = "/og-image.jpg";
+  const ogImageUrl = resolveOgImageUrl(seo.ogImage, ogFallback);
 
   return {
     title: {
-      default: t('title'),
-      template: `%s | ${t('title')}`
+      default: title,
+      template: `%s | ${defaultTitle}`,
     },
-    description: t('description'),
-    keywords: t('keywords'),
+    description,
+    keywords: t("keywords"),
     openGraph: {
       type: "website",
-      locale: params.locale === 'az' ? 'az_AZ' : params.locale === 'ru' ? 'ru_RU' : 'en_US',
-      url: getSiteUrl(),
+      locale:
+        locale === "az" ? "az_AZ" : locale === "ru" ? "ru_RU" : "en_US",
+      url: absoluteUrl(`/${locale}`),
       siteName: "Portfolio",
-      title: t('title'),
-      description: t('description'),
+      title,
+      description,
       images: [
         {
-          url: "/og-image.jpg",
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: "Portfolio Preview",
+          alt: title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: t('title'),
-      description: t('description'),
-      images: ["/og-image.jpg"],
+      title,
+      description,
+      images: [ogImageUrl],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
+    robots: robotsDirectivesToMetadata(seo.robots),
+    alternates: {
+      canonical: resolveCanonicalUrl(seo.canonical, `/${locale}`),
+      languages: {
+        az: absoluteUrl("/az"),
+        en: absoluteUrl("/en"),
+        ru: absoluteUrl("/ru"),
       },
     },
   };
