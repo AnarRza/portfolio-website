@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Phase 4 Step 1 — Marketing design tokens
+   Headings: Instrument Serif (--font-display via next/font in layout)
+   Body: Geist Sans (--font-geist-sans via geist/font in layout)
+   Dark: [data-theme="dark"] (Step 4 toggle) + .dark (Tailwind dark: + next-themes class fallback)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
 /* Blob Animation */
 @keyframes blob {
   0% {
@@ -30,41 +37,56 @@
   animation-delay: 4s;
 }
 
-/* ━━━ Design system (admin-tunable via CSS variables; see lib/design/tokens.ts) ━━━ */
+/* ━━━ Canonical marketing tokens + bridge to --ds-* (Tailwind theme.extend) ━━━ */
 :root {
-  /* Legacy aliases — map old utilities to new tokens */
-  --background: var(--ds-color-bg);
-  --foreground: var(--ds-color-fg);
-  --color-primary: var(--ds-color-primary);
-  --color-secondary: var(--ds-color-accent);
-  --color-accent: var(--ds-color-accent);
+  --color-primary: #0f172a;
+  --color-accent: #7c3aed;
+  --color-accent-light: #ede9fe;
+  --color-bg: #fafaf9;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
 
-  --ds-color-bg: #fafaf9;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --font-body: var(--font-geist-sans), system-ui, sans-serif;
+  --font-heading: var(--font-display), ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Legacy aliases used by older utilities */
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --color-secondary: var(--color-accent);
+
+  --ds-color-bg: var(--color-bg);
   --ds-color-bg-muted: #f4f4f5;
   --ds-color-bg-elevated: #ffffff;
-  --ds-color-fg: #0f172a;
-  --ds-color-fg-muted: #475569;
+  --ds-color-fg: var(--color-text);
+  --ds-color-fg-muted: var(--color-text-muted);
   --ds-color-fg-subtle: #64748b;
-  --ds-color-border: #e4e4e7;
-  --ds-color-border-strong: #d4d4d8;
-  --ds-color-primary: #0f172a;
+  --ds-color-border: var(--color-border);
+  --ds-color-border-strong: #cbd5e1;
+  --ds-color-primary: var(--color-primary);
   --ds-color-primary-fg: #fafaf9;
-  --ds-color-accent: #7c3aed;
+  --ds-color-accent: var(--color-accent);
   --ds-color-accent-fg: #fafaf9;
+  --ds-color-accent-muted: var(--color-accent-light);
   --ds-color-success: #059669;
   --ds-color-success-fg: #ecfdf5;
   --ds-color-warning: #d97706;
   --ds-color-warning-fg: #fffbeb;
   --ds-color-danger: #dc2626;
   --ds-color-danger-fg: #fef2f2;
-  --ds-color-ring: #7c3aed;
+  --ds-color-ring: var(--color-accent);
   --ds-color-overlay: rgba(15, 23, 42, 0.45);
 
-  --ds-radius-sm: 4px;
-  --ds-radius-md: 8px;
-  --ds-radius-lg: 12px;
-  --ds-radius-xl: 16px;
-  --ds-radius-2xl: 24px;
+  --ds-radius-sm: var(--radius-sm);
+  --ds-radius-md: var(--radius-md);
+  --ds-radius-lg: var(--radius-lg);
+  --ds-radius-xl: var(--radius-xl);
+  --ds-radius-2xl: var(--radius-xl);
   --ds-radius-full: 9999px;
 
   --ds-shadow-none: none;
@@ -76,6 +98,7 @@
   --ds-duration-fast: 150ms;
   --ds-duration-base: 250ms;
   --ds-duration-slow: 400ms;
+  --ds-theme-transition: 0.35s ease;
   --ds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ds-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -87,26 +110,39 @@
   --ds-z-toast: 400;
 }
 
+[data-theme="dark"],
 .dark {
-  --ds-color-bg: #0c0f14;
-  --ds-color-bg-muted: #141821;
-  --ds-color-bg-elevated: #1a1f2b;
-  --ds-color-fg: #f4f4f5;
-  --ds-color-fg-muted: #a1a1aa;
-  --ds-color-fg-subtle: #71717a;
-  --ds-color-border: #27272a;
-  --ds-color-border-strong: #3f3f46;
-  --ds-color-primary: #fafaf9;
+  --color-bg: #0f172a;
+  --color-text: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-border: #1e293b;
+  --color-primary: #f8fafc;
+  --color-accent: #a78bfa;
+  --color-accent-light: rgba(167, 139, 250, 0.18);
+
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+
+  --ds-color-bg: var(--color-bg);
+  --ds-color-bg-muted: #1e293b;
+  --ds-color-bg-elevated: #1e293b;
+  --ds-color-fg: var(--color-text);
+  --ds-color-fg-muted: var(--color-text-muted);
+  --ds-color-fg-subtle: #64748b;
+  --ds-color-border: var(--color-border);
+  --ds-color-border-strong: #334155;
+  --ds-color-primary: var(--color-primary);
   --ds-color-primary-fg: #0f172a;
-  --ds-color-accent: #8b5cf6;
-  --ds-color-accent-fg: #fafaf9;
+  --ds-color-accent: var(--color-accent);
+  --ds-color-accent-fg: #0f172a;
+  --ds-color-accent-muted: var(--color-accent-light);
   --ds-color-success: #34d399;
   --ds-color-success-fg: #022c22;
   --ds-color-warning: #fbbf24;
   --ds-color-warning-fg: #1c1917;
   --ds-color-danger: #f87171;
   --ds-color-danger-fg: #450a0a;
-  --ds-color-ring: #a78bfa;
+  --ds-color-ring: var(--color-accent);
   --ds-color-overlay: rgba(0, 0, 0, 0.65);
 
   --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -115,13 +151,46 @@
   --ds-shadow-xl: 0 24px 80px rgba(0, 0, 0, 0.55);
 }
 
+html {
+  scroll-behavior: smooth;
+  transition:
+    background-color var(--ds-theme-transition),
+    color var(--ds-theme-transition);
+}
+
 body {
   color: var(--ds-color-fg);
   background: var(--ds-color-bg);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--ds-theme-transition),
+    color var(--ds-theme-transition);
+}
+
+/* Smooth theme handoff on common surfaces (avoids * { transition } paint cost) */
+@layer base {
+  :where(
+      header,
+      footer,
+      main,
+      section,
+      article,
+      nav,
+      aside,
+      button,
+      input,
+      textarea,
+      select,
+      [role="button"],
+      .card
+    ) {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 0.35s;
+    transition-timing-function: ease;
+  }
 }
 
 /* BackToTop Button - Ensure only one instance */
@@ -146,21 +215,21 @@ body {
 @layer components {
   /* Editorial type scale — pair with lib/design/typography.ts `textStyles` */
   .ds-text-h1 {
-    font-family: var(--font-display), var(--font-geist-sans), serif;
+    font-family: var(--font-heading);
     font-size: 3.75rem;
     line-height: 1.05;
     letter-spacing: -0.03em;
     font-weight: 400;
   }
   .ds-text-h2 {
-    font-family: var(--font-display), var(--font-geist-sans), serif;
+    font-family: var(--font-heading);
     font-size: 3rem;
     line-height: 1.1;
     letter-spacing: -0.02em;
     font-weight: 400;
   }
   .ds-text-h3 {
-    font-family: var(--font-display), var(--font-geist-sans), serif;
+    font-family: var(--font-heading);
     font-size: 2.25rem;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -231,12 +300,13 @@ body {
   }
   
   .btn-primary {
-    @apply text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105;
-    background-color: var(--color-primary);
+    @apply font-semibold py-3 px-6 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105;
+    background-color: var(--ds-color-primary);
+    color: var(--ds-color-primary-fg);
   }
-  
+
   .btn-primary:hover {
-    filter: brightness(0.9);
+    filter: brightness(0.92);
   }
   
   .btn-secondary {
@@ -333,11 +403,6 @@ body {
 :focus-visible {
   outline: 2px solid var(--ds-color-ring);
   outline-offset: 2px;
-}
-
-/* Smooth scroll */
-html {
-  scroll-behavior: smooth;
 }
 
 /* Custom scrollbar */
