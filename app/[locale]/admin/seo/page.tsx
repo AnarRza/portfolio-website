@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
+import PageSeoEditor from '@/components/admin/PageSeoEditor';
 import { FaSave, FaGoogle, FaYandex, FaSearch, FaRobot, FaSitemap, FaChartLine, FaCog, FaGlobe, FaImage } from 'react-icons/fa';
 
 export default function AdminSEOPage() {
@@ -16,7 +17,7 @@ export default function AdminSEOPage() {
 
   const fetchSEOConfig = async () => {
     try {
-      const res = await fetch('/api/admin/seo');
+      const res = await fetch('/api/admin/seo?global=1');
       if (res.ok) {
         const data = await res.json();
         setSeoConfig(data);
@@ -108,9 +109,9 @@ export default function AdminSEOPage() {
     setSaving(true);
     try {
       const res = await fetch('/api/admin/seo', {
-        method: 'POST',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(seoConfig),
+        body: JSON.stringify({ global: true, document: seoConfig }),
       });
 
       if (res.ok) {
@@ -186,6 +187,8 @@ export default function AdminSEOPage() {
             {saving ? 'Saxlanılır...' : 'Yadda Saxla'}
           </button>
         </div>
+
+        <PageSeoEditor />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-6 rounded-lg shadow-lg">

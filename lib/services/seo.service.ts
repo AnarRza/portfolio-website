@@ -1,9 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Per-page SEO resolution + admin updates with audit trail
-// ⚡ WHY THIS APPROACH: DB row + static defaults merged by locale (no file reads)
-// 🔄 ALTERNATIVES: Only JSON file (legacy); CMS-only (future)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import type { Prisma } from "@prisma/client";
 
@@ -25,10 +20,19 @@ export type ResolvedSeoForLocale = {
   jsonLd: Prisma.JsonValue | null;
 };
 
+export type SeoAdminRecord = {
+  pageKey: string;
+  title: Record<string, string>;
+  description: Record<string, string>;
+  ogImage: string | null;
+  canonical: string | null;
+  robots: string;
+  jsonLd: Prisma.JsonValue | null;
+};
+
 function defaultSeoShape(pageKey: string) {
   return {
     pageKey,
-    /** Empty so routes can fall back to i18n / post fields until `SeoMeta` row exists. */
     title: { az: "", en: "", ru: "" },
     description: { az: "", en: "", ru: "" },
     ogImage: null as string | null,
@@ -60,6 +64,22 @@ function pickLocalized(
   if (map.az) return map.az;
   const first = Object.values(map).find((v) => v.length > 0);
   return first ?? "";
+}
+
+async function getSeoRecordForAdmin(pageKey: string): Promise<SeoAdminRecord> {
+  const defaults = defaultSeoShape(pageKey);
+  const row = await seoRepository.findByPageKey(pageKey);
+  const title = mergeLocaleMap(defaults.title, row?.title);
+  const description = mergeLocaleMap(defaults.description, row?.description);
+  return {
+    pageKey,
+    title,
+    description,
+    ogImage: row?.ogImage ?? null,
+    canonical: row?.canonical ?? null,
+    robots: row?.robots?.length ? row.robots : defaults.robots,
+    jsonLd: row?.jsonLd ?? defaults.jsonLd,
+  };
 }
 
 async function getSeoForPage(
@@ -104,6 +124,26 @@ async function updateSeo(
       canonical: updated.canonical,
       robots: updated.robots,
     },
+    ip,
+  );
+  return updated;
+}
+
+async function updateSiteSeoDocument(
+  document: Record<string, unknown>,
+  adminId: string,
+  ip?: string,
+) {
+  const before = await seoRepository.findByPageKey("site");
+  const updated = await seoRepository.upsert("site", {
+    jsonLd: document as Prisma.InputJsonValue,
+  });
+  logAction(
+    adminId,
+    AuditAction.SEO_UPDATE,
+    "site",
+    before ?? undefined,
+    { jsonLd: true },
     ip,
   );
   return updated;
@@ -167,6 +207,8 @@ async function getSiteSeoDocument(): Promise<Record<string, unknown>> {
 
 export const seoService = {
   getSeoForPage,
+  getSeoRecordForAdmin,
   updateSeo,
+  updateSiteSeoDocument,
   getSiteSeoDocument,
 };
