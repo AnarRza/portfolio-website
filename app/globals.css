@@ -497,3 +497,78 @@ body {
   animation: ds-fade-in var(--ds-duration-base) var(--ds-ease-out) both;
 }
 
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Phase 4 Step 2 — Hero: CSS-only mesh + badge dot + scroll hint
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.hero-mesh-bg {
+  --hero-mesh-a: #ede9fe;
+  --hero-mesh-b: #fafaf9;
+  --hero-mesh-c: #dbeafe;
+  --hero-mesh-d: #ddd6fe;
+  background: linear-gradient(
+    125deg,
+    var(--hero-mesh-a),
+    var(--hero-mesh-b),
+    var(--hero-mesh-c),
+    var(--hero-mesh-d),
+    var(--hero-mesh-b)
+  );
+  background-size: 400% 400%;
+  animation: hero-mesh-shift 8s ease-in-out infinite;
+}
+
+[data-theme="dark"] .hero-mesh-bg,
+.dark .hero-mesh-bg {
+  --hero-mesh-a: #1e1b4b;
+  --hero-mesh-b: #0f172a;
+  --hero-mesh-c: #312e81;
+  --hero-mesh-d: #4c1d95;
+}
+
+@keyframes hero-mesh-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes hero-badge-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+.hero-badge-dot {
+  animation: hero-badge-dot-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes hero-scroll-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+.hero-scroll-hint {
+  animation: hero-scroll-bounce 1.8s ease-in-out infinite;
+}
+
