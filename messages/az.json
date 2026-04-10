@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Portfolio | Peşəkar Veb Developer",
+    "description": "Peşəkar veb həlləri yaradan təcrübəli developer",
+    "keywords": "portfolio, veb developer, Next.js, React, TypeScript, Azərbaycan"
+  },
+  "blog": {
+    "title": "Blog",
+    "description": "Texnologiya, development və daha çox mövzuda yazılar",
+    "featuredPosts": "Seçilmiş Yazılar",
+    "allPosts": "Bütün Yazılar",
+    "noPosts": "Yazı tapılmadı",
+    "noPostsDescription": "Hələ heç bir yazı yayımlanmayıb. Yenidən yoxlayın.",
+    "searchResults": "Axtarış nəticələri",
+    "noSearchResults": "Axtarışa uyğun yazı tapılmadı."
+  },
+  "about": {
+    "title": "Haqqımda",
+    "description1": "Peşəkar veb developer olaraq müxtəlif layihələrdə təcrübəm var."
+  },
+  "projects": {
+    "title": "Layihələr",
+    "viewMore": "Daha çox",
+    "project1": {
+      "title": "E-ticarət Platforması",
+      "description": "Tam stack e-ticarət həlli"
+    },
+    "project2": {
+      "title": "Portfolio Saytı",
+      "description": "SEO yönümlü portfolio"
+    },
+    "project3": {
+      "title": "Task İdarəetmə",
+      "description": "Real-time tapşırıq idarəetməsi"
+    }
+  },
+  "contact": {
+    "title": "Əlaqə",
+    "description": "Layihəniz üçün mənimlə əlaqə saxlayın"
+  },
+  "nav": {
+    "home": "Ana Səhifə",
+    "about": "Haqqımda",
+    "projects": "Layihələr",
+    "blog": "Blog",
+    "contact": "Əlaqə"
+  }
+}

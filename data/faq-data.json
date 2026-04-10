@@ -1,0 +1,40 @@
+{
+  "title": { "az": "Tez-tez Soruşulanlar", "en": "Frequently Asked Questions", "ru": "Часто Задаваемые Вопросы" },
+  "items": [
+    {
+      "id": 1,
+      "question": { "az": "Hansı texnologiyalarla işləyirsiniz?", "en": "What technologies do you work with?", "ru": "С какими технологиями вы работаете?" },
+      "answer": { "az": "Əsasən React, Next.js, TypeScript, Node.js, PostgreSQL və Tailwind CSS istifadə edirəm.", "en": "I primarily use React, Next.js, TypeScript, Node.js, PostgreSQL and Tailwind CSS.", "ru": "Я в основном использую React, Next.js, TypeScript, Node.js, PostgreSQL и Tailwind CSS." },
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": 2,
+      "question": { "az": "Layihə müddəti nə qədər olur?", "en": "How long does a project take?", "ru": "Сколько времени занимает проект?" },
+      "answer": { "az": "Layihənin mürəkkəbliyindən asılı olaraq 2-12 həftə arasında dəyişə bilir.", "en": "It varies between 2-12 weeks depending on the complexity of the project.", "ru": "В зависимости от сложности проекта это может занять от 2 до 12 недель." },
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": 3,
+      "question": { "az": "Uzaqdan işləyirsinizmi?", "en": "Do you work remotely?", "ru": "Работаете ли вы удаленно?" },
+      "answer": { "az": "Bəli, tam uzaqdan işləyirəm və dünya üzrə müştərilərlə əməkdaşlıq edirəm.", "en": "Yes, I work fully remotely and collaborate with clients worldwide.", "ru": "Да, я работаю полностью удаленно и сотрудничаю с клиентами по всему миру." },
+      "enabled": true,
+      "order": 3
+    }
+  ],
+  "appearance": {
+    "titleFont": { "family": "Inter", "size": 32, "weight": "700", "color": "#1f2937" },
+    "questionFont": { "family": "Inter", "size": 16, "weight": "600", "color": "#1f2937" },
+    "answerFont": { "family": "Inter", "size": 15, "weight": "400", "color": "#6b7280" },
+    "backgroundColor": "#f9fafb",
+    "cardBackground": "#ffffff",
+    "cardBorderRadius": 12,
+    "cardPadding": 20,
+    "cardShadow": "0 1px 3px rgba(0,0,0,0.1)",
+    "iconColor": "#3b82f6",
+    "iconBackgroundColor": "#eff6ff",
+    "iconBorderRadius": 8,
+    "spacing": 12
+  }
+}

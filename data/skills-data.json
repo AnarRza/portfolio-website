@@ -1,0 +1,26 @@
+{
+  "title": { "az": "Bacarıqlarım", "en": "My Skills", "ru": "Мои Навыки" },
+  "skills": [
+    { "id": 1, "title": { "az": "React", "en": "React", "ru": "React" }, "description": { "az": "UI komponent kitabxanası", "en": "UI component library", "ru": "UI библиотека" }, "icon": "⚛️", "iconType": "text", "iconColor": "#61DAFB", "cardColor": "#f0f9ff", "enabled": true, "order": 1 },
+    { "id": 2, "title": { "az": "Next.js", "en": "Next.js", "ru": "Next.js" }, "description": { "az": "React framework", "en": "React framework", "ru": "React фреймворк" }, "icon": "▲", "iconType": "text", "iconColor": "#000000", "cardColor": "#f8fafc", "enabled": true, "order": 2 },
+    { "id": 3, "title": { "az": "TypeScript", "en": "TypeScript", "ru": "TypeScript" }, "description": { "az": "Tipli JavaScript", "en": "Typed JavaScript", "ru": "Типизированный JavaScript" }, "icon": "TS", "iconType": "text", "iconColor": "#3178C6", "cardColor": "#eff6ff", "enabled": true, "order": 3 },
+    { "id": 4, "title": { "az": "Tailwind CSS", "en": "Tailwind CSS", "ru": "Tailwind CSS" }, "description": { "az": "Utility-first CSS", "en": "Utility-first CSS", "ru": "Utility-first CSS" }, "icon": "🎨", "iconType": "text", "iconColor": "#06B6D4", "cardColor": "#f0fdfa", "enabled": true, "order": 4 },
+    { "id": 5, "title": { "az": "Node.js", "en": "Node.js", "ru": "Node.js" }, "description": { "az": "Backend runtime", "en": "Backend runtime", "ru": "Backend runtime" }, "icon": "🟢", "iconType": "text", "iconColor": "#339933", "cardColor": "#f0fdf4", "enabled": true, "order": 5 },
+    { "id": 6, "title": { "az": "PostgreSQL", "en": "PostgreSQL", "ru": "PostgreSQL" }, "description": { "az": "Relational verilənlər bazası", "en": "Relational database", "ru": "Реляционная база данных" }, "icon": "🐘", "iconType": "text", "iconColor": "#4169E1", "cardColor": "#eff6ff", "enabled": true, "order": 6 }
+  ],
+  "trustedBrands": {
+    "title": { "az": "İşlədiyim Texnologiyalar", "en": "Technologies I Use", "ru": "Технологии, которые я использую" },
+    "brands": []
+  },
+  "appearance": {
+    "titleFont": { "family": "Inter", "size": 32, "weight": "700", "color": "#1f2937" },
+    "cardFont": { "family": "Inter", "size": 16, "weight": "600", "color": "#1f2937" },
+    "descriptionFont": { "family": "Inter", "size": 14, "weight": "400", "color": "#6b7280" },
+    "cardBackground": "#ffffff",
+    "cardBorderRadius": 12,
+    "cardPadding": 24,
+    "iconSize": 48,
+    "iconBorderRadius": 12,
+    "spacing": 16
+  }
+}

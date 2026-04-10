@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Portfolio | Professional Web Developer",
+    "description": "Experienced developer creating professional web solutions",
+    "keywords": "portfolio, web developer, Next.js, React, TypeScript, Azerbaijan"
+  },
+  "blog": {
+    "title": "Blog",
+    "description": "Articles on technology, development and more",
+    "featuredPosts": "Featured Posts",
+    "allPosts": "All Posts",
+    "noPosts": "No posts found",
+    "noPostsDescription": "No posts published yet. Check back soon.",
+    "searchResults": "Search results",
+    "noSearchResults": "No posts match your search."
+  },
+  "about": {
+    "title": "About Me",
+    "description1": "As a professional web developer, I have experience in various projects."
+  },
+  "projects": {
+    "title": "Projects",
+    "viewMore": "View More",
+    "project1": {
+      "title": "E-commerce Platform",
+      "description": "Full-stack e-commerce solution"
+    },
+    "project2": {
+      "title": "Portfolio Website",
+      "description": "SEO-focused portfolio"
+    },
+    "project3": {
+      "title": "Task Management App",
+      "description": "Real-time task management"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Get in touch for your project"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "projects": "Projects",
+    "blog": "Blog",
+    "contact": "Contact"
+  }
+}

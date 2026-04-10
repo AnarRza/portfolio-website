@@ -1,0 +1,32 @@
+{
+  "profile": {
+    "name": "Ad Soyad",
+    "avatar": "",
+    "location": { "az": "Bakı, Azərbaycan", "en": "Baku, Azerbaijan", "ru": "Баку, Азербайджан" },
+    "yearsExperience": 5,
+    "projectsCompleted": 30
+  },
+  "content": {
+    "title": { "az": "Veb Developer", "en": "Web Developer", "ru": "Веб-Разработчик" },
+    "subtitle": { "az": "Frontend & Backend Mütəxəssisi", "en": "Frontend & Backend Specialist", "ru": "Frontend & Backend Специалист" },
+    "bio": {
+      "az": "Müasir texnologiyalar ilə peşəkar veb həlləri yaradıram. React, Next.js və TypeScript üzrə dərin təcrübəm var.",
+      "en": "I create professional web solutions with modern technologies. Deep expertise in React, Next.js and TypeScript.",
+      "ru": "Создаю профессиональные веб-решения с использованием современных технологий. Глубокая экспертиза в React, Next.js и TypeScript."
+    },
+    "ctaPrimary": { "az": "Layihələri Gör", "en": "View Projects", "ru": "Смотреть Проекты" },
+    "ctaSecondary": { "az": "Əlaqə", "en": "Contact Me", "ru": "Связаться" },
+    "ctaPrimaryUrl": "#projects",
+    "ctaSecondaryUrl": "/contact"
+  },
+  "socialMedia": {
+    "github": "",
+    "linkedin": "",
+    "twitter": "",
+    "instagram": ""
+  },
+  "appearance": {
+    "backgroundColor": "from-blue-50 to-indigo-100",
+    "accentColor": "#3b82f6"
+  }
+}

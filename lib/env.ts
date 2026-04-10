@@ -1,0 +1,81 @@
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 🔍 WHY THIS EXISTS: Central, fail-fast validation of server secrets and URLs so we never run with weak or missing config (silent undefined caused the old auth bypasses).
+// ⚡ WHY THIS APPROACH: Zod parses once on first `env.*` access; `parseServerEnv` is pure for unit tests without double-evaluating `process.env`.
+// 🔄 ALTERNATIVES: dotenv-flow + manual checks (rejected: no schema); envalid (rejected: one more dep; Zod already in stack).
+// ⚠️  TRADEOFFS: Any import that reads `env.*` triggers validation — invalid deploys crash on first request (intentional).
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import { z } from "zod";
+
+const serverEnvSchema = z.object({
+  SESSION_SECRET: z
+    .string()
+    .min(32, "SESSION_SECRET must be at least 32 characters (iron-session requirement)"),
+  ADMIN_USERNAME: z.string().min(1, "ADMIN_USERNAME is required"),
+  ADMIN_PASSWORD: z.string().min(1, "ADMIN_PASSWORD is required"),
+  NEXT_PUBLIC_SITE_URL: z.string().url("NEXT_PUBLIC_SITE_URL must be a valid absolute URL"),
+  REVALIDATE_SECRET: z
+    .string()
+    .min(32, "REVALIDATE_SECRET must be at least 32 characters"),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  RESEND_API_KEY: z.string().optional(),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+/**
+ * @description Parses and validates environment variables from an arbitrary source (used in tests with custom objects).
+ * @security Ensures secrets meet minimum length before any session or revalidation logic runs.
+ * @throws {Error} When validation fails, with a human-readable message (fail-fast).
+ */
+export function parseServerEnv(
+  source: Record<string, string | undefined>
+): ServerEnv {
+  const parsed = serverEnvSchema.safeParse({
+    SESSION_SECRET: source.SESSION_SECRET,
+    ADMIN_USERNAME: source.ADMIN_USERNAME,
+    ADMIN_PASSWORD: source.ADMIN_PASSWORD,
+    NEXT_PUBLIC_SITE_URL: source.NEXT_PUBLIC_SITE_URL,
+    REVALIDATE_SECRET: source.REVALIDATE_SECRET,
+    NODE_ENV: source.NODE_ENV,
+    RESEND_API_KEY: source.RESEND_API_KEY,
+  });
+
+  if (!parsed.success) {
+    const flat = parsed.error.flatten();
+    const fieldErrors = Object.entries(flat.fieldErrors)
+      .map(([k, v]) => `${k}: ${(v ?? []).join(", ")}`)
+      .join("\n");
+    throw new Error(`Invalid environment variables:\n${fieldErrors}`);
+  }
+
+  return parsed.data;
+}
+
+let cachedEnv: ServerEnv | undefined;
+
+/** @internal Vitest only — clears memoized env between cases that mutate `process.env`. */
+export function __resetEnvCacheForTests(): void {
+  cachedEnv = undefined;
+}
+
+/**
+ * @description Lazily parses `process.env` once and caches the result.
+ * @security Same guarantees as `parseServerEnv`; avoids parsing before tests set `process.env` when tests only import `parseServerEnv`.
+ * @throws {Error} On first access if environment is invalid.
+ */
+export function getEnv(): ServerEnv {
+  if (!cachedEnv) {
+    cachedEnv = parseServerEnv(process.env);
+  }
+  return cachedEnv;
+}
+
+/**
+ * @description Proxy so callers can use `env.SESSION_SECRET` while keeping lazy validation for testability of `parseServerEnv`.
+ */
+export const env = new Proxy({} as ServerEnv, {
+  get(_target, prop: keyof ServerEnv) {
+    return getEnv()[prop];
+  },
+});
