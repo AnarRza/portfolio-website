@@ -45,7 +45,7 @@ export default function Timeline() {
     <section id="timeline" className="py-20 px-4">
       <div className="mx-auto max-w-3xl">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="marketing-section-h2 mb-4">
             {loc(data?.title, locale) || "Karyera Yolum"}
           </h2>
         </div>
