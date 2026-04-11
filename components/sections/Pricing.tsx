@@ -8,6 +8,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { cn } from "@/lib/cn";
 
 import type { PricingDoc, PricingTier } from "@/lib/marketing/default-home-data";
 import { DEFAULT_PRICING } from "@/lib/marketing/default-home-data";
@@ -30,7 +31,7 @@ function locFeat(f: FeatureRow, locale: string): string {
 export default function Pricing({ doc }: { doc: PricingDoc }) {
   const locale = useLocale();
   const [yearly, setYearly] = useState(false);
-  const revealRef = useScrollReveal<HTMLDivElement>({});
+  const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({});
 
   const tiers =
     doc.tiers?.length > 0 ? doc.tiers : DEFAULT_PRICING.tiers;
@@ -50,7 +51,10 @@ export default function Pricing({ doc }: { doc: PricingDoc }) {
       aria-labelledby="pricing-heading"
     >
       <div className="mx-auto max-w-6xl">
-        <div ref={revealRef} className="reveal">
+        <div
+          ref={revealRef}
+          className={cn("reveal-up", revealVisible && "visible")}
+        >
           <p className="marketing-overline mb-3 text-center">
             {locale === "en" ? "PRICING" : locale === "ru" ? "ТАРИФЫ" : "QİYMƏTLƏR"}
           </p>
