@@ -14,7 +14,9 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { ConfigProvider } from '@/components/ConfigProvider';
 import ScrollProgress from '@/components/ScrollProgress';
 import BackToTop from '@/components/BackToTop';
-import LoadingScreen from '@/components/LoadingScreen';
+import PageLoader from '@/components/ui/PageLoader';
+import RouteProgress from '@/components/ui/RouteProgress';
+import CustomCursor from '@/components/ui/CustomCursor';
 import ConditionalMarketingTools from '@/components/marketing/ConditionalMarketingTools';
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import GoogleAnalytics from '@/components/marketing/GoogleAnalytics';
@@ -151,17 +153,20 @@ export default async function LocaleLayout({
         <script src="/register-sw.js" defer />
       </head>
       <body className="font-sans antialiased">
-        <ThemeProvider 
-          attribute="class" 
-          defaultTheme="light"
-          enableSystem={false}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
           storageKey="portfolio-theme"
+          disableTransitionOnChange={false}
         >
           <ErrorBoundary>
             <ConfigProvider>
               <ToastProvider>
                 <NextIntlClientProvider messages={messages}>
-                  <LoadingScreen />
+                  <PageLoader />
+                  <RouteProgress />
+                  <CustomCursor />
                   <ScrollProgress />
                   <BackToTop />
                   <ConditionalMarketingTools />
