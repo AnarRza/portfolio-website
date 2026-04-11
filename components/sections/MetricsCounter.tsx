@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 
 import {
@@ -58,23 +58,41 @@ export default function MetricsCounter({ items }: { items: MetricItem[] }) {
   const firedRef = useRef(false);
   const [run, setRun] = useState(false);
 
+  useLayoutEffect(() => {
+    if (process.env.NODE_ENV === "development") {
+      console.log("[MetricsCounter] rendering", list.length, "cells");
+    }
+  }, [list.length]);
+
+  const trigger = () => {
+    if (!firedRef.current) {
+      firedRef.current = true;
+      setRun(true);
+    }
+  };
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    if (rect.top < vh * 1.05 && rect.bottom > -80) {
+      trigger();
+    }
+  }, [list.length]);
+
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const obs = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && !firedRef.current) {
-          firedRef.current = true;
-          el.classList.add("visible");
-          setRun(true);
-          obs.disconnect();
-        }
+        if (e.isIntersecting) trigger();
       },
-      { threshold: 0.15 },
+      { threshold: 0.08, rootMargin: "0px 0px 10% 0px" },
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [list.length]);
 
   return (
     <section
@@ -87,7 +105,7 @@ export default function MetricsCounter({ items }: { items: MetricItem[] }) {
         </h2>
         <div
           ref={wrapRef}
-          className="reveal grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-6"
+          className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-6"
         >
           {list.map((m) => (
             <MetricCell key={m.id} item={m} locale={locale} run={run} />
