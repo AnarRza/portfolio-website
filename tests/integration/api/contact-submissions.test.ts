@@ -15,6 +15,14 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+vi.mock("@/lib/services/contact.service", () => ({
+  contactService: {
+    getSubmissionsLegacyForAdmin: vi.fn().mockResolvedValue([]),
+    patchSubmissionFromAdmin: vi.fn().mockResolvedValue(null),
+    deleteSubmissionFromAdmin: vi.fn().mockResolvedValue(true),
+  },
+}));
+
 import { GET, DELETE } from "@/app/api/contact-submissions/route";
 
 const ironStub = {
