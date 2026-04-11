@@ -90,7 +90,7 @@ export default function FAQ({
     return (
       <section id="faq" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20 px-4 dark:border-slate-800 dark:bg-zinc-900/40">
         <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-10 text-center dark:border-slate-600 dark:bg-zinc-900">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{heading}</h2>
+          <h2 className="marketing-section-h2">{heading}</h2>
           <p className="mt-2 text-gray-600 dark:text-gray-300">
             {locale === "en"
               ? "FAQ entries will show here once configured."
@@ -107,7 +107,7 @@ export default function FAQ({
     <section id="faq" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20 px-4 dark:border-slate-800 dark:bg-zinc-900/40">
       <div className="mx-auto max-w-3xl">
         <div className="mb-10 text-center">
-          <h2 className="mb-3 text-4xl font-bold text-gray-900 dark:text-white">{heading}</h2>
+          <h2 className="marketing-section-h2 mb-3">{heading}</h2>
           {(subtitle && loc(subtitle, locale)) ? (
             <p className="text-lg text-gray-600 dark:text-gray-300">{loc(subtitle, locale)}</p>
           ) : null}
