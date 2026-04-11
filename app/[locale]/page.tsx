@@ -73,6 +73,14 @@ export default async function Home({ params }: { params: { locale: string } }) {
   return (
     <div className="w-full">
       <Hero initialData={initialHero} />
+      <div className="section-divider-wave" aria-hidden>
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+          <path
+            d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z"
+            className="fill-white dark:fill-zinc-950"
+          />
+        </svg>
+      </div>
       <SocialProofBar data={socialProof} />
       <CaseStudies doc={caseStudiesDoc} />
       <MetricsCounter items={metricsHome.items} />
@@ -81,6 +89,14 @@ export default async function Home({ params }: { params: { locale: string } }) {
       <Process doc={processDoc} />
       <Pricing doc={pricingDoc} />
       <Testimonials />
+      <div className="section-divider-wave" aria-hidden>
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+          <path
+            d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z"
+            className="fill-white dark:fill-zinc-950"
+          />
+        </svg>
+      </div>
       <BlogPreview locale={locale} posts={blogPosts} />
       <FAQ
         items={faqItems as FAQItemInput[]}
@@ -90,6 +106,14 @@ export default async function Home({ params }: { params: { locale: string } }) {
       <About />
       <Timeline />
       <SocialFeed />
+      <div className="section-divider-wave-dark" aria-hidden>
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+          <path
+            d="M0,30 C240,0 480,60 720,30 C960,0 1200,60 1440,30 L1440,0 L0,0 Z"
+            fill="#0A0F1E"
+          />
+        </svg>
+      </div>
       <Contact />
     </div>
   );
