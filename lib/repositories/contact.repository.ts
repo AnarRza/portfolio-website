@@ -19,6 +19,43 @@ export type ContactFindAllOptions = {
   offset?: number;
 };
 
+export type ContactSubmissionAdminFilter = {
+  status?: SubmissionStatus;
+  q?: string;
+  createdFrom?: Date;
+  createdTo?: Date;
+};
+
+function buildAdminWhere(
+  filter: ContactSubmissionAdminFilter,
+): Prisma.ContactSubmissionWhereInput {
+  const { status, q, createdFrom, createdTo } = filter;
+  const search =
+    q && q.trim().length > 0
+      ? ({
+          OR: [
+            { name: { contains: q.trim(), mode: "insensitive" } },
+            { email: { contains: q.trim(), mode: "insensitive" } },
+            { message: { contains: q.trim(), mode: "insensitive" } },
+          ],
+        } satisfies Prisma.ContactSubmissionWhereInput)
+      : undefined;
+
+  const createdAt =
+    createdFrom || createdTo
+      ? {
+          ...(createdFrom ? { gte: createdFrom } : {}),
+          ...(createdTo ? { lte: createdTo } : {}),
+        }
+      : undefined;
+
+  return {
+    ...(status ? { status } : {}),
+    ...(search ?? {}),
+    ...(createdAt ? { createdAt } : {}),
+  };
+}
+
 async function create(
   data: Prisma.ContactSubmissionCreateInput,
 ): Promise<ContactSubmission> {
@@ -66,6 +103,40 @@ async function update(
   });
 }
 
+async function findManyFiltered(
+  filter: ContactSubmissionAdminFilter,
+  opts: { skip: number; take: number },
+): Promise<ContactSubmission[]> {
+  return prisma.contactSubmission.findMany({
+    where: buildAdminWhere(filter),
+    orderBy: { createdAt: "desc" },
+    skip: opts.skip,
+    take: opts.take,
+  });
+}
+
+async function countFiltered(
+  filter: ContactSubmissionAdminFilter,
+): Promise<number> {
+  return prisma.contactSubmission.count({
+    where: buildAdminWhere(filter),
+  });
+}
+
+async function countGroupedByStatus(): Promise<
+  Partial<Record<SubmissionStatus, number>>
+> {
+  const rows = await prisma.contactSubmission.groupBy({
+    by: ["status"],
+    _count: { _all: true },
+  });
+  const out: Partial<Record<SubmissionStatus, number>> = {};
+  for (const row of rows) {
+    out[row.status] = row._count._all;
+  }
+  return out;
+}
+
 export const contactRepository = {
   create,
   findAll,
@@ -73,4 +144,7 @@ export const contactRepository = {
   updateStatus,
   update,
   delete: deleteById,
+  findManyFiltered,
+  countFiltered,
+  countGroupedByStatus,
 };
