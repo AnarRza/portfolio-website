@@ -28,10 +28,7 @@ export default async function BlogPreview({
         aria-labelledby="blog-preview-heading"
       >
         <div className="mx-auto max-w-6xl rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-10 text-center dark:border-slate-700 dark:bg-zinc-900">
-          <h2
-            id="blog-preview-heading"
-            className="marketing-section-h2 mb-2 text-[var(--color-primary)] dark:text-white"
-          >
+          <h2 id="blog-preview-heading" className="marketing-section-h2 mb-2">
             {locale === "en" ? "Blog" : locale === "ru" ? "Блог" : "Bloq"}
           </h2>
           <p className="mb-6 text-[var(--color-text-muted)]">
