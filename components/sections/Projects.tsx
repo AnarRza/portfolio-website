@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { cn } from "@/lib/cn";
 
 type L = { az: string; en: string; ru: string };
 
@@ -126,7 +127,7 @@ export default function Projects() {
   const locale = useLocale();
   const [data, setData] = useState<ProjectsData | null>(null);
   const [filter, setFilter] = useState<PortfolioFilter>("all");
-  const revealRef = useScrollReveal<HTMLDivElement>({
+  const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({
     threshold: 0.1,
     rootMargin: "0px 0px -6% 0px",
   });
@@ -164,7 +165,10 @@ export default function Projects() {
       aria-labelledby="projects-heading"
     >
       <div className="mx-auto max-w-6xl">
-        <div ref={revealRef} className="reveal">
+        <div
+          ref={revealRef}
+          className={cn("reveal-up", revealVisible && "visible")}
+        >
           <header className="mx-auto mb-10 max-w-3xl text-center md:mb-14 md:text-left">
             <p className="marketing-overline mb-3">
               {sectionOverline(locale, data)}
