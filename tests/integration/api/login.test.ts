@@ -3,8 +3,13 @@ import { NextRequest } from "next/server";
 
 const hoisted = vi.hoisted(() => {
   const jar = new Map<string, string>();
-  return { jar };
+  const logAction = vi.fn();
+  return { jar, logAction };
 });
+
+vi.mock("@/lib/audit/log", () => ({
+  logAction: (...args: unknown[]) => hoisted.logAction(...args),
+}));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
@@ -23,6 +28,7 @@ vi.mock("next/headers", () => ({
 }));
 
 import { POST } from "@/app/api/admin/login/route";
+import { AuditAction, AUDIT_ACTOR_SYSTEM } from "@/lib/audit/actions";
 import { __resetLoginRateLimitForTests } from "@/lib/auth/login-rate-limit";
 import { __resetEnvCacheForTests } from "@/lib/env";
 import { getAdminSessionCookieName } from "@/lib/auth/session";
@@ -30,6 +36,7 @@ import { getAdminSessionCookieName } from "@/lib/auth/session";
 describe("POST /api/admin/login (integration-style)", () => {
   beforeEach(() => {
     hoisted.jar.clear();
+    hoisted.logAction.mockClear();
     __resetLoginRateLimitForTests();
     __resetEnvCacheForTests();
   });
@@ -59,6 +66,14 @@ describe("POST /api/admin/login (integration-style)", () => {
     const data = await res.json();
     expect(data.success).toBe(true);
     expect(hoisted.jar.has(getAdminSessionCookieName())).toBe(true);
+    expect(hoisted.logAction).toHaveBeenCalledWith(
+      "admin",
+      AuditAction.AUTH_LOGIN,
+      undefined,
+      undefined,
+      { ok: true },
+      "9.9.9.9",
+    );
   });
 
   it("should return 401 when password is wrong", async () => {
@@ -69,6 +84,14 @@ describe("POST /api/admin/login (integration-style)", () => {
       )
     );
     expect(res.status).toBe(401);
+    expect(hoisted.logAction).toHaveBeenCalledWith(
+      AUDIT_ACTOR_SYSTEM,
+      AuditAction.AUTH_LOGIN_FAILURE,
+      undefined,
+      undefined,
+      { reason: "invalid_credentials" },
+      "7.7.7.7",
+    );
   });
 
   it("should return 400 when Zod validation fails (missing fields)", async () => {
@@ -88,5 +111,13 @@ describe("POST /api/admin/login (integration-style)", () => {
       buildLoginRequest({ username: "admin", password: "bad" }, ip)
     );
     expect(sixth.status).toBe(429);
+    expect(hoisted.logAction).toHaveBeenLastCalledWith(
+      AUDIT_ACTOR_SYSTEM,
+      AuditAction.AUTH_LOGIN_RATE_LIMITED,
+      undefined,
+      undefined,
+      expect.objectContaining({ retryAfterSec: expect.any(Number) }),
+      ip,
+    );
   });
 });

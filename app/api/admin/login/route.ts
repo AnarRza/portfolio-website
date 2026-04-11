@@ -7,6 +7,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { AuditAction, AUDIT_ACTOR_SYSTEM } from "@/lib/audit/actions";
+import { logAction } from "@/lib/audit/log";
 import { createSession } from "@/lib/auth/session";
 import { timingSafeStringEqual } from "@/lib/auth/timing-safe";
 import {
@@ -57,6 +59,14 @@ export async function POST(request: NextRequest) {
 
   const limit = registerFailedLoginAttempt(ip);
   if (limit.ok === false) {
+    logAction(
+      AUDIT_ACTOR_SYSTEM,
+      AuditAction.AUTH_LOGIN_RATE_LIMITED,
+      undefined,
+      undefined,
+      { retryAfterSec: limit.retryAfterSec },
+      ip,
+    );
     return NextResponse.json(
       { error: "Too many login attempts", retryAfterSec: limit.retryAfterSec },
       {
@@ -72,6 +82,14 @@ export async function POST(request: NextRequest) {
   const passOk = timingSafeStringEqual(password, env.ADMIN_PASSWORD);
 
   if (!userOk || !passOk) {
+    logAction(
+      AUDIT_ACTOR_SYSTEM,
+      AuditAction.AUTH_LOGIN_FAILURE,
+      undefined,
+      undefined,
+      { reason: "invalid_credentials" },
+      ip,
+    );
     return NextResponse.json(
       { error: "Invalid username or password" },
       { status: 401 }
@@ -85,6 +103,15 @@ export async function POST(request: NextRequest) {
     role: "admin",
     loggedInAt: Date.now(),
   });
+
+  logAction(
+    env.ADMIN_USERNAME,
+    AuditAction.AUTH_LOGIN,
+    undefined,
+    undefined,
+    { ok: true },
+    ip,
+  );
 
   return NextResponse.json({ success: true });
 }

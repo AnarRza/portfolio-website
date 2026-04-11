@@ -39,7 +39,7 @@ export default function SelectedWorks() {
     <section id="works" className="py-20 px-4">
       <div className="mx-auto max-w-6xl">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="marketing-section-h2 mb-4">
             {loc(data?.title, locale) || "Seçilmiş İşlər"}
           </h2>
           {data?.subtitle && (

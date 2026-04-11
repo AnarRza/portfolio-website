@@ -2,6 +2,7 @@
   "profile": {
     "name": "Ad Soyad",
     "avatar": "",
+    "image": "",
     "location": { "az": "Bakı, Azərbaycan", "en": "Baku, Azerbaijan", "ru": "Баку, Азербайджан" },
     "yearsExperience": 5,
     "projectsCompleted": 30

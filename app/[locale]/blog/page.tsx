@@ -1,6 +1,14 @@
 import { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
+import { blogService } from '@/lib/services/blog.service'
+import { absoluteUrl } from '@/lib/seo/site-url'
+import {
+  resolveCanonicalUrl,
+  resolveOgImageUrl,
+  robotsDirectivesToMetadata,
+} from '@/lib/seo/metadata-utils'
+import { seoService } from '@/lib/services/seo.service'
 
 interface BlogPageProps {
   params: { locale: string }
@@ -12,39 +20,50 @@ interface BlogPageProps {
 }
 
 export async function generateMetadata({ params: { locale } }: BlogPageProps): Promise<Metadata> {
-  const t = await getTranslations({ locale, namespace: 'blog' })
-  
+  const [seo, t] = await Promise.all([
+    seoService.getSeoForPage('blog', locale),
+    getTranslations({ locale, namespace: 'blog' }),
+  ])
+
+  const defaultTitle = t('title')
+  const defaultDescription = t('description')
+  const title = seo.title.trim() ? seo.title : defaultTitle
+  const description = seo.description.trim() ? seo.description : defaultDescription
+  const ogImageUrl = resolveOgImageUrl(seo.ogImage, '/og-image.jpg')
+
   return {
-    title: t('title'),
-    description: t('description'),
-    alternates: {
-      canonical: `/${locale}/blog`,
-      languages: {
-        'az': '/az/blog',
-        'en': '/en/blog',
-        'ru': '/ru/blog'
-      }
-    },
+    title,
+    description,
     openGraph: {
-      title: t('title'),
-      description: t('description'),
+      title,
+      description,
       type: 'website',
-      locale: locale,
-      alternateLocale: ['az', 'en', 'ru'],
-      url: `/${locale}/blog`
-    }
+      locale: locale === 'az' ? 'az_AZ' : locale === 'ru' ? 'ru_RU' : 'en_US',
+      alternateLocale: ['az', 'en', 'ru'].filter((l) => l !== locale),
+      url: absoluteUrl(`/${locale}/blog`),
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImageUrl],
+    },
+    robots: robotsDirectivesToMetadata(seo.robots),
+    alternates: {
+      canonical: resolveCanonicalUrl(seo.canonical, `/${locale}/blog`),
+      languages: {
+        az: absoluteUrl('/az/blog'),
+        en: absoluteUrl('/en/blog'),
+        ru: absoluteUrl('/ru/blog'),
+      },
+    },
   }
 }
 
-async function getBlogData(locale: string, searchParams: any) {
+async function getBlogData(locale: string, searchParams: BlogPageProps['searchParams']) {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
-    const postsRes = await fetch(`${baseUrl}/api/blog/posts`, { cache: 'no-store' })
-    const allPosts = postsRes.ok ? await postsRes.json() : []
-
-    const categoriesRes = await fetch(`${baseUrl}/api/blog/categories`, { cache: 'no-store' })
-    const categories = categoriesRes.ok ? await categoriesRes.json() : []
+    const allPosts = await blogService.listPostsForApiResponse(false)
 
     let filteredPosts = allPosts
     if (searchParams.search) {
@@ -73,7 +92,6 @@ async function getBlogData(locale: string, searchParams: any) {
     return {
       featuredPosts,
       posts: paginatedPosts,
-      categories,
       pagination: {
         currentPage: page,
         totalPages: Math.ceil(filteredPosts.length / postsPerPage),
@@ -82,12 +100,10 @@ async function getBlogData(locale: string, searchParams: any) {
         hasPrev: page > 1
       }
     }
-  } catch (error) {
-    console.error('Failed to fetch blog data:', error)
+  } catch {
     return {
       featuredPosts: [],
       posts: [],
-      categories: [],
       pagination: {
         currentPage: 1,
         totalPages: 1,
@@ -103,7 +119,7 @@ export default async function BlogPage({ params: { locale }, searchParams }: Blo
   const t = await getTranslations({ locale, namespace: 'blog' })
   const data = await getBlogData(locale, searchParams)
   
-  const { featuredPosts, posts, categories, pagination } = data
+  const { featuredPosts, posts } = data
   
   const getLocalizedText = (obj: any, locale: string) => {
     return obj?.[locale] || obj?.az || obj?.en || ''
@@ -188,7 +204,7 @@ export default async function BlogPage({ params: { locale }, searchParams }: Blo
                         {getLocalizedText(post.excerpt, locale)}
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {post.tags.slice(0, 3).map((tag: string, idx: number) => (
+                        {(Array.isArray(post.tags) ? post.tags : []).slice(0, 3).map((tag: string, idx: number) => (
                           <span
                             key={idx}
                             className="px-2 py-1 rounded-full text-xs font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700"

@@ -1,5 +1,112 @@
 {
+  "overline": { "az": "PORTFOLİO", "en": "PORTFOLIO", "ru": "ПОРТФОЛИО" },
   "title": { "az": "Layihələr", "en": "Projects", "ru": "Проекты" },
-  "subtitle": { "az": "", "en": "", "ru": "" },
-  "projects": []
+  "subtitle": {
+    "az": "Seçilmiş işlər, ölçülən nəticələr və istifadə olunan texnologiyalar.",
+    "en": "Selected work, measurable outcomes, and the stack behind each build.",
+    "ru": "Избранные работы, измеримые результаты и стек."
+  },
+  "projects": [
+    {
+      "id": 1,
+      "title": {
+        "az": "SaaS Marketinq Platforması",
+        "en": "SaaS Marketing Platform",
+        "ru": "SaaS маркетинговая платформа"
+      },
+      "category": {
+        "az": "Marketing",
+        "en": "Marketing",
+        "ru": "Маркетинг"
+      },
+      "description": {
+        "az": "Çoxdilli kontent strategiyası, avtomatlaşdırılmış kanallar və aydın CRO.",
+        "en": "Multilingual content strategy, automated channels, and focused CRO.",
+        "ru": "Мультиязычная стратегия, автоматизация каналов и CRO."
+      },
+      "imageUrl": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=675&fit=crop",
+      "projectUrl": "https://example.com",
+      "tags": ["Next.js", "Analytics", "HubSpot"],
+      "metrics": [
+        { "az": "+47% trafik", "en": "+47% traffic", "ru": "+47% трафик" },
+        { "az": "2x konversiya", "en": "2x conversion", "ru": "2x конверсия" }
+      ],
+      "filterGroup": "marketing",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": 2,
+      "title": {
+        "az": "E-ticarət SEO Audit",
+        "en": "E‑commerce SEO Audit",
+        "ru": "SEO-аудит e-commerce"
+      },
+      "category": { "az": "SEO", "en": "SEO", "ru": "SEO" },
+      "description": {
+        "az": "Texniki indeksləmə, struktur və məzmun planı ilə orgaik böyümə.",
+        "en": "Technical indexing, structure, and content plan for organic growth.",
+        "ru": "Техническая индексация и план контента."
+      },
+      "imageUrl": "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=800&h=450&fit=crop",
+      "projectUrl": "https://example.com",
+      "tags": ["Schema", "Core Web Vitals", "GSC"],
+      "metrics": [
+        { "az": "+120% orqanik", "en": "+120% organic", "ru": "+120% органика" }
+      ],
+      "filterGroup": "seo",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": 3,
+      "title": {
+        "az": "Korporativ veb portal",
+        "en": "Corporate web portal",
+        "ru": "Корпоративный портал"
+      },
+      "category": { "az": "Web", "en": "Web", "ru": "Web" },
+      "description": {
+        "az": "Rol əsaslı giriş, dizayn sistemi və sürətli SSR.",
+        "en": "Role-based access, design system, and fast SSR.",
+        "ru": "Роли, дизайн-система и быстрый SSR."
+      },
+      "imageUrl": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&h=450&fit=crop",
+      "projectUrl": "https://example.com",
+      "tags": ["React", "TypeScript", "PostgreSQL"],
+      "metrics": [
+        { "az": "−35% yükləmə", "en": "−35% load time", "ru": "−35% загрузка" }
+      ],
+      "filterGroup": "web",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": 4,
+      "title": {
+        "az": "Brend kampaniyası",
+        "en": "Brand campaign",
+        "ru": "Бренд-кампания"
+      },
+      "category": {
+        "az": "Marketing",
+        "en": "Marketing",
+        "ru": "Маркетинг"
+      },
+      "description": {
+        "az": "Videodan performance-ə qədər vahid mesaj və A/B testlər.",
+        "en": "Unified messaging from video to performance with A/B tests.",
+        "ru": "Единое сообщение и A/B тесты."
+      },
+      "imageUrl": "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&h=675&fit=crop",
+      "projectUrl": "https://example.com",
+      "tags": ["Meta Ads", "Creative", "Looker"],
+      "metrics": [
+        { "az": "3.2x ROAS", "en": "3.2x ROAS", "ru": "3.2x ROAS" }
+      ],
+      "filterGroup": "marketing",
+      "enabled": true,
+      "order": 4
+    }
+  ]
 }

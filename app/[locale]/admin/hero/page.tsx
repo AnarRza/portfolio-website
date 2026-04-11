@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ChangeEvent } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { FaSave, FaPlus, FaTrash, FaEdit, FaImage, FaPalette, FaEye, FaEyeSlash } from 'react-icons/fa';
 
@@ -8,6 +8,8 @@ export default function AdminHeroPage() {
   const [heroData, setHeroData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('profile');
 
   useEffect(() => {
@@ -100,6 +102,53 @@ export default function AdminHeroPage() {
     });
   };
 
+  const avatarPreviewUrl =
+    (typeof heroData?.profile?.avatar === 'string' && heroData.profile.avatar) ||
+    (typeof heroData?.profile?.image === 'string' && heroData.profile.image) ||
+    '';
+
+  const setProfileAvatarFields = (url: string) => {
+    if (!heroData) return;
+    setHeroData({
+      ...heroData,
+      profile: {
+        ...heroData.profile,
+        avatar: url,
+        image: url,
+      },
+    });
+  };
+
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !heroData) return;
+    setUploadError(null);
+    setUploadBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: fd,
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(typeof data.error === 'string' ? data.error : 'Upload failed');
+      }
+      const url = data.url as string;
+      if (typeof url !== 'string' || !url) {
+        throw new Error('Server did not return image URL');
+      }
+      setProfileAvatarFields(url);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Yükləmə xətası');
+    } finally {
+      setUploadBusy(false);
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <AdminLayout>
@@ -121,7 +170,7 @@ export default function AdminHeroPage() {
   }
 
   const tabs = [
-    { id: 'profile', label: 'Profil Şəkli', icon: FaImage },
+    { id: 'profile', label: 'Badge & profil', icon: FaImage },
     { id: 'content', label: 'Məzmun', icon: FaEdit },
     { id: 'social', label: 'Sosial Media', icon: FaEdit },
     { id: 'stats', label: 'Statistikalar', icon: FaEdit },
@@ -156,6 +205,53 @@ export default function AdminHeroPage() {
           </a>
         </div>
 
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-600 dark:bg-gray-800">
+          <h2 className="mb-4 text-xl font-bold text-gray-800 dark:text-white">
+            Profil şəkli
+          </h2>
+          <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+            Şəkil seçin — serverə yüklənəcək (<code className="rounded bg-gray-100 px-1 dark:bg-gray-700">POST /api/admin/upload</code>
+            ). URL <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">hero.profile.avatar</code> sahəsinə yazılır.
+            Dəyişiklikləri tətbiq etmək üçün aşağıdan &quot;Yadda Saxla&quot; basın (
+            <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">PUT /api/admin/hero</code>
+            ).
+          </p>
+          <div className="flex flex-col gap-6 md:flex-row md:items-start">
+            <div className="flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 dark:border-gray-600 dark:bg-gray-900">
+              {avatarPreviewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatarPreviewUrl}
+                  alt="Hero profil önizləməsi"
+                  className="h-48 w-40 object-cover"
+                />
+              ) : (
+                <div className="flex h-48 w-40 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+                  Şəkil yoxdur
+                </div>
+              )}
+            </div>
+            <div className="flex flex-1 flex-col gap-3">
+              <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  disabled={uploadBusy}
+                  onChange={handleAvatarUpload}
+                />
+                {uploadBusy ? 'Yüklənir...' : 'Şəkil yüklə'}
+              </label>
+              {uploadError ? (
+                <p className="text-sm text-red-600 dark:text-red-400">{uploadError}</p>
+              ) : null}
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Maks. 5MB. Yükləndikdən sonra &quot;Yadda Saxla&quot; ilə verilənlər bazasına yazın.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className="border-b border-gray-200 dark:border-gray-700">
           <nav className="flex space-x-8 overflow-x-auto">
             {tabs.map((tab) => {
@@ -186,11 +282,21 @@ export default function AdminHeroPage() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Şəkil URL</label>
+                  <label className="block text-sm font-medium mb-2">Şəkil URL (avatar)</label>
                   <input
                     type="text"
-                    value={heroData.profile.image}
-                    onChange={(e) => updateNestedData('profile', 'image', e.target.value)}
+                    value={heroData.profile.avatar ?? heroData.profile.image ?? ''}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setHeroData({
+                        ...heroData,
+                        profile: {
+                          ...heroData.profile,
+                          avatar: v,
+                          image: v,
+                        },
+                      });
+                    }}
                     className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   />
                 </div>

@@ -15,6 +15,12 @@ interface AboutPayload {
   };
 }
 
+const DESCRIPTION_FALLBACK: Record<string, string> = {
+  az: "Marketinq strategiyası, brendinqin inkişafı və ölçülən nəticələr üzrə ixtisaslaşmış marketinq mütəxəssisiyəm.",
+  en: "I specialize in marketing strategy, brand development, and measurable results.",
+  ru: "Специализируюсь на маркетинговой стратегии, развитии бренда и измеримых результатах.",
+};
+
 export default function About() {
   const locale = useLocale() as keyof Localized;
   const [data, setData] = useState<AboutPayload | null>(null);
@@ -35,12 +41,16 @@ export default function About() {
   const hero = data?.hero;
   const title = hero?.title?.[locale] ?? "";
   const subtitle = hero?.subtitle?.[locale] ?? "";
-  const description = hero?.description?.[locale] ?? "";
+  const descriptionRaw = hero?.description?.[locale] ?? "";
+  const descriptionTrim = descriptionRaw.trim();
+  const description =
+    descriptionTrim ||
+    (data?.hero ? DESCRIPTION_FALLBACK[locale] ?? DESCRIPTION_FALLBACK.az : "");
 
   return (
     <section id="about" className="scroll-mt-24 px-4 py-16">
       <div className="mx-auto max-w-4xl">
-        {title ? <h2 className="text-3xl font-bold">{title}</h2> : null}
+        {title ? <h2 className="marketing-section-h2">{title}</h2> : null}
         {subtitle ? (
           <p className="mt-2 text-lg text-gray-600 dark:text-gray-300">{subtitle}</p>
         ) : null}
@@ -49,7 +59,7 @@ export default function About() {
             {description}
           </p>
         ) : null}
-        {!title && !subtitle && !description ? (
+        {!data ? (
           <p className="text-gray-500 dark:text-gray-400">
             About content is loading or not configured yet.
           </p>

@@ -1,21 +1,21 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Public navbar JSON for future dynamic header + admin save endpoint.
+// 🔍 WHY THIS EXISTS: Public navbar JSON for dynamic header + admin save endpoint.
 // ⚡ WHY THIS APPROACH: `requireAdmin` wraps mutating verbs; `PUT` mirrors `POST` for REST clients.
 // 🔄 ALTERNATIVES: Only POST (rejected: user explicitly requested PUT coverage).
-// ⚠️  TRADEOFFS: File write still has TOCTOU races under load.
+// 🗄️ DATA FLOW: Route → configService → Repository → DB
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
-import { requireAdmin } from "@/lib/auth/middleware";
 
-const CONFIG_FILE = path.join(process.cwd(), "data", "navbar-config.json");
+import { getSession } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/middleware";
+import { configService } from "@/lib/services/config.service";
+
+export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    const fileContents = await fs.readFile(CONFIG_FILE, "utf8");
-    const config = JSON.parse(fileContents);
+    const config = await configService.getNavbarDocumentJson();
     return NextResponse.json(config);
   } catch (error) {
     console.error("Failed to read navbar config:", error);
@@ -32,21 +32,25 @@ export async function GET() {
   }
 }
 
+function adminClientIp(request: NextRequest): string | undefined {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+}
+
 /**
  * @security Stops phishers redirecting "Contact" to a malicious domain from your trusted brand header.
  */
 async function handleWrite(request: NextRequest) {
   try {
-    const body = await request.json();
-
-    const dataDir = path.join(process.cwd(), "data");
-    try {
-      await fs.access(dataDir);
-    } catch {
-      await fs.mkdir(dataDir, { recursive: true });
+    const session = await getSession(request);
+    if (!session?.adminId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-
-    await fs.writeFile(CONFIG_FILE, JSON.stringify(body, null, 2), "utf8");
+    const body = (await request.json()) as Record<string, unknown>;
+    await configService.saveNavbarDocumentFromAdmin(
+      body,
+      session.adminId,
+      adminClientIp(request),
+    );
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to save navbar config:", error);

@@ -1,8 +1,9 @@
+import { getSiteUrl } from '@/lib/seo/site-url';
+
 type Props = { locales: string[] };
 
 export default function HreflangTags({ locales }: Props) {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  if (!base) return null;
+  const base = getSiteUrl();
   return (
     <>
       {locales.map((locale) => (

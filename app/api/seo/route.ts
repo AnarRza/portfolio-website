@@ -1,16 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 🔍 WHY THIS EXISTS: Public SEO document consumed by layout / meta (legacy JSON shape).
+// ⚡ WHY THIS APPROACH: seoService reads `SeoMeta` row `site` (jsonLd holds full admin blob).
+// 🗄️ DATA FLOW: Route → seoService → Repository → DB
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const SEO_CONFIG_PATH = path.join(process.cwd(), 'data', 'seo-config.json');
+import { NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
+import { seoService } from "@/lib/services/seo.service";
+
+export const runtime = "nodejs";
+
+export async function GET() {
   try {
-    const fileContents = await fs.readFile(SEO_CONFIG_PATH, 'utf8');
-    const seoConfig = JSON.parse(fileContents);
+    const seoConfig = await seoService.getSiteSeoDocument();
     return NextResponse.json(seoConfig);
   } catch (error) {
-    console.error('Error reading SEO config:', error);
-    return NextResponse.json({ message: 'Failed to load SEO config' }, { status: 500 });
+    console.error("Error reading SEO config:", error);
+    return NextResponse.json(
+      { message: "Failed to load SEO config" },
+      { status: 500 },
+    );
   }
 }

@@ -1,23 +1,36 @@
+
+
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import type { Metadata } from "next";
 import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
 import Header from "@/components/layout/Header";
+import { configService } from "@/lib/services/config.service";
 import ConditionalFooter from "@/components/layout/ConditionalFooter";
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ConfigProvider } from '@/components/ConfigProvider';
 import ScrollProgress from '@/components/ScrollProgress';
 import BackToTop from '@/components/BackToTop';
-import LoadingScreen from '@/components/LoadingScreen';
+import PageLoader from '@/components/ui/PageLoader';
+import RouteProgress from '@/components/ui/RouteProgress';
+import CustomCursor from '@/components/ui/CustomCursor';
 import ConditionalMarketingTools from '@/components/marketing/ConditionalMarketingTools';
-import StructuredData from '@/components/seo/StructuredData';
+import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import GoogleAnalytics from '@/components/marketing/GoogleAnalytics';
 import YandexMetrica from '@/components/seo/YandexMetrica';
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
 import HreflangTags from '@/components/seo/HreflangTags';
 import WebVitals from '@/components/seo/WebVitals';
+import { absoluteUrl } from '@/lib/seo/site-url';
+import {
+  resolveCanonicalUrl,
+  resolveOgImageUrl,
+  robotsDirectivesToMetadata,
+} from "@/lib/seo/metadata-utils";
+import { seoService } from "@/lib/services/seo.service";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import "../globals.css";
@@ -38,47 +51,63 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: { params: { locale: string } }) {
-  const t = await getTranslations({ locale: params.locale, namespace: 'meta' });
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const { locale } = params;
+  const [seo, t] = await Promise.all([
+    seoService.getSeoForPage("home", locale),
+    getTranslations({ locale, namespace: "meta" }),
+  ]);
+
+  const defaultTitle = t("title");
+  const defaultDescription = t("description");
+  const title = seo.title.trim() ? seo.title : defaultTitle;
+  const description = seo.description.trim()
+    ? seo.description
+    : defaultDescription;
+  const ogFallback = "/og-image.jpg";
+  const ogImageUrl = resolveOgImageUrl(seo.ogImage, ogFallback);
 
   return {
     title: {
-      default: t('title'),
-      template: `%s | ${t('title')}`
+      default: title,
+      template: `%s | ${defaultTitle}`,
     },
-    description: t('description'),
-    keywords: t('keywords'),
+    description,
+    keywords: t("keywords"),
     openGraph: {
       type: "website",
-      locale: params.locale === 'az' ? 'az_AZ' : params.locale === 'ru' ? 'ru_RU' : 'en_US',
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      locale:
+        locale === "az" ? "az_AZ" : locale === "ru" ? "ru_RU" : "en_US",
+      url: absoluteUrl(`/${locale}`),
       siteName: "Portfolio",
-      title: t('title'),
-      description: t('description'),
+      title,
+      description,
       images: [
         {
-          url: "/og-image.jpg",
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: "Portfolio Preview",
+          alt: title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: t('title'),
-      description: t('description'),
-      images: ["/og-image.jpg"],
+      title,
+      description,
+      images: [ogImageUrl],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
+    robots: robotsDirectivesToMetadata(seo.robots),
+    alternates: {
+      canonical: resolveCanonicalUrl(seo.canonical, `/${locale}`),
+      languages: {
+        az: absoluteUrl("/az"),
+        en: absoluteUrl("/en"),
+        ru: absoluteUrl("/ru"),
       },
     },
   };
@@ -100,6 +129,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  const navbarDocument = await configService.getNavbarDocumentJson();
 
   return (
     <html
@@ -110,8 +140,7 @@ export default async function LocaleLayout({
       <head>
         <MobileMetaTags />
         <HreflangTags locales={locales as unknown as string[]} />
-        <StructuredData type="Person" />
-        <StructuredData type="WebSite" />
+        <SiteJsonLd locale={locale} />
         <GoogleAnalytics measurementId="G-XXXXXXXXXX" />
         <YandexMetrica counterId="XXXXXXXX" />
 
@@ -119,28 +148,31 @@ export default async function LocaleLayout({
 
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
 
-        <meta name="theme-color" content="#3b82f6" />
+        <meta name="theme-color" content="#0f172a" />
 
         <script src="/register-sw.js" defer />
       </head>
       <body className="font-sans antialiased">
-        <ThemeProvider 
-          attribute="class" 
-          defaultTheme="light"
-          enableSystem={false}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
           storageKey="portfolio-theme"
+          disableTransitionOnChange={false}
         >
           <ErrorBoundary>
             <ConfigProvider>
               <ToastProvider>
                 <NextIntlClientProvider messages={messages}>
-                  <LoadingScreen />
+                  <PageLoader />
+                  <RouteProgress />
+                  <CustomCursor />
                   <ScrollProgress />
                   <BackToTop />
                   <ConditionalMarketingTools />
                   <WebVitals />
                   <div className="flex flex-col min-h-screen">
-                    <Header />
+                    <Header navbarDocument={navbarDocument} />
                     <main className="flex-grow">
                       {children}
                     </main>

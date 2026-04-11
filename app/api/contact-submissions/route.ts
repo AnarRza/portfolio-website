@@ -1,16 +1,24 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // 🔍 WHY THIS EXISTS: Stores PII from contact forms — must never be world-readable.
-// ⚡ WHY THIS APPROACH: `requireAdmin` on every method; removed fake `Bearer` checks (token was never validated and often undefined).
-// 🔄 ALTERNATIVES: Move submissions to DB with row-level security (rejected: Phase 1 keeps JSON store).
-// ⚠️  TRADEOFFS: Still file-based — concurrent writes can race (separate hardening).
+// ⚡ WHY THIS APPROACH: `requireAdmin` on every method; persistence via contactService + DB.
+// 🔄 ALTERNATIVES: Row-level security in Postgres (future hardening).
+// 🗄️ DATA FLOW: Route → contactService → Repository → DB
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-import { requireAdmin } from "@/lib/auth/middleware";
 
-const submissionsPath = path.join(process.cwd(), "data", "contact-submissions.json");
+import { getSession } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/middleware";
+import {
+  contactService,
+  formatSubmissionForAdmin,
+} from "@/lib/services/contact.service";
+
+export const runtime = "nodejs";
+
+function adminClientIp(request: NextRequest): string | undefined {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+}
 
 /**
  * @description Lists all contact submissions (admin only).
@@ -18,13 +26,7 @@ const submissionsPath = path.join(process.cwd(), "data", "contact-submissions.js
  */
 async function handleGET(_request: NextRequest) {
   try {
-    if (!fs.existsSync(submissionsPath)) {
-      return NextResponse.json([]);
-    }
-
-    const data = fs.readFileSync(submissionsPath, "utf8");
-    const submissions = JSON.parse(data);
-
+    const submissions = await contactService.getSubmissionsLegacyForAdmin();
     return NextResponse.json(submissions);
   } catch (error) {
     console.error("Contact submissions read error:", error);
@@ -38,38 +40,29 @@ async function handleGET(_request: NextRequest) {
  */
 async function handlePATCH(request: NextRequest) {
   try {
+    const session = await getSession(request);
+    if (!session?.adminId) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     const { id, status, read } = await request.json();
 
-    if (!fs.existsSync(submissionsPath)) {
-      return NextResponse.json(
-        { message: "Submissions not found" },
-        { status: 404 }
-      );
-    }
+    const updated = await contactService.patchSubmissionFromAdmin(
+      id,
+      { status, read },
+      session.adminId,
+      adminClientIp(request),
+    );
 
-    const data = fs.readFileSync(submissionsPath, "utf8");
-    const submissions = JSON.parse(data);
-
-    const index = submissions.findIndex((s: { id: string }) => s.id === id);
-    if (index === -1) {
+    if (!updated) {
       return NextResponse.json(
         { message: "Submission not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
-
-    if (status !== undefined) {
-      submissions[index].status = status;
-    }
-    if (read !== undefined) {
-      submissions[index].read = read;
-    }
-
-    fs.writeFileSync(submissionsPath, JSON.stringify(submissions, null, 2));
 
     return NextResponse.json({
       message: "Status yeniləndi",
-      submission: submissions[index],
+      submission: formatSubmissionForAdmin(updated),
     });
   } catch (error) {
     console.error("Contact submission update error:", error);
@@ -79,25 +72,28 @@ async function handlePATCH(request: NextRequest) {
 
 /**
  * @description Deletes a submission by id.
- * @security Without auth, competitor could wipe your sales inbox JSON (data loss / downtime for marketing ops).
+ * @security Without auth, competitor could wipe your sales inbox (data loss / downtime for marketing ops).
  */
 async function handleDELETE(request: NextRequest) {
   try {
+    const session = await getSession(request);
+    if (!session?.adminId) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
     const { id } = await request.json();
 
-    if (!fs.existsSync(submissionsPath)) {
+    const ok = await contactService.deleteSubmissionFromAdmin(
+      id,
+      session.adminId,
+      adminClientIp(request),
+    );
+
+    if (!ok) {
       return NextResponse.json(
-        { message: "Submissions not found" },
-        { status: 404 }
+        { message: "Submission not found" },
+        { status: 404 },
       );
     }
-
-    const data = fs.readFileSync(submissionsPath, "utf8");
-    let submissions = JSON.parse(data);
-
-    submissions = submissions.filter((s: { id: string }) => s.id !== id);
-
-    fs.writeFileSync(submissionsPath, JSON.stringify(submissions, null, 2));
 
     return NextResponse.json({
       message: "Müraciət silindi",
