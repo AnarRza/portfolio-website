@@ -46,7 +46,7 @@ export default function SocialFeed() {
   return (
     <section id="social" className="py-16 px-4 bg-gray-50 dark:bg-gray-900">
       <div className="mx-auto max-w-4xl text-center">
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+        <h2 className="marketing-section-h2 mb-4">
           {loc(data?.title, locale) || "Sosial Şəbəkələr"}
         </h2>
         {data?.subtitle && (
