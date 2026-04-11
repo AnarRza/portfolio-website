@@ -71,6 +71,83 @@ async function getPostBySlug(
 }
 
 /**
+ * @description Resolves a post by canonical slug for staff preview (`?preview=true`) — includes drafts; no view increment.
+ */
+async function getPostBySlugForPreview(
+  slug: string,
+  locale: string,
+): Promise<BlogPostWithRelations | null> {
+  const post = await blogRepository.findBySlug(slug);
+  if (!post) return null;
+  if (!hasLocaleTitle(post.title, locale)) return null;
+  return post;
+}
+
+async function getRelatedPublishedPosts(
+  locale: string,
+  excludePostId: string,
+  tagNames: string[],
+  limit = 3,
+): Promise<BlogPostWithRelations[]> {
+  const uniqueTags = [...new Set(tagNames.map((t) => t.trim()).filter(Boolean))];
+  for (const tag of uniqueTags) {
+    const found = await blogRepository.findAll({
+      published: true,
+      locale,
+      tag,
+      limit: limit + 5,
+      excludeId: excludePostId,
+    });
+    if (found.length > 0) {
+      return found.slice(0, limit);
+    }
+  }
+  return blogRepository.findAll({
+    published: true,
+    locale,
+    limit,
+    excludeId: excludePostId,
+  });
+}
+
+/**
+ * @description Up to `limit` published peers in the same legacy `category` (from SEO jsonLd); falls back to recent posts in locale.
+ */
+async function getRelatedPublishedPostsByCategory(
+  locale: string,
+  excludePostId: string,
+  category: string,
+  limit = 3,
+): Promise<BlogPostWithRelations[]> {
+  const trimmed = category.trim();
+  const pool = await blogRepository.findAll({
+    published: true,
+    locale,
+    limit: 120,
+    excludeId: excludePostId,
+  });
+  if (trimmed) {
+    const matched: BlogPostWithRelations[] = [];
+    for (const row of pool) {
+      const legacy = blogPostToLegacyApi(row);
+      const rowCat =
+        typeof legacy.category === "string" ? legacy.category : "";
+      if (rowCat === trimmed) {
+        matched.push(row);
+        if (matched.length >= limit) return matched;
+      }
+    }
+    if (matched.length > 0) return matched;
+  }
+  return blogRepository.findAll({
+    published: true,
+    locale,
+    limit,
+    excludeId: excludePostId,
+  });
+}
+
+/**
  * @description Validates + persists a new `BlogPost` from admin JSON (slug from field or generated from title).
  */
 async function createPost(
@@ -388,6 +465,9 @@ async function togglePublishPost(
 export const blogService = {
   getPublishedPosts,
   getPostBySlug,
+  getPostBySlugForPreview,
+  getRelatedPublishedPosts,
+  getRelatedPublishedPostsByCategory,
   createPost,
   updatePost,
   deletePost,
