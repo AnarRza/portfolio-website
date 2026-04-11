@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { FaQuoteLeft } from "react-icons/fa";
-import { cn } from "@/lib/cn";
+import { TestimonialsCarousel } from "@/components/public/testimonials/TestimonialsCarousel";
+import { TestimonialsGrid } from "@/components/public/testimonials/TestimonialsGrid";
+import { StarRating } from "@/components/public/testimonials/StarRating";
 
 type L = { az?: string; en?: string; ru?: string };
 
 interface Testimonial {
-  id: number;
+  id: string | number;
   name: unknown;
   role: unknown;
   company: unknown;
@@ -27,6 +28,7 @@ interface TestimonialsData {
   subtitle?: L;
   testimonials?: Testimonial[];
   showRating?: boolean;
+  displayMode?: "grid" | "carousel";
 }
 
 function loc(obj: L | undefined, locale: string): string {
@@ -73,113 +75,12 @@ const STAT_COPY: Record<
   },
 };
 
-function StarRow({ rating }: { rating: number }) {
-  const full = Math.min(5, Math.max(0, Math.round(Number(rating) || 5)));
-  return (
-    <div className="flex gap-0.5 text-[#EAB308]" aria-hidden>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <span
-          key={i}
-          className={cn("text-lg leading-none", i < full ? "opacity-100" : "opacity-35")}
-        >
-          ★
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function MarqueeRow({
-  items,
-  row,
-  locale,
-  data,
-}: {
-  items: Testimonial[];
-  row: "a" | "b";
-  locale: string;
-  data: TestimonialsData;
-}) {
-  const doubled = [...items, ...items];
-  const trackClass =
-    row === "a"
-      ? "testimonials-marquee-track testimonials-marquee-track--row-a"
-      : "testimonials-marquee-track testimonials-marquee-track--row-b";
-
-  return (
-    <div className="testimonials-marquee-clip py-3">
-      <div className={trackClass}>
-        {doubled.map((t, idx) => {
-          const quote = locField(t.text, locale);
-          const name = locField(t.name, locale);
-          const role = locField(t.role, locale);
-          const company = locField(t.company, locale);
-          const avatarUrl =
-            typeof t.avatar === "string" && t.avatar.trim() ? t.avatar.trim() : "";
-          const remote = /^https?:\/\//i.test(avatarUrl);
-
-          return (
-            <figure
-              key={`${t.id}-${idx}`}
-              className="group testimonial-card-marquee w-[min(100vw-2rem,340px)] shrink-0"
-            >
-              <div className="relative rounded-2xl bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.2)] transition-transform duration-300 ease-out group-hover:-translate-y-1">
-                <FaQuoteLeft
-                  className="pointer-events-none mb-3 text-[32px] text-[var(--color-accent)]"
-                  aria-hidden
-                />
-                {data.showRating !== false ? (
-                  <div className="mb-3">
-                    <StarRow rating={t.rating} />
-                  </div>
-                ) : null}
-                <blockquote className="line-clamp-3 text-base italic leading-relaxed text-slate-800">
-                  {quote}
-                </blockquote>
-                <figcaption className="mt-5 flex items-center gap-3 border-t border-slate-200 pt-4">
-                  {avatarUrl ? (
-                    <Image
-                      src={avatarUrl}
-                      alt={name ? `${name}` : "Client"}
-                      width={44}
-                      height={44}
-                      className="size-11 shrink-0 rounded-full object-cover"
-                      unoptimized={!remote}
-                    />
-                  ) : (
-                    <div
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[var(--ds-color-accent-fg)]"
-                      style={{ background: "var(--ds-color-accent)" }}
-                      aria-hidden
-                    >
-                      {name.charAt(0) || "•"}
-                    </div>
-                  )}
-                  <div className="min-w-0 text-left">
-                    <div className="truncate text-sm font-semibold text-slate-900">
-                      {name}
-                    </div>
-                    <div className="truncate text-xs text-slate-500">
-                      {role}
-                      {company ? ` · ${company}` : ""}
-                    </div>
-                  </div>
-                </figcaption>
-              </div>
-            </figure>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function Testimonials() {
   const locale = useLocale();
   const [data, setData] = useState<TestimonialsData | null>(null);
 
   useEffect(() => {
-    fetch("/api/testimonials")
+    fetch("/api/testimonials?featuredOnly=true")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: TestimonialsData | null) => {
         if (d) setData(d);
@@ -188,11 +89,9 @@ export default function Testimonials() {
   }, []);
 
   const items = useMemo(() => {
-    return (
-      data?.testimonials?.filter(
-        (t) => t.enabled !== false && t.approved !== false,
-      ) ?? []
-    ).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return (data?.testimonials ?? []).sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0),
+    );
   }, [data]);
 
   const featured = items[0];
@@ -201,14 +100,45 @@ export default function Testimonials() {
     return items;
   }, [items]);
 
-  const [rowA, rowB] = useMemo(() => {
-    const a = forMarquee.filter((_, i) => i % 2 === 0);
-    const b = forMarquee.filter((_, i) => i % 2 === 1);
-    if (b.length === 0 && a.length > 1) {
-      const mid = Math.ceil(a.length / 2);
-      return [a.slice(0, mid), a.slice(mid)];
-    }
-    return [a, b];
+  const displayMode = data?.displayMode === "grid" ? "grid" : "carousel";
+
+  type Legacy = {
+    id: string;
+    name: { az: string; en: string; ru: string };
+    role: { az: string; en: string; ru: string };
+    company: { az: string; en: string; ru: string };
+    text: { az: string; en: string; ru: string };
+    rating: number;
+    avatar?: string;
+    logoUrl?: string;
+  };
+
+  const legacyMarqueeItems: Legacy[] = useMemo(() => {
+    return forMarquee.map((t) => ({
+      id: String(t.id),
+      name:
+        typeof t.name === "object" && t.name
+          ? (t.name as Legacy["name"])
+          : { az: String(t.name ?? ""), en: "", ru: "" },
+      role:
+        typeof t.role === "object" && t.role
+          ? (t.role as Legacy["role"])
+          : { az: String(t.role ?? ""), en: "", ru: "" },
+      company:
+        typeof t.company === "object" && t.company
+          ? (t.company as Legacy["company"])
+          : { az: String(t.company ?? ""), en: "", ru: "" },
+      text:
+        typeof t.text === "object" && t.text
+          ? (t.text as Legacy["text"])
+          : { az: String(t.text ?? ""), en: "", ru: "" },
+      rating: t.rating,
+      avatar: typeof t.avatar === "string" ? t.avatar : undefined,
+      logoUrl:
+        typeof (t as { logoUrl?: string }).logoUrl === "string"
+          ? (t as { logoUrl?: string }).logoUrl
+          : undefined,
+    }));
   }, [forMarquee]);
 
   const stats = STAT_COPY[locale] ?? STAT_COPY.az;
@@ -249,10 +179,10 @@ export default function Testimonials() {
         <div className="relative z-[1] mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-white/20 p-8 text-center text-white/60">
             {locale === "en"
-              ? "Testimonials will appear here after migration."
+              ? "No featured testimonials yet."
               : locale === "ru"
-                ? "Отзывы появятся после миграции."
-                : "Rəylər migrasiyadan sonra görünəcək."}
+                ? "Пока нет избранных отзывов."
+                : "Hələ öne çıxan rəy yoxdur."}
           </div>
         </div>
       </section>
@@ -303,6 +233,11 @@ export default function Testimonials() {
           <blockquote className="relative z-[1] -mt-10 px-2 text-xl font-medium leading-snug text-white md:-mt-14 md:text-2xl lg:text-3xl">
             {fQuote}
           </blockquote>
+          {data.showRating !== false ? (
+            <div className="mt-6 flex justify-center">
+              <StarRating rating={featured.rating} className="text-amber-400" />
+            </div>
+          ) : null}
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             {fAvatar ? (
               <Image
@@ -333,14 +268,23 @@ export default function Testimonials() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2">
-        {rowA.length > 0 ? (
-          <MarqueeRow items={rowA} row="a" locale={locale} data={data} />
-        ) : null}
-        {rowB.length > 0 ? (
-          <MarqueeRow items={rowB} row="b" locale={locale} data={data} />
-        ) : null}
-      </div>
+      {legacyMarqueeItems.length > 0 ? (
+        <div className="rounded-3xl bg-white/5 p-4 backdrop-blur-md md:p-8">
+          {displayMode === "grid" ? (
+            <TestimonialsGrid
+              items={legacyMarqueeItems}
+              locale={locale}
+              showRating={data.showRating !== false}
+            />
+          ) : (
+            <TestimonialsCarousel
+              items={legacyMarqueeItems}
+              locale={locale}
+              showRating={data.showRating !== false}
+            />
+          )}
+        </div>
+      ) : null}
 
       <div className="mt-12 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
         {[

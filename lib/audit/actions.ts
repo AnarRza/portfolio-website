@@ -1,6 +1,4 @@
-/**
- * Canonical audit action names — use with {@link logAction} for consistent querying / dashboards.
- */
+
 export const AuditAction = {
   AUTH_LOGIN: "auth.login",
   AUTH_LOGIN_FAILURE: "auth.login_failure",
@@ -19,9 +17,17 @@ export const AuditAction = {
   CONTACT_STATUS_UPDATE: "contact.status_update",
   CONTACT_PATCH: "contact.patch",
   CONTACT_DELETE: "contact.delete",
+  CONTACT_BULK: "contact.bulk",
+  CONTACT_SOFT_ARCHIVE: "contact.soft_archive",
+
+  TESTIMONIAL_CREATE: "testimonial.create",
+  TESTIMONIAL_UPDATE: "testimonial.update",
+  TESTIMONIAL_DELETE: "testimonial.delete",
+  TESTIMONIAL_STATUS: "testimonial.status",
+  TESTIMONIAL_REORDER: "testimonial.reorder",
+  TESTIMONIAL_PUBLIC_SUBMIT: "testimonial.public_submit",
 } as const;
 
 export type AuditActionName = (typeof AuditAction)[keyof typeof AuditAction];
 
-/** Used when there is no authenticated admin user (e.g. failed login, rate limit). */
 export const AUDIT_ACTOR_SYSTEM = "system";

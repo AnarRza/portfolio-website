@@ -1,90 +1,103 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+/**
+ * @file route.ts — /api/testimonials/submit
+ * @description Public testimonial submission: honeypot, daily IP rate limit, optional reCAPTCHA v3, PENDING row + emails.
+ *
+ * WHY: Moves pending queue from JSON file into Prisma with the same abuse controls as contact.
+ * HOW: Zod → `allowTestimonialSubmit` → `verifyRecaptchaV3` → `testimonialService.submitPublicTestimonial`.
+ * ALTERNATIVES: Edge runtime (rejected: align with Node contact route).
+ *
+ * @dependencies next/server, @/lib/rate-limit/testimonial-submit, @/lib/recaptcha, @/lib/services/testimonial.service, @/lib/utils
+ * @sideEffects Prisma insert, audit (`system`), outbound email, in-memory rate limit bucket
+ */
 
-const PENDING_REVIEWS_PATH = path.join(process.cwd(), 'data', 'pending-reviews.json');
+import { NextRequest, NextResponse } from "next/server";
 
-interface ReviewSubmission {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  company: string;
-  rating: number;
-  text: string;
-  submittedAt: string;
-  status: 'pending';
-}
+import { allowTestimonialSubmit } from "@/lib/rate-limit/testimonial-submit";
+import { verifyRecaptchaV3 } from "@/lib/recaptcha";
+import {
+  testimonialService,
+  TestimonialValidationError,
+} from "@/lib/services/testimonial.service";
+import { getClientIP, getUserAgent } from "@/lib/utils";
 
-async function readPendingReviews(): Promise<ReviewSubmission[]> {
+export const runtime = "nodejs";
+
+export async function POST(request: NextRequest) {
   try {
-    const fileContents = await fs.readFile(PENDING_REVIEWS_PATH, 'utf8');
-    return JSON.parse(fileContents);
-  } catch (error) {
-    
-    return [];
-  }
-}
+    const ip = getClientIP(request);
 
-async function writePendingReviews(reviews: ReviewSubmission[]): Promise<void> {
-  await fs.writeFile(PENDING_REVIEWS_PATH, JSON.stringify(reviews, null, 2), 'utf8');
-}
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { name, email, role, company, rating, text } = body;
-
-    if (!name || !email || !text || !rating) {
+    if (!allowTestimonialSubmit(ip)) {
       return NextResponse.json(
-        { message: 'Required fields are missing' },
-        { status: 400 }
+        {
+          message:
+            "Bu IP-dən gündə çox rəy göndərilib. Zəhmət olmasa sabah yenidən cəhd edin.",
+        },
+        { status: 429 },
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ message: "Invalid JSON" }, { status: 400 });
+    }
+
+    const raw =
+      body && typeof body === "object" && !Array.isArray(body)
+        ? (body as Record<string, unknown>)
+        : {};
+
+    if (typeof raw.website === "string" && raw.website.trim() !== "") {
       return NextResponse.json(
-        { message: 'Invalid email format' },
-        { status: 400 }
+        { message: "Spam müraciəti bloklandı" },
+        { status: 400 },
       );
     }
 
-    if (rating < 1 || rating > 5) {
+    const recaptchaToken =
+      typeof raw.recaptchaToken === "string" ? raw.recaptchaToken : undefined;
+    const captcha = await verifyRecaptchaV3(recaptchaToken, ip);
+    if (!captcha.ok) {
       return NextResponse.json(
-        { message: 'Rating must be between 1 and 5' },
-        { status: 400 }
+        { message: "reCAPTCHA yoxlaması uğursuz oldu" },
+        { status: 400 },
       );
     }
 
-    const pendingReviews = await readPendingReviews();
-
-    const newReview: ReviewSubmission = {
-      id: Date.now().toString(),
-      name,
-      email,
-      role: role || '',
-      company: company || '',
-      rating,
-      text,
-      submittedAt: new Date().toISOString(),
-      status: 'pending'
+    const ua = getUserAgent(request);
+    const payload = {
+      ...raw,
+      userAgent: ua,
     };
 
-    pendingReviews.push(newReview);
+    const created = await testimonialService.submitPublicTestimonial(
+      payload,
+      ip,
+    );
 
-    await writePendingReviews(pendingReviews);
-
-    return NextResponse.json({
-      message: 'Review submitted successfully. It will be reviewed before appearing on the website.',
-      status: 'pending'
-    });
-
-  } catch (error) {
-    console.error('Error submitting review:', error);
     return NextResponse.json(
-      { message: 'Failed to submit review' },
-      { status: 500 }
+      {
+        message:
+          "Rəyiniz qəbul olundu. Moderasiyadan sonra yayımlana bilər.",
+        id: created.id,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (error instanceof TestimonialValidationError) {
+      return NextResponse.json(
+        {
+          message: "Validation xətası",
+          issues: error.zodError.flatten(),
+        },
+        { status: 400 },
+      );
+    }
+    console.error("testimonials submit:", error);
+    return NextResponse.json(
+      { message: "Gözlənilməz xəta baş verdi." },
+      { status: 500 },
     );
   }
 }
