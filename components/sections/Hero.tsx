@@ -8,6 +8,8 @@ import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
 type L = { az: string; en: string; ru: string };
 
+const HERO_PARTICLE_COUNT = 26;
+
 const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop";
 
@@ -134,9 +136,10 @@ function useTypewriterPhrases(locale: string, titleFromDb: string): string[] {
   return useMemo(() => {
     const base = ROLE_CYCLE[locale] ?? ROLE_CYCLE.az;
     const t = titleFromDb.trim();
-    if (!t) return base;
-    const rest = base.filter((x) => x.toLowerCase() !== t.toLowerCase());
-    return [t, ...rest];
+    const merged = !t
+      ? [...base]
+      : [t, ...base.filter((x) => x.toLowerCase() !== t.toLowerCase())];
+    return merged.map((s) => s.trim()).filter((s) => s.length > 0);
   }, [locale, titleFromDb]);
 }
 
@@ -144,21 +147,44 @@ const TYPE_MS = 78;
 const DELETE_MS = 42;
 const HOLD_MS = 2400;
 
+function useHeroParticles() {
+  return useMemo(
+    () =>
+      Array.from({ length: HERO_PARTICLE_COUNT }, (_, i) => ({
+        left: (i * 37 + 11) % 100,
+        top: (i * 23 + 17) % 100,
+        duration: 16 + (i % 6) * 2.2,
+        delay: (i * 0.85) % 11,
+      })),
+    [],
+  );
+}
+
 function useTypewriter(phrases: string[], enabled: boolean) {
+  const cleaned = useMemo(
+    () => phrases.map((p) => p.trim()).filter((p) => p.length > 0),
+    [phrases],
+  );
+  const phraseKey = cleaned.join("\u0001");
+
   const [text, setText] = useState("");
   const [phase, setPhase] = useState<"typing" | "deleting">("typing");
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
     if (!enabled) {
-      setText(phrases[0] ?? "");
+      setText(cleaned[0] ?? "");
+      return;
     }
-  }, [enabled, phrases]);
+    setText("");
+    setPhase("typing");
+    setIdx(0);
+  }, [enabled, phraseKey]);
 
   useEffect(() => {
-    if (!enabled || phrases.length === 0) return;
+    if (!enabled || cleaned.length === 0) return;
 
-    const full = phrases[idx % phrases.length];
+    const full = cleaned[idx % cleaned.length];
     let id: ReturnType<typeof setTimeout>;
 
     if (phase === "typing") {
@@ -176,12 +202,12 @@ function useTypewriter(phrases: string[], enabled: boolean) {
         DELETE_MS,
       );
     } else {
-      setIdx((i) => (i + 1) % phrases.length);
+      setIdx((i) => (i + 1) % cleaned.length);
       setPhase("typing");
     }
 
     return () => clearTimeout(id);
-  }, [enabled, phrases, text, phase, idx]);
+  }, [enabled, cleaned, text, phase, idx]);
 
   return text;
 }
@@ -206,6 +232,7 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
   const phrases = useTypewriterPhrases(locale, titleFromDb);
   const typed = useTypewriter(phrases, !reduceMotion);
   const roleDisplay = reduceMotion ? titleFromDb || phrases[0] || "" : typed;
+  const particles = useHeroParticles();
 
   const exp =
     profile?.yearsExperience && profile.yearsExperience > 0
@@ -267,6 +294,20 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
       </div>
       <div className="hero-split__gridlines" aria-hidden />
       <div className="hero-split__dots" aria-hidden />
+      <div className="hero-split__particles" aria-hidden>
+        {particles.map((p, i) => (
+          <span
+            key={i}
+            className="hero-split__particle"
+            style={{
+              left: `${p.left}%`,
+              top: `${p.top}%`,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        ))}
+      </div>
       <div className="hero-split__noise" aria-hidden />
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 lg:grid lg:grid-cols-5 lg:items-center lg:gap-10 xl:gap-16">
@@ -333,7 +374,10 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
           >
             <span>{roleDisplay}</span>
             {!reduceMotion ? (
-              <span className="ml-0.5 inline-block w-2 animate-pulse font-light text-cyan-300">
+              <span
+                className="hero-typewriter-cursor ml-0.5 inline-block font-light text-cyan-300"
+                aria-hidden
+              >
                 |
               </span>
             ) : null}
@@ -348,8 +392,8 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
           )}
 
           <div className="hero-split-el hero-split-el--stats mb-10 w-full">
-            <div className="mx-auto grid max-w-xl grid-cols-2 gap-y-8 border-white/10 lg:mx-0 lg:max-w-none lg:grid-cols-3 lg:gap-y-0">
-              <div className="flex flex-col items-center border-r border-white/10 px-2 lg:items-start">
+            <div className="mx-auto flex max-w-xl flex-col items-center gap-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-y-6 lg:mx-0 lg:max-w-none lg:flex-nowrap lg:justify-start lg:gap-0">
+              <div className="flex flex-col items-center sm:min-w-[7rem] lg:items-start">
                 <span className="text-3xl font-bold tabular-nums text-white md:text-4xl">
                   {exp}+
                 </span>
@@ -357,7 +401,11 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
                   {yearsLabel}
                 </span>
               </div>
-              <div className="flex flex-col items-center px-2 lg:border-r lg:border-white/10 lg:items-start">
+              <div
+                className="hidden h-10 w-px shrink-0 bg-[rgba(255,255,255,0.2)] sm:block"
+                aria-hidden
+              />
+              <div className="flex flex-col items-center sm:min-w-[7rem] lg:items-start">
                 <span className="text-3xl font-bold tabular-nums text-white md:text-4xl">
                   {proj}+
                 </span>
@@ -365,7 +413,11 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
                   {projectsLabel}
                 </span>
               </div>
-              <div className="col-span-2 flex flex-col items-center justify-center border-t border-white/10 pt-8 lg:col-span-1 lg:border-l lg:border-t-0 lg:items-start lg:pt-0 lg:pl-6">
+              <div
+                className="hidden h-10 w-px shrink-0 bg-[rgba(255,255,255,0.2)] lg:block"
+                aria-hidden
+              />
+              <div className="flex w-full flex-col items-center border-t border-white/10 pt-6 sm:w-auto sm:border-t-0 sm:pt-0 lg:items-start lg:pl-6">
                 <span className="text-3xl font-bold tabular-nums text-white md:text-4xl">
                   100%
                 </span>
@@ -395,37 +447,43 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
           (social.github || social.linkedin || social.instagram) ? (
             <div className="hero-split-el hero-split-el--social flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               {social.github ? (
-                <a
-                  href={social.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="hero-split-social-btn"
-                >
-                  <FaGithub className="size-5" aria-hidden />
-                </a>
+                <span className="hero-split-social-tip" data-tooltip="GitHub">
+                  <a
+                    href={social.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="hero-split-social-btn"
+                  >
+                    <FaGithub className="size-5" aria-hidden />
+                  </a>
+                </span>
               ) : null}
               {social.linkedin ? (
-                <a
-                  href={social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  className="hero-split-social-btn"
-                >
-                  <FaLinkedin className="size-5" aria-hidden />
-                </a>
+                <span className="hero-split-social-tip" data-tooltip="LinkedIn">
+                  <a
+                    href={social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="hero-split-social-btn"
+                  >
+                    <FaLinkedin className="size-5" aria-hidden />
+                  </a>
+                </span>
               ) : null}
               {social.instagram ? (
-                <a
-                  href={social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="hero-split-social-btn"
-                >
-                  <FaInstagram className="size-5" aria-hidden />
-                </a>
+                <span className="hero-split-social-tip" data-tooltip="Instagram">
+                  <a
+                    href={social.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="hero-split-social-btn"
+                  >
+                    <FaInstagram className="size-5" aria-hidden />
+                  </a>
+                </span>
               ) : null}
             </div>
           ) : null}
