@@ -689,6 +689,244 @@ async function migrateContactConfig() {
   log(`${filename} done`, `${n} records`);
 }
 
+function sameL(s: string): { az: string; en: string; ru: string } {
+  return { az: s, en: s, ru: s };
+}
+
+
+async function migrateHomepageMarketingContent() {
+  const testimonials = [
+    {
+      id: 1,
+      name: sameL("Əli Həsənov"),
+      role: sameL("CEO"),
+      company: sameL("TechStart AZ"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "Mükəmməl iş! SEO strategiyası sayəsində 3 ayda organik trafikimiz 127% artdı.",
+        en: "Excellent work! Thanks to the SEO strategy, our organic traffic increased by 127% in 3 months.",
+        ru: "Отличная работа! Благодаря SEO-стратегии наш органический трафик вырос на 127% за 3 месяца.",
+      },
+      enabled: true,
+      approved: true,
+      order: 1,
+    },
+    {
+      id: 2,
+      name: sameL("Leyla Məmmədova"),
+      role: sameL("Marketing Director"),
+      company: sameL("Retail Pro"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "Content marketinq proqramı bizim satışlarımızı 2 dəfə artırdı. Tövsiyə edirəm!",
+        en: "The content marketing program doubled our sales. Highly recommended!",
+        ru: "Программа контент-маркетинга удвоила наши продажи. Рекомендую!",
+      },
+      enabled: true,
+      approved: true,
+      order: 2,
+    },
+    {
+      id: 3,
+      name: sameL("Rauf Əliyev"),
+      role: sameL("Founder"),
+      company: sameL("E-com Solutions"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "Professional yanaşma və ölçülən nəticələr. Email kampaniyamızın ROI-si 340% oldu.",
+        en: "Professional approach and measurable results. Our email campaign ROI was 340%.",
+        ru: "Профессиональный подход и измеримые результаты. ROI нашей email-кампании составил 340%.",
+      },
+      enabled: true,
+      approved: true,
+      order: 3,
+    },
+    {
+      id: 4,
+      name: sameL("Nigar Qasımova"),
+      role: sameL("Brand Manager"),
+      company: sameL("Fashion AZ"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "Sosial media idarəçiliyi ilə brendimizin tanınırlığı 6 ayda 3 dəfə artdı.",
+        en: "Brand awareness tripled in 6 months with social media management.",
+        ru: "Узнаваемость бренда утроилась за 6 месяцев благодаря управлению соцсетями.",
+      },
+      enabled: true,
+      approved: true,
+      order: 4,
+    },
+    {
+      id: 5,
+      name: sameL("Kamran Nəsirov"),
+      role: sameL("CEO"),
+      company: sameL("B2B Global"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "LinkedIn strategiyası ilə aylıq 15+ keyfiyyətli lead əldə edirik.",
+        en: "We get 15+ quality leads per month with the LinkedIn strategy.",
+        ru: "Получаем 15+ качественных лидов в месяц благодаря LinkedIn-стратегии.",
+      },
+      enabled: true,
+      approved: true,
+      order: 5,
+    },
+    {
+      id: 6,
+      name: sameL("Sevinc Həsənli"),
+      role: sameL("Marketing Manager"),
+      company: sameL("SaaS Platform"),
+      avatar: "",
+      rating: 5,
+      text: {
+        az: "Google Ads kampaniyamızın CPC-si 40% azaldı, konversiya isə 2 dəfə artdı.",
+        en: "Our Google Ads CPC decreased 40% while conversions doubled.",
+        ru: "CPC нашей рекламы в Google снизился на 40%, а конверсии удвоились.",
+      },
+      enabled: true,
+      approved: true,
+      order: 6,
+    },
+  ];
+
+  await upsertSiteConfigRow(
+    "testimonials.items",
+    testimonials as unknown as Prisma.InputJsonValue,
+    "testimonials",
+    "Testimonial items",
+  );
+  await upsertSiteConfigRow(
+    "testimonials.meta",
+    {
+      title: {
+        az: "Müştəri rəyləri",
+        en: "Client testimonials",
+        ru: "Отзывы клиентов",
+      },
+      subtitle: {
+        az: "Real nəticələr, real komandalar.",
+        en: "Real results from real teams.",
+        ru: "Реальные результаты от реальных команд.",
+      },
+      showRating: true,
+    } as unknown as Prisma.InputJsonValue,
+    "testimonials",
+    "Testimonials section meta",
+  );
+
+  const skillsDocument = {
+    overline: { az: "XİDMƏTLƏR", en: "SERVICES", ru: "УСЛУГИ" },
+    heading: { az: "Nə edə bilərəm?", en: "What I do?", ru: "Что я делаю?" },
+    subtitle: {
+      az: "Strategiya, texnologiya və ölçülən nəticələr bir yerdə.",
+      en: "Strategy, technology and measurable results in one place.",
+      ru: "Стратегия, технологии и измеримые результаты в одном месте.",
+    },
+    skills: [
+      {
+        id: 1,
+        icon: "🔍",
+        iconColor: "#7C3AED",
+        cardColor: "#faf5ff",
+        title: { az: "SEO & Kontent", en: "SEO & Content", ru: "SEO и контент" },
+        description: {
+          az: "Axtarış motorlarında yüksək mövqe və organik trafik artımı üçün kompleks SEO strategiyası.",
+          en: "Comprehensive SEO strategy for high search rankings and organic traffic growth.",
+          ru: "Комплексная SEO-стратегия для высоких позиций и роста органического трафика.",
+        },
+        badge: { az: "Ən populyar", en: "Most popular", ru: "Самый популярный" },
+        enabled: true,
+        order: 1,
+      },
+      {
+        id: 2,
+        icon: "📊",
+        iconColor: "#2563EB",
+        cardColor: "#eff6ff",
+        title: {
+          az: "Ödənişli Reklam",
+          en: "Paid Advertising",
+          ru: "Платная реклама",
+        },
+        description: {
+          az: "Google Ads, Meta Ads, LinkedIn — maksimum ROI üçün optimallaşdırılmış kampaniyalar.",
+          en: "Google Ads, Meta Ads, LinkedIn — optimized campaigns for maximum ROI.",
+          ru: "Google Ads, Meta Ads, LinkedIn — оптимизированные кампании для максимального ROI.",
+        },
+        enabled: true,
+        order: 2,
+      },
+      {
+        id: 3,
+        icon: "📱",
+        iconColor: "#06B6D4",
+        cardColor: "#ecfeff",
+        title: { az: "Sosial Media", en: "Social Media", ru: "Соцсети" },
+        description: {
+          az: "Brand şüurunun artırılması, community idarəçiliyi və influencer əməkdaşlığı.",
+          en: "Brand awareness, community management and influencer partnerships.",
+          ru: "Узнаваемость бренда, управление сообществом и партнёрства с инфлюенсерами.",
+        },
+        enabled: true,
+        order: 3,
+      },
+      {
+        id: 4,
+        icon: "✉️",
+        iconColor: "#059669",
+        cardColor: "#ecfdf5",
+        title: { az: "Email Marketinq", en: "Email Marketing", ru: "Email-маркетинг" },
+        description: {
+          az: "Avtomatlaşdırılmış email axınları, segmentasiya və A/B testləri ilə konversiya artımı.",
+          en: "Automated email flows, segmentation and A/B tests for conversion growth.",
+          ru: "Автоматические цепочки, сегментация и A/B-тесты для роста конверсий.",
+        },
+        enabled: true,
+        order: 4,
+      },
+      {
+        id: 5,
+        icon: "📈",
+        iconColor: "#DC2626",
+        cardColor: "#fef2f2",
+        title: { az: "Analitika", en: "Analytics", ru: "Аналитика" },
+        description: {
+          az: "GA4, Hotjar, Search Console — məlumat əsaslı qərarlar üçün tam hesabatlar.",
+          en: "GA4, Hotjar, Search Console — full reports for data-driven decisions.",
+          ru: "GA4, Hotjar, Search Console — отчёты для решений на основе данных.",
+        },
+        enabled: true,
+        order: 5,
+      },
+    ],
+  };
+
+  await upsertSiteConfigRow(
+    "skills.items",
+    skillsDocument as unknown as Prisma.InputJsonValue,
+    "skills",
+    "Skills / services (homepage)",
+  );
+
+  await upsertSiteConfigRow(
+    "site.tagline",
+    {
+      az: "Marketinq strategiyası ilə ölçülən böyümə.",
+      en: "Measurable growth through marketing strategy.",
+      ru: "Измеримый рост через маркетинговую стратегию.",
+    } as unknown as Prisma.InputJsonValue,
+    "site",
+    "Site tagline (footer)",
+  );
+
+  log("homepage marketing content", "testimonials + skills + site.tagline");
+}
+
 async function main() {
   log("start", DATA_DIR);
   await migrateBlogPosts();
@@ -706,6 +944,7 @@ async function main() {
   await migrateBlogCategories();
   await migrateContactConfig();
   await migrateDefaultMarketingSiteConfig();
+  await migrateHomepageMarketingContent();
   log("complete");
 }
 
