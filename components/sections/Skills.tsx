@@ -10,11 +10,12 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { cn } from "@/lib/cn";
 
 type L = { az: string; en: string; ru: string };
 
 interface Skill {
-  id: number;
+  id: number | string;
   title: L;
   description: L;
   icon: string;
@@ -58,6 +59,13 @@ const SECTION_DEFAULTS: Record<
   },
 };
 
+/** Default results badge when CMS does not provide one (Part 9). */
+const RESULT_BADGE: Record<string, string> = {
+  az: "Müştərilər üçün ortalama +127% trafik",
+  en: "Avg. +127% traffic lift for clients",
+  ru: "В среднем +127% трафика для клиентов",
+};
+
 function loc(obj: L | undefined, locale: string): string {
   if (!obj) return "";
   return obj[locale as keyof L] ?? obj.az ?? "";
@@ -72,7 +80,7 @@ function clampChars(s: string, max: number): string {
 export default function Skills() {
   const locale = useLocale();
   const [data, setData] = useState<SkillsData | null>(null);
-  const revealRef = useScrollReveal<HTMLDivElement>({
+  const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({
     threshold: 0.12,
     rootMargin: "0px 0px -8% 0px",
   });
@@ -99,6 +107,15 @@ export default function Skills() {
     loc(data?.heading, locale) || loc(data?.title, locale) || def.heading;
   const subtitleRaw = loc(data?.subtitle, locale) || def.subtitle;
   const subtitle = clampChars(subtitleRaw, 60);
+  const resultsBadge = RESULT_BADGE[locale] ?? RESULT_BADGE.az;
+
+  function featuredIconCircleBg(iconColor: string | undefined): string {
+    const c = iconColor?.trim();
+    if (c && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) return `${c}33`;
+    return "color-mix(in srgb, var(--color-accent) 18%, transparent)";
+  }
+
+  const featuredIconBg = featured ? featuredIconCircleBg(featured.iconColor) : "";
 
   return (
     <div className="relative bg-white dark:bg-zinc-950">
@@ -125,7 +142,10 @@ export default function Skills() {
         aria-labelledby="skills-heading"
       >
         <div className="mx-auto max-w-6xl">
-          <div ref={revealRef} className="reveal">
+          <div
+            ref={revealRef}
+            className={cn("reveal-up", revealVisible && "visible")}
+          >
             <header className="mx-auto mb-12 max-w-3xl text-center md:mb-16 md:text-left">
               <p className="marketing-overline mb-3">{overline}</p>
               <h2
@@ -147,58 +167,70 @@ export default function Skills() {
               <div className="bento-grid">
                 {featured ? (
                   <article
-                    className={`mi-card-interactive relative flex flex-col gap-6 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-zinc-900 md:flex-row md:items-start md:gap-8 md:p-8 ${rest.length === 0 ? "md:col-span-3" : "bento-card-large"}`}
+                    className={cn(
+                      "skills-bento-card group relative flex flex-col gap-8 overflow-hidden rounded-2xl border border-transparent bg-gradient-to-br from-white via-white to-[var(--color-accent-light)] p-8 shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--color-accent)_28%,transparent)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.1)] dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/90 dark:shadow-none dark:hover:border-[color-mix(in_srgb,var(--color-accent)_35%,transparent)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.35)] md:flex-row md:items-stretch md:gap-10",
+                      rest.length === 0 ? "md:col-span-3" : "bento-card-large",
+                    )}
                   >
                     {loc(featured.badge, locale) ? (
-                      <span className="absolute right-4 top-4 rounded-full bg-[var(--ds-color-accent-muted)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ds-color-accent)]">
+                      <span className="absolute right-5 top-5 z-[1] rounded-full bg-[var(--ds-color-accent-muted)] px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-accent)]">
                         {loc(featured.badge, locale)}
                       </span>
                     ) : null}
                     <div
-                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E2E8F0] text-[2rem] leading-none dark:border-slate-600 md:h-[3.5rem] md:w-[3.5rem] md:text-[2.5rem]"
-                      style={{ color: featured.iconColor || "var(--ds-color-accent)" }}
+                      className="flex size-16 shrink-0 items-center justify-center rounded-full text-[2.5rem] leading-none shadow-inner md:size-[4.5rem] md:text-[2.75rem]"
+                      style={{
+                        backgroundColor: featuredIconBg,
+                        color: featured.iconColor || "var(--ds-color-accent)",
+                      }}
                       aria-hidden
                     >
                       {featured.icon}
                     </div>
-                    <div className="min-w-0 flex-1 text-center md:text-left">
-                      <h3 className="text-xl font-bold text-[var(--color-primary)] dark:text-white md:text-2xl">
+                    <div className="flex min-w-0 flex-1 flex-col text-center md:text-left">
+                      <h3 className="font-display text-[clamp(1.35rem,2.5vw,1.75rem)] font-bold leading-tight tracking-tight text-[var(--color-primary)] dark:text-white">
                         {loc(featured.title, locale)}
                       </h3>
                       {loc(featured.description, locale) ? (
-                        <p className="mt-3 text-pretty text-sm leading-relaxed text-[var(--color-text-muted)] md:text-base">
+                        <p className="mt-4 line-clamp-3 text-pretty text-base leading-relaxed text-[var(--color-text-muted)]">
                           {loc(featured.description, locale)}
                         </p>
                       ) : null}
+                      <p className="mt-6 inline-flex w-fit max-w-full items-center rounded-full border border-[color-mix(in_srgb,var(--color-accent)_25%,transparent)] bg-white/80 px-4 py-2 text-sm font-semibold text-[var(--color-accent)] dark:bg-zinc-950/60 dark:text-[var(--ds-color-accent)]">
+                        {resultsBadge}
+                      </p>
                     </div>
                   </article>
                 ) : null}
 
                 {rest.map((skill) => (
                   <article
-                    key={skill.id}
-                    className="mi-card-interactive relative flex flex-col items-center rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-zinc-900 md:items-stretch md:p-6"
+                    key={`${skill.id}-${skill.order}`}
+                    className="skills-bento-card group relative flex flex-col items-center rounded-2xl border border-transparent bg-white p-6 text-center shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--color-accent)_32%,transparent)] hover:shadow-[0_16px_36px_rgba(0,0,0,0.08)] dark:bg-zinc-900 dark:shadow-none dark:hover:border-[color-mix(in_srgb,var(--color-accent)_38%,transparent)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.35)] md:items-stretch"
                   >
                     {loc(skill.badge, locale) ? (
-                      <span className="absolute right-3 top-3 rounded-full bg-[var(--ds-color-accent-muted)] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--ds-color-accent)]">
+                      <span className="absolute right-3 top-3 z-[1] rounded-full bg-[var(--ds-color-accent-muted)] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--ds-color-accent)]">
                         {loc(skill.badge, locale)}
                       </span>
                     ) : null}
                     <div
-                      className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl text-[1.75rem] leading-none md:h-14 md:w-14 md:text-[2rem]"
+                      className="skills-bento-icon-bounce mb-4 flex size-12 items-center justify-center rounded-xl text-[1.75rem] leading-none md:size-14 md:text-[2rem]"
                       style={{
-                        backgroundColor: skill.cardColor || "#f8fafc",
+                        backgroundColor:
+                          skill.cardColor && skill.cardColor !== "#f8fafc"
+                            ? skill.cardColor
+                            : "var(--ds-color-accent-muted)",
                         color: skill.iconColor || "var(--ds-color-accent)",
                       }}
                       aria-hidden
                     >
                       {skill.icon}
                     </div>
-                    <h3 className="text-sm font-bold text-[var(--color-primary)] dark:text-white md:text-base">
+                    <h3 className="text-base font-bold text-[var(--color-primary)] dark:text-white md:text-lg">
                       {loc(skill.title, locale)}
                     </h3>
                     {loc(skill.description, locale) ? (
-                      <p className="mt-2 line-clamp-3 text-xs text-[var(--color-text-muted)] md:text-sm">
+                      <p className="mt-2 line-clamp-3 text-sm text-[var(--color-text-muted)]">
                         {loc(skill.description, locale)}
                       </p>
                     ) : null}
