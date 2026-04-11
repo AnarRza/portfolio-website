@@ -55,7 +55,7 @@ export default function SocialProofBar({ data }: { data: SocialProofPayload }) {
       <div className="mx-auto max-w-6xl px-4 text-center">
         <p className="marketing-overline mb-6">{headline}</p>
         <div className="social-proof-wrap overflow-hidden">
-          <div className="social-proof-track items-center gap-12 md:gap-16">
+          <div className="social-proof-track">
             {doubled.map((c, i) => {
               const url = typeof c.url === "string" ? c.url.trim() : "";
               const hasImg = typeof c.logo_url === "string" && c.logo_url.trim().length > 0;
