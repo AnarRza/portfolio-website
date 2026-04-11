@@ -6,13 +6,20 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { NextResponse } from "next/server";
-import { destroySession } from "@/lib/auth/session";
+import { AuditAction } from "@/lib/audit/actions";
+import { logAction } from "@/lib/audit/log";
+import { destroySession, getSession } from "@/lib/auth/session";
 
 /**
  * @description Removes the admin session cookie.
  * @security Prevents reuse of the same sealed cookie after logout on this browser.
  */
 export async function POST() {
+  const session = await getSession();
+  const actorId = session?.adminId;
   await destroySession();
+  if (actorId) {
+    logAction(actorId, AuditAction.AUTH_LOGOUT, undefined, undefined, undefined, undefined);
+  }
   return NextResponse.json({ success: true });
 }
