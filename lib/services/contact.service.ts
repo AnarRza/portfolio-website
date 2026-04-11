@@ -184,7 +184,7 @@ function legacyStatusToEnum(raw: string): SubmissionStatus {
   return "NEW";
 }
 
-function parseSourceObject(source: string | null): Record<string, unknown> {
+export function parseSourceObject(source: string | null): Record<string, unknown> {
   if (!source) return {};
   try {
     const v = JSON.parse(source) as unknown;

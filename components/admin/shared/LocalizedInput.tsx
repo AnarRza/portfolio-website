@@ -1,0 +1,56 @@
+
+
+"use client";
+
+import { useState } from "react";
+
+type Localized = { az: string; en: string; ru: string };
+type Locale = keyof Localized;
+const LOCALES: Locale[] = ["az", "en", "ru"];
+
+type Props = {
+  label: string;
+  value: Localized;
+  onChange: (v: Localized) => void;
+  placeholder?: string;
+};
+
+export default function LocalizedInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: Props) {
+  const [tab, setTab] = useState<Locale>("az");
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
+        {label}
+      </label>
+      <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700">
+        {LOCALES.map((loc) => (
+          <button
+            key={loc}
+            type="button"
+            onClick={() => setTab(loc)}
+            className={`px-3 py-1 text-xs font-semibold uppercase transition-colors ${
+              tab === loc
+                ? "border-b-2 border-primary text-primary"
+                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            }`}
+          >
+            {loc}
+          </button>
+        ))}
+      </div>
+      <input
+        type="text"
+        value={value[tab] ?? ""}
+        onChange={(e) => onChange({ ...value, [tab]: e.target.value })}
+        placeholder={placeholder}
+        className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      />
+    </div>
+  );
+}

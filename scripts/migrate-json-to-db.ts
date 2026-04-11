@@ -548,6 +548,9 @@ async function migrateAboutFile() {
   }
   let n = 0;
   for (const [k, v] of Object.entries(data)) {
+    if (k === "hero") {
+      continue;
+    }
     await upsertSiteConfigRow(
       `about.${k}`,
       v as Prisma.InputJsonValue,
@@ -927,6 +930,397 @@ async function migrateHomepageMarketingContent() {
   log("homepage marketing content", "testimonials + skills + site.tagline");
 }
 
+async function migrateAboutDefaults() {
+  const L = (az: string, en: string, ru: string) => ({ az, en, ru });
+
+  const aboutHeroValue = {
+    headline: {
+      az: "Biznesinizi data əsaslı strategiyalar ilə böyüdürəm",
+      en: "I grow your business with data-driven strategies",
+      ru: "Развиваю ваш бизнес через стратегии на основе данных",
+    },
+    subtitle: {
+      az: "5+ il ərzində 30+ şirkətə ölçülən marketinq nəticələri verdim.",
+      en: "5+ years of measurable marketing results for 30+ companies.",
+      ru: "5+ лет измеримых результатов для 30+ компаний.",
+    },
+    bio: {
+      az: "Mən 5+ illik təcrübəyə malik marketinq mütəxəssisiyəm.",
+      en: "I am a marketing specialist with 5+ years of experience.",
+      ru: "Я специалист по маркетингу с опытом 5+ лет.",
+    },
+    photo: "",
+    cv_url: "",
+    stats: {
+      years: "5+",
+      projects: "30+",
+      satisfaction: "98%",
+      traffic: "127%",
+    },
+    availability_status: "open",
+    availability_text: {
+      az: "Yeni layihələr üçün açıqam",
+      en: "Available for new projects",
+      ru: "Открыт для новых проектов",
+    },
+  } satisfies Record<string, unknown>;
+
+  await prisma.siteConfig.upsert({
+    where: { key: "about.hero" },
+    update: {
+      value: aboutHeroValue as Prisma.InputJsonValue,
+    },
+    create: {
+      key: "about.hero",
+      group: "about",
+      label: "About Hero",
+      type: "json",
+      value: aboutHeroValue as Prisma.InputJsonValue,
+    },
+  });
+  log("seed SiteConfig", "about.hero (forced new shape)");
+
+  await ensureSiteConfigIfMissing(
+    "about.value_props",
+    [
+      {
+        icon: "🎯",
+        title: L("Strategiya əsaslı", "Strategy-driven", "На основе стратегии"),
+        desc: L(
+          "Hər kampaniya məqsədyönlü strategiya ilə başlayır — təsadüfi yox, planlı böyümə.",
+          "Every campaign starts with a purposeful strategy — planned growth, not guesswork.",
+          "Каждая кампания начинается с целенаправленной стратегии — планомерный рост, а не догадки.",
+        ),
+      },
+      {
+        icon: "📊",
+        title: L("Məlumat əsaslı", "Data-driven", "На основе данных"),
+        desc: L(
+          "Qərarlar fərziyyə ilə yox, real analitika və A/B testləri ilə verilir.",
+          "Decisions are based on real analytics and A/B tests, not assumptions.",
+          "Решения основаны на реальной аналитике и A/B-тестах, а не на предположениях.",
+        ),
+      },
+      {
+        icon: "💰",
+        title: L("ROI fokuslu", "ROI-focused", "Фокус на ROI"),
+        desc: L(
+          "Hər xərclənən manat ölçülür — investisiya gəlirini maksimuma çatdırırıq.",
+          "Every dollar spent is measured — we maximize return on investment.",
+          "Каждый потраченный рубль измеряется — максимизируем возврат инвестиций.",
+        ),
+      },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About value propositions",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.skills",
+    {
+      hard: [
+        { name: L("SEO & Axtarış optimizasiyası", "SEO & Search optimization", "SEO и поисковая оптимизация"), percent: 90 },
+        { name: L("Content marketinq", "Content marketing", "Контент-маркетинг"), percent: 85 },
+        { name: L("Ödənişli reklam (PPC)", "Paid advertising (PPC)", "Платная реклама (PPC)"), percent: 80 },
+        { name: L("Sosial media marketinq", "Social media marketing", "Маркетинг в соцсетях"), percent: 85 },
+        { name: L("Email marketinq", "Email marketing", "Email-маркетинг"), percent: 75 },
+      ],
+      soft: [
+        { icon: "👥", name: L("Liderlik", "Leadership", "Лидерство") },
+        { icon: "💬", name: L("Kommunikasiya", "Communication", "Коммуникация") },
+        { icon: "🧠", name: L("Analitik düşüncə", "Analytical thinking", "Аналитическое мышление") },
+        { icon: "🎨", name: L("Kreativlik", "Creativity", "Креативность") },
+      ],
+    } as unknown as Prisma.InputJsonValue,
+    "about",
+    "About skills",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.achievements",
+    [
+      { number: "127%", label: L("Organik trafik artımı", "Organic traffic growth", "Рост органического трафика"), detail: L("6 ay ərzində ortalama", "Average over 6 months", "В среднем за 6 месяцев"), icon: "📈" },
+      { number: "200+", label: L("Kampaniya", "Campaigns", "Кампаний"), detail: L("Uğurla tamamlanmış", "Successfully completed", "Успешно завершено"), icon: "🚀" },
+      { number: "340%", label: L("Email ROI", "Email ROI", "Email ROI"), detail: L("Ən yüksək nəticə", "Best result", "Лучший результат"), icon: "✉️" },
+      { number: "15+", label: L("Aylıq lead", "Monthly leads", "Ежемесячных лидов"), detail: L("LinkedIn strategiyası ilə", "Via LinkedIn strategy", "Через стратегию LinkedIn"), icon: "🔗" },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About achievements",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.timeline",
+    [
+      {
+        year: "2024",
+        title: L("Senior Marketinq Menecer", "Senior Marketing Manager", "Старший маркетинг-менеджер"),
+        company: L("TechCorp", "TechCorp", "TechCorp"),
+        desc: L(
+          "Rəqəmsal marketinq komandanın rəhbərliyi, omnichannel strategiya, 2M+ büdcə idarəçiliyi.",
+          "Leading digital marketing team, omnichannel strategy, managing $2M+ budget.",
+          "Руководство командой цифрового маркетинга, омниканальная стратегия, управление бюджетом $2M+.",
+        ),
+      },
+      {
+        year: "2022",
+        title: L("Marketinq Menecer", "Marketing Manager", "Маркетинг-менеджер"),
+        company: L("Digital Agency", "Digital Agency", "Digital Agency"),
+        desc: L(
+          "B2B və B2C müştərilər üçün SEO, PPC və sosial media kampaniyalarının idarəsi.",
+          "Managing SEO, PPC and social media campaigns for B2B and B2C clients.",
+          "Управление SEO, PPC и SMM кампаниями для B2B и B2C клиентов.",
+        ),
+      },
+      {
+        year: "2020",
+        title: L("Content Marketinq Mütəxəssisi", "Content Marketing Specialist", "Специалист по контент-маркетингу"),
+        company: L("StartUp Hub", "StartUp Hub", "StartUp Hub"),
+        desc: L(
+          "Blog, email və video content strategiyasının qurulması və icra edilməsi.",
+          "Building and executing blog, email and video content strategy.",
+          "Разработка и реализация стратегии блог-, email- и видеоконтента.",
+        ),
+      },
+      {
+        year: "2018",
+        title: L("Marketinq Assistenti", "Marketing Assistant", "Ассистент маркетолога"),
+        company: L("Media Group", "Media Group", "Media Group"),
+        desc: L(
+          "Sosial media idarəçiliyi, bazar araşdırması və kampaniya dəstəyi.",
+          "Social media management, market research and campaign support.",
+          "Управление соцсетями, исследование рынка и поддержка кампаний.",
+        ),
+      },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About timeline",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.philosophy",
+    {
+      quote: L(
+        "Yaxşı marketinq müştərini tapmır — müştəri onu tapır.",
+        "Good marketing doesn't find customers — customers find it.",
+        "Хороший маркетинг не ищет клиентов — клиенты находят его.",
+      ),
+      author: "Marketing Manager",
+      principles: [
+        {
+          icon: "🔬",
+          title: L("Test et, öyrən, təkrarla", "Test, learn, iterate", "Тестируй, учись, повторяй"),
+          desc: L(
+            "Hər kampaniya bir eksperimentdir — məlumat toplayırıq və davamlı təkmilləşdiririk.",
+            "Every campaign is an experiment — we gather data and continuously improve.",
+            "Каждая кампания — эксперимент: собираем данные и непрерывно улучшаем.",
+          ),
+        },
+        {
+          icon: "🤝",
+          title: L("Müştəri mərkəzli", "Customer-centric", "Клиентоориентированность"),
+          desc: L(
+            "Hər qərar hədəf auditoriyasının ehtiyaclarına əsaslanır.",
+            "Every decision is based on the needs of the target audience.",
+            "Каждое решение основано на потребностях целевой аудитории.",
+          ),
+        },
+        {
+          icon: "📐",
+          title: L("Ölçülən nəticələr", "Measurable results", "Измеримые результаты"),
+          desc: L(
+            "KPI və metrikalar olmadan marketinq yoxdur — hər şey ölçülməlidir.",
+            "No marketing without KPIs and metrics — everything must be measured.",
+            "Нет маркетинга без KPI и метрик — всё должно быть измеримо.",
+          ),
+        },
+        {
+          icon: "⚡",
+          title: L("Çevik və adaptiv", "Agile & adaptive", "Гибкость и адаптивность"),
+          desc: L(
+            "Bazara tez reaksiya vermək üçün sprint əsaslı marketinq iş axını.",
+            "Sprint-based marketing workflow for quick market response.",
+            "Спринт-ориентированный маркетинг для быстрой реакции на рынок.",
+          ),
+        },
+      ],
+    } as unknown as Prisma.InputJsonValue,
+    "about",
+    "About philosophy",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.tools",
+    [
+      { name: "Google Analytics 4", icon: "📊", level: "expert" },
+      { name: "SEMrush", icon: "🔍", level: "expert" },
+      { name: "HubSpot", icon: "🟠", level: "advanced" },
+      { name: "Google Ads", icon: "📢", level: "expert" },
+      { name: "Meta Business Suite", icon: "📱", level: "advanced" },
+      { name: "Mailchimp", icon: "✉️", level: "advanced" },
+      { name: "Canva", icon: "🎨", level: "intermediate" },
+      { name: "Hotjar", icon: "🔥", level: "advanced" },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About tools",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.certifications",
+    [
+      { name: L("Google Analytics Sertifikatı", "Google Analytics Certified", "Сертификат Google Analytics"), issuer: "Google", date: "2024", icon: "🏆", image: "", credential_url: "", color: "#4285F4" },
+      { name: L("Meta Blueprint", "Meta Blueprint", "Meta Blueprint"), issuer: "Meta", date: "2023", icon: "🏆", image: "", credential_url: "", color: "#0668E1" },
+      { name: L("HubSpot Content Marketing", "HubSpot Content Marketing", "HubSpot Content Marketing"), issuer: "HubSpot", date: "2023", icon: "🏆", image: "", credential_url: "", color: "#FF7A59" },
+      { name: L("Google Ads Sertifikatı", "Google Ads Certified", "Сертификат Google Ads"), issuer: "Google", date: "2024", icon: "🏆", image: "", credential_url: "", color: "#4285F4" },
+      { name: L("SEMrush SEO Toolkit", "SEMrush SEO Toolkit", "SEMrush SEO Toolkit"), issuer: "SEMrush", date: "2023", icon: "🏆", image: "", credential_url: "", color: "#FF642D" },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About certifications",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.education",
+    [
+      {
+        icon: "🎓",
+        degree: L("Marketinq üzrə Bakalavr", "Bachelor in Marketing", "Бакалавр маркетинга"),
+        institution: "ADU",
+        years: "2015 — 2019",
+        field: L("Marketinq və reklam", "Marketing & Advertising", "Маркетинг и реклама"),
+        desc: L("", "", ""),
+      },
+      {
+        icon: "📚",
+        degree: L("Digital Marketing", "Digital Marketing", "Digital Marketing"),
+        institution: "Google Digital Garage",
+        years: "2022",
+        field: L("Rəqəmsal marketinq", "Digital marketing", "Цифровой маркетинг"),
+        desc: L("", "", ""),
+      },
+      {
+        icon: "📚",
+        degree: L("Growth Marketing", "Growth Marketing", "Growth Marketing"),
+        institution: "CXL Institute",
+        years: "2023",
+        field: L("Growth marketinq", "Growth marketing", "Growth-маркетинг"),
+        desc: L("", "", ""),
+      },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About education",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.languages",
+    [
+      { flag: "🇦🇿", name: L("Azərbaycan dili", "Azerbaijani", "Азербайджанский"), level: "native", percent: 100 },
+      { flag: "🇬🇧", name: L("İngilis dili", "English", "Английский"), level: "professional", percent: 85 },
+      { flag: "🇷🇺", name: L("Rus dili", "Russian", "Русский"), level: "fluent", percent: 90 },
+      { flag: "🇹🇷", name: L("Türk dili", "Turkish", "Турецкий"), level: "basic", percent: 40 },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About languages",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.press",
+    [
+      {
+        publication: "Marketing Weekly",
+        title: L("Rəqəmsal marketinqdə yeni trendlər", "New trends in digital marketing", "Новые тренды цифрового маркетинга"),
+        date: "2024-06",
+        quote: L("", "", ""),
+        url: "",
+      },
+      {
+        publication: "Business AZ",
+        title: L("SEO strategiyası ilə 127% trafik artımı", "127% traffic growth with SEO strategy", "Рост трафика на 127% с помощью SEO"),
+        date: "2024-03",
+        quote: L("", "", ""),
+        url: "",
+      },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About press",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.faq",
+    [
+      { question: L("Hansı ölkələrdə işləyirsiniz?", "Which countries do you work in?", "В каких странах вы работаете?"), answer: L("Uzaqdan bütün dünyada işləyirəm. Əsas bazarım Azərbaycan, Türkiyə və MDB ölkələridir.", "I work remotely worldwide. My primary markets are Azerbaijan, Turkey and CIS countries.", "Работаю удалённо по всему миру. Основные рынки — Азербайджан, Турция и страны СНГ.") },
+      { question: L("Uzaqdan əməkdaşlıq mümkündürmü?", "Is remote collaboration possible?", "Возможно ли удалённое сотрудничество?"), answer: L("Bəli, bütün layihələrim uzaqdan idarə olunur. Zoom, Slack və Notion istifadə edirəm.", "Yes, all my projects are managed remotely. I use Zoom, Slack and Notion.", "Да, все мои проекты управляются удалённо. Использую Zoom, Slack и Notion.") },
+      { question: L("Minimum büdcə nədir?", "What is the minimum budget?", "Какой минимальный бюджет?"), answer: L("Layihənin həcminə görə dəyişir. Pulsuz 30 dəqiqəlik məsləhət üçün əlaqə saxlayın.", "It varies by project scope. Contact me for a free 30-minute consultation.", "Зависит от объёма проекта. Свяжитесь для бесплатной 30-минутной консультации.") },
+      { question: L("Nə qədər müddətə kontraktla işləyirsiniz?", "What contract durations do you offer?", "На какой срок вы заключаете контракт?"), answer: L("Minimum 3 aylıq əməkdaşlıq tövsiyə edirəm. Bir dəfəlik audit xidmətləri də mövcuddur.", "I recommend a minimum 3-month engagement. One-time audit services are also available.", "Рекомендую минимум 3 месяца сотрудничества. Разовые аудиты тоже доступны.") },
+    ] as unknown as Prisma.InputJsonValue,
+    "about",
+    "About FAQ",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "about.booking",
+    {
+      url: "",
+      heading: L(
+        "Pulsuz 30 dəqiqəlik məsləhət",
+        "Free 30-minute consultation",
+        "Бесплатная 30-минутная консультация",
+      ),
+      subtitle: L(
+        "Marketinq strategiyanızı müzakirə edək.",
+        "Let's discuss your marketing strategy.",
+        "Давайте обсудим вашу маркетинговую стратегию.",
+      ),
+    } as unknown as Prisma.InputJsonValue,
+    "about",
+    "About booking",
+  );
+
+  log("about defaults", "13 keys seeded (if missing)");
+}
+
+async function migrateBrandDefaults() {
+  const L = (az: string, en: string, ru: string) => ({ az, en, ru });
+
+  await ensureSiteConfigIfMissing(
+    "brand.colors",
+    {
+      primary: "#0f172a",
+      accent: "#7c3aed",
+      secondary: "#8b5cf6",
+      success: "#059669",
+      warning: "#d97706",
+      danger: "#dc2626",
+      background: "#ffffff",
+      surface: "#ffffff",
+      text_primary: "#0f172a",
+      text_secondary: "#475569",
+      text_muted: "#94a3b8",
+      border: "#e2e8f0",
+    } as unknown as Prisma.InputJsonValue,
+    "brand",
+    "Brand colors",
+  );
+
+  await ensureSiteConfigIfMissing(
+    "brand.texts",
+    {
+      site_name: L("Portfolio", "Portfolio", "Портфолио"),
+      site_title: L("Rəqəmsal Marketinq Mütəxəssisi", "Digital Marketing Specialist", "Специалист по цифровому маркетингу"),
+      tagline: L(
+        "Marketinq strategiyası ilə ölçülən böyümə.",
+        "Measurable growth through marketing strategy.",
+        "Измеримый рост через маркетинговую стратегию.",
+      ),
+      cta_primary: L("Başlayaq", "Get Started", "Начать"),
+      cta_secondary: L("Ətraflı", "Learn More", "Подробнее"),
+      cta_contact: L("Əlaqə", "Contact", "Контакт"),
+    } as unknown as Prisma.InputJsonValue,
+    "brand",
+    "Brand texts",
+  );
+
+  log("brand defaults", "2 keys seeded (if missing)");
+}
+
 async function main() {
   log("start", DATA_DIR);
   await migrateBlogPosts();
@@ -935,7 +1329,6 @@ async function main() {
   await migrateContactSubmissions();
   await migrateHeroData();
   await migrateSiteConfigFile();
-  await migrateAboutFile();
   await migrateFaqData();
   await migrateProjectsData();
   await migrateTestimonialsData();
@@ -945,6 +1338,10 @@ async function main() {
   await migrateContactConfig();
   await migrateDefaultMarketingSiteConfig();
   await migrateHomepageMarketingContent();
+  // about.json → about.* except hero (hero shape is owned by migrateAboutDefaults)
+  await migrateAboutFile();
+  await migrateAboutDefaults();
+  await migrateBrandDefaults();
   log("complete");
 }
 

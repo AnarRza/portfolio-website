@@ -72,8 +72,11 @@
 :root {
   --color-primary: #0f172a;
   --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
   --color-accent-light: #ede9fe;
+  --color-accent-muted: rgba(124, 58, 237, 0.12);
   --color-bg: #fafaf9;
+  --color-surface: #ffffff;
   --color-text: #1e293b;
   --color-text-muted: #64748b;
   --color-border: #e2e8f0;
@@ -202,6 +205,30 @@
   --ds-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
   --ds-shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.45);
   --ds-shadow-xl: 0 24px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* Dark mode button overrides */
+[data-theme="dark"] .btn-primary,
+.dark .btn-primary {
+  background: var(--color-accent, #8b5cf6);
+  border-color: var(--color-accent, #8b5cf6);
+}
+[data-theme="dark"] .btn-primary:hover,
+.dark .btn-primary:hover {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+}
+[data-theme="dark"] .btn-secondary,
+.dark .btn-secondary {
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.25);
+  background: transparent;
+}
+[data-theme="dark"] .btn-secondary:hover,
+.dark .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 html {
@@ -358,40 +385,163 @@ body {
     @apply py-16 md:py-24;
   }
   
+  /* ═══ PRIMARY — accent-based, always visible on any bg ═══ */
   .btn-primary {
-    @apply font-semibold py-3 px-6 rounded-lg;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    background-color: var(--ds-color-primary);
-    color: var(--ds-color-primary-fg);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--color-accent, #7c3aed);
+    color: #ffffff;
+    border-color: var(--color-accent, #7c3aed);
   }
-
-  .btn-primary::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.1);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s ease;
-  }
-
-  .btn-primary:hover::after {
-    transform: scaleX(1);
-  }
-
-  .btn-primary:active {
-    transform: scale(0.97);
-  }
-
   .btn-primary:hover {
-    filter: brightness(0.98);
+    background: #6d28d9;
+    border-color: #6d28d9;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.35);
   }
-  
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ═══ SECONDARY — outline, adapts to dark/light ═══ */
   .btn-secondary {
-    @apply bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold py-3 px-6 rounded-lg transition-all duration-300;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    color: var(--color-text, #0f172a);
+    border: 2px solid var(--color-border, #cbd5e1);
   }
+  .btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    transform: translateY(-2px);
+  }
+
+  /* ═══ GHOST ON DARK BG — white outline, always for dark sections ═══ */
+  .btn-ghost-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+  }
+  .btn-ghost-dark:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-2px);
+  }
+
+  /* ═══ OUTLINE ACCENT ═══ */
+  .btn-outline-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    color: var(--color-accent, #7c3aed);
+    border: 2px solid var(--color-accent, #7c3aed);
+  }
+  .btn-outline-accent:hover {
+    background: var(--color-accent, #7c3aed);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  /* ═══ SIZES ═══ */
+  .btn-sm { padding: 0.5rem 1.125rem; font-size: 0.875rem; }
+  .btn-lg { padding: 1rem 2.25rem; font-size: 1.0625rem; }
+
+  /* ═══ ON COLORED/GRADIENT BG — white button on purple gradient ═══ */
+  .btn-on-colored {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+    color: var(--color-accent, #7c3aed);
+    border: 2px solid #ffffff;
+  }
+  .btn-on-colored:hover {
+    background: transparent;
+    color: #ffffff;
+    border-color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost-on-colored {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+  }
+  .btn-ghost-on-colored:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  /* ═══ LOADING STATE ═══ */
+  .btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .btn-loading::after {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: btn-spin 0.6s linear infinite;
+  }
+  @keyframes btn-spin { to { transform: rotate(360deg); } }
   
   .card {
     @apply bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl;

@@ -1,10 +1,6 @@
 "use client";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin “new / edit blog post” shell — two-column layout, i18n fields, save via `/api/admin/blog`.
-// ⚡ WHY THIS APPROACH: Client-side form + TipTap JSON per locale; server passes hydrated `BlogEditorInitialPayload`.
-// 🔄 ALTERNATIVES: react-hook-form + zod resolver (deferred until API schema stabilizes in STEP 5).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { JSONContent } from "@tiptap/core";

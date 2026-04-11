@@ -25,14 +25,20 @@ export type BlogFindAllOptions = {
   tag?: string;
   limit?: number;
   offset?: number;
+  /** Exclude one post (e.g. current article from “related” lists). */
+  excludeId?: string;
 };
 
 function buildWhere(options: BlogFindAllOptions): Prisma.BlogPostWhereInput {
-  const { published, locale, tag } = options;
+  const { published, locale, tag, excludeId } = options;
   const where: Prisma.BlogPostWhereInput = {};
 
   if (published !== undefined) {
     where.published = published;
+  }
+
+  if (excludeId) {
+    where.id = { not: excludeId };
   }
 
   if (tag) {

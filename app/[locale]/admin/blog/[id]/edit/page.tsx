@@ -1,8 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin entry for editing an existing `BlogPost` by id.
-// ⚡ WHY THIS APPROACH: Hydrate editor from Prisma via `buildBlogEditorInitialPayload` (no public JSON round-trip).
-// 🔄 ALTERNATIVES: Client fetch GET /api/blog/posts then filter by id (noisier + larger payload).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import { notFound, redirect } from "next/navigation";
 

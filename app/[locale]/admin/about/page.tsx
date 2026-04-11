@@ -1,1058 +1,1028 @@
-'use client';
 
-import { useState, useEffect } from 'react';
-import AdminLayout from '@/components/layout/AdminLayout';
-import { 
-  FaSave, FaPlus, FaTrash, FaEdit, FaPalette, FaFont, FaArrowUp, FaArrowDown, 
-  FaBriefcase, FaCheckCircle, FaSmile, FaTrophy, FaCode, FaPalette as FaPaletteIcon,
-  FaServer, FaBullhorn, FaRocket, FaLayerGroup, FaSearch, FaLightbulb, 
-  FaStar, FaHandshake, FaChartLine, FaEye, FaImage, FaCog
-} from 'react-icons/fa';
-import ColorPicker from '@/components/admin/ColorPicker';
-import PreviewModal from '@/components/admin/PreviewModal';
 
-interface LocalizedText {
-  az: string;
-  en: string;
-  ru: string;
-}
+"use client";
 
-interface FontConfig {
-  family: string;
-  size: number;
-  weight: string;
-  color: string;
-}
+import { useCallback, useEffect, useState } from "react";
 
-const fontWeights = ['normal', 'medium', 'semibold', 'bold'];
-const fontFamilies = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Poppins'];
-const availableIcons = [
-  'FaBriefcase', 'FaCheckCircle', 'FaSmile', 'FaTrophy', 'FaCode', 'FaPalette',
-  'FaServer', 'FaBullhorn', 'FaRocket', 'FaLayerGroup', 'FaSearch', 'FaLightbulb',
-  'FaStar', 'FaHandshake', 'FaChartLine'
-];
+import AdminLayout from "@/components/layout/AdminLayout";
+import IconPicker from "@/components/admin/shared/IconPicker";
+import LocalizedInput from "@/components/admin/shared/LocalizedInput";
+import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
+import PercentageSlider from "@/components/admin/shared/PercentageSlider";
+import SortableList from "@/components/admin/shared/SortableList";
+
+type L = { az: string; en: string; ru: string };
+const emptyL = (): L => ({ az: "", en: "", ru: "" });
+
+const TABS = [
+  { key: "hero", label: "Hero & Bio" },
+  { key: "value_props", label: "Value Props" },
+  { key: "skills", label: "Skills" },
+  { key: "achievements", label: "Achievements" },
+  { key: "timeline", label: "Timeline" },
+  { key: "philosophy", label: "Philosophy" },
+  { key: "tools", label: "Tools" },
+  { key: "certifications", label: "Sertifikatlar" },
+  { key: "education", label: "Təhsil" },
+  { key: "languages", label: "Dillər" },
+  { key: "press", label: "Media" },
+  { key: "faq", label: "FAQ" },
+  { key: "booking", label: "Booking" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
 
 export default function AdminAboutPage() {
-  const [aboutData, setAboutData] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>("hero");
+  const [data, setData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState('hero');
-  const [showPreview, setShowPreview] = useState(false);
+  const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    fetchAboutData();
+    fetch("/api/admin/about")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => setData(d as Record<string, unknown>))
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchAboutData = async () => {
-    try {
-      const res = await fetch('/api/about');
-      if (res.ok) {
-        const data = await res.json();
-        setAboutData(data);
-      } else {
-        console.error('Failed to fetch about data, using defaults');
-        
-        const defaultData = {
-          hero: {
-            title: { az: '', en: '', ru: '' },
-            subtitle: { az: '', en: '', ru: '' },
-            description: { az: '', en: '', ru: '' },
-            image: '',
-            backgroundColor: '#f3f4f6',
-            titleFont: { family: 'Inter', size: 48, weight: 'bold', color: '#1f2937' },
-            subtitleFont: { family: 'Inter', size: 24, weight: 'medium', color: '#6b7280' }
-          },
-          stats: { enabled: true, items: [] },
-          expertise: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-          journey: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-          values: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-          workProcess: { enabled: true, title: { az: '', en: '', ru: '' }, steps: [] },
-          cta: { enabled: true, title: { az: '', en: '', ru: '' }, buttonText: { az: '', en: '', ru: '' }, buttonLink: '' }
-        };
-        setAboutData(defaultData);
+  const save = useCallback(
+    async (key: TabKey) => {
+      setSaving(true);
+      setMsg("");
+      try {
+        const res = await fetch("/api/admin/about", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key, value: data[key] }),
+        });
+        setMsg(res.ok ? "Yadda saxlanıldı ✅" : "Xəta baş verdi ❌");
+      } catch {
+        setMsg("Xəta baş verdi ❌");
+      } finally {
+        setSaving(false);
+        setTimeout(() => setMsg(""), 3000);
       }
-    } catch (error) {
-      console.error('Failed to fetch about data:', error);
-      
-      const defaultData = {
-        hero: {
-          title: { az: '', en: '', ru: '' },
-          subtitle: { az: '', en: '', ru: '' },
-          description: { az: '', en: '', ru: '' },
-          image: '',
-          backgroundColor: '#f3f4f6',
-          titleFont: { family: 'Inter', size: 48, weight: 'bold', color: '#1f2937' },
-          subtitleFont: { family: 'Inter', size: 24, weight: 'medium', color: '#6b7280' }
-        },
-        stats: { enabled: true, items: [] },
-        expertise: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-        journey: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-        values: { enabled: true, title: { az: '', en: '', ru: '' }, items: [] },
-        workProcess: { enabled: true, title: { az: '', en: '', ru: '' }, steps: [] },
-        cta: { enabled: true, title: { az: '', en: '', ru: '' }, buttonText: { az: '', en: '', ru: '' }, buttonLink: '' }
-      };
-      setAboutData(defaultData);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [data],
+  );
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      const res = await fetch('/api/admin/about', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(aboutData),
-      });
-
-      if (res.ok) {
-        alert('About parametrləri uğurla yeniləndi! ✅');
-      } else {
-        alert('Xəta baş verdi! ❌');
-      }
-    } catch (error) {
-      alert('Xəta baş verdi! ❌');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const updateLocalizedText = (path: string, lang: string, value: string) => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = path.split('.');
-      let obj = newData;
-      
-      for (let i = 0; i < keys.length - 1; i++) {
-        if (!obj[keys[i]]) obj[keys[i]] = {};
-        obj = obj[keys[i]];
-      }
-      
-      const lastKey = keys[keys.length - 1];
-      if (!obj[lastKey]) obj[lastKey] = { az: '', en: '', ru: '' };
-      obj[lastKey][lang] = value;
-      
-      return newData;
-    });
-  };
-
-  const updateValue = (path: string, value: any) => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = path.split('.');
-      let obj = newData;
-      
-      for (let i = 0; i < keys.length - 1; i++) {
-        if (!obj[keys[i]]) obj[keys[i]] = {};
-        obj = obj[keys[i]];
-      }
-      
-      obj[keys[keys.length - 1]] = value;
-      return newData;
-    });
-  };
-
-  const updateArrayItem = (arrayPath: string, index: number, field: string, value: any, lang?: string) => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = arrayPath.split('.');
-      let obj = newData;
-      
-      for (const key of keys) {
-        obj = obj[key];
-      }
-      
-      if (lang && obj[index][field]) {
-        obj[index][field][lang] = value;
-      } else {
-        obj[index][field] = value;
-      }
-      
-      return newData;
-    });
-  };
-
-  const addArrayItem = (arrayPath: string, newItem: any) => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = arrayPath.split('.');
-      let obj = newData;
-      
-      for (const key of keys) {
-        obj = obj[key];
-      }
-      
-      obj.push(newItem);
-      return newData;
-    });
-  };
-
-  const removeArrayItem = (arrayPath: string, id: number) => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = arrayPath.split('.');
-      let obj = newData;
-      
-      for (let i = 0; i < keys.length - 1; i++) {
-        obj = obj[keys[i]];
-      }
-      
-      const arrayKey = keys[keys.length - 1];
-      obj[arrayKey] = obj[arrayKey].filter((item: any) => item.id !== id);
-      
-      return newData;
-    });
-  };
-
-  const moveArrayItem = (arrayPath: string, index: number, direction: 'up' | 'down') => {
-    setAboutData((prev: any) => {
-      const newData = { ...prev };
-      const keys = arrayPath.split('.');
-      let obj = newData;
-      
-      for (const key of keys) {
-        obj = obj[key];
-      }
-      
-      if (direction === 'up' && index > 0) {
-        [obj[index], obj[index - 1]] = [obj[index - 1], obj[index]];
-      } else if (direction === 'down' && index < obj.length - 1) {
-        [obj[index], obj[index + 1]] = [obj[index + 1], obj[index]];
-      }
-
-      obj.forEach((item: any, idx: number) => {
-        item.order = idx + 1;
-      });
-      
-      return newData;
-    });
-  };
-
-  const updateFontConfig = (fontSection: string, field: string, value: any) => {
-    setAboutData((prev: any) => ({
-      ...prev,
-      appearance: {
-        ...prev.appearance,
-        [fontSection]: {
-          ...prev.appearance[fontSection],
-          [field]: value,
-        },
-      },
-    }));
-  };
-
-  const renderLocalizedInput = (path: string, label: string, isTextarea: boolean = false) => {
-    const getValue = (lang: string) => {
-      const keys = path.split('.');
-      let obj = aboutData;
-      for (const key of keys) {
-        obj = obj?.[key];
-      }
-      return obj?.[lang] || '';
-    };
-
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-        {['az', 'en', 'ru'].map(lang => (
-          isTextarea ? (
-            <textarea
-              key={lang}
-              placeholder={`${label} (${lang.toUpperCase()})`}
-              value={getValue(lang)}
-              onChange={(e) => updateLocalizedText(path, lang, e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500 h-32 resize-none"
-              rows={4}
-            />
-          ) : (
-            <input
-              key={lang}
-              type="text"
-              placeholder={`${label} (${lang.toUpperCase()})`}
-              value={getValue(lang)}
-              onChange={(e) => updateLocalizedText(path, lang, e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
-            />
-          )
-        ))}
-      </div>
-    );
-  };
-
-  const renderFontConfig = (fontSection: string, label: string) => (
-    <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
-      <h3 className="text-lg font-semibold mb-4">{label}</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-2">Font Ailəsi</label>
-          <select
-            value={aboutData.appearance[fontSection]?.family}
-            onChange={(e) => updateFontConfig(fontSection, 'family', e.target.value)}
-            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-          >
-            {fontFamilies.map(font => (
-              <option key={font} value={font}>{font}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-2">Ölçü (px)</label>
-          <input
-            type="number"
-            value={aboutData.appearance[fontSection]?.size}
-            onChange={(e) => updateFontConfig(fontSection, 'size', parseInt(e.target.value))}
-            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-2">Çəki</label>
-          <select
-            value={aboutData.appearance[fontSection]?.weight}
-            onChange={(e) => updateFontConfig(fontSection, 'weight', e.target.value)}
-            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-          >
-            {fontWeights.map(weight => (
-              <option key={weight} value={weight}>{weight}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-2">Rəng</label>
-          <ColorPicker
-            color={aboutData.appearance[fontSection]?.color}
-            onChangeComplete={(color) => updateFontConfig(fontSection, 'color', color.hex)}
-          />
-        </div>
-      </div>
-    </div>
+  const update = useCallback(
+    (key: TabKey, value: unknown) => {
+      setData((prev) => ({ ...prev, [key]: value }));
+    },
+    [],
   );
 
   if (loading) {
     return (
       <AdminLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="text-lg">Yüklənir...</div>
+        <div className="flex h-64 items-center justify-center text-lg">
+          Yüklənir...
         </div>
       </AdminLayout>
     );
   }
-
-  if (!aboutData) {
-    return (
-      <AdminLayout>
-        <div className="text-center py-12">
-          <p className="text-gray-600 dark:text-gray-100 mb-4">About data yüklənmədi</p>
-          <button
-            onClick={fetchAboutData}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-          >
-            Yenidən Yüklə
-          </button>
-        </div>
-      </AdminLayout>
-    );
-  }
-
-  const tabs = [
-    { id: 'hero', label: 'Hero', icon: FaImage },
-    { id: 'stats', label: 'Statistika', icon: FaChartLine },
-    { id: 'expertise', label: 'Mütəxəssislik', icon: FaCode },
-    { id: 'journey', label: 'Səyahət', icon: FaRocket },
-    { id: 'values', label: 'Dəyərlər', icon: FaStar },
-    { id: 'cta', label: 'CTA', icon: FaBullhorn },
-    { id: 'appearance', label: 'Görünüş', icon: FaPalette },
-  ];
 
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-            About İdarəetməsi
+            Haqqımda səhifəsi
           </h1>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowPreview(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-            >
-              <FaEye /> Önizləmə
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <FaSave />
-              {saving ? 'Saxlanılır...' : 'Yadda Saxla'}
-            </button>
-          </div>
+          {msg ? (
+            <span className="text-sm font-medium">{msg}</span>
+          ) : null}
         </div>
 
-        <div className="flex space-x-2 border-b border-gray-200 dark:border-gray-700 mb-4 overflow-x-auto">
-          {tabs.map(tab => (
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-gray-700">
+          {TABS.map((t) => (
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`py-2 px-4 text-sm font-medium flex items-center gap-2 whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'border-b-2 border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'text-gray-600 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400'
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                activeTab === t.key
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white"
               }`}
             >
-              <tab.icon /> {tab.label}
+              {t.label}
             </button>
           ))}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-
-          {activeTab === 'hero' && aboutData.hero && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold">Hero Bölməsi</h2>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={aboutData.hero.enabled}
-                    onChange={(e) => updateValue('hero.enabled', e.target.checked)}
-                    className="rounded"
-                  />
-                  Aktivdir
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Başlıq</label>
-                {renderLocalizedInput('hero.title', 'Başlıq')}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Alt Başlıq</label>
-                {renderLocalizedInput('hero.subtitle', 'Alt Başlıq')}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Şəkil URL</label>
-                <input
-                  type="url"
-                  value={aboutData.hero.image}
-                  onChange={(e) => updateValue('hero.image', e.target.value)}
-                  className="w-full px-4 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  placeholder="https://example.com/image.jpg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Giriş Məzmunu</label>
-                {renderLocalizedInput('introduction.content', 'Məzmun', true)}
-              </div>
-            </div>
+        {/* Tab content */}
+        <div className="rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
+          {activeTab === "hero" && (
+            <HeroTab
+              value={data.hero as HeroData | undefined}
+              onChange={(v) => update("hero", v)}
+            />
+          )}
+          {activeTab === "value_props" && (
+            <ValuePropsTab
+              value={data.value_props as ValueProp[] | undefined}
+              onChange={(v) => update("value_props", v)}
+            />
+          )}
+          {activeTab === "skills" && (
+            <SkillsTab
+              value={data.skills as SkillsData | undefined}
+              onChange={(v) => update("skills", v)}
+            />
+          )}
+          {activeTab === "achievements" && (
+            <AchievementsTab
+              value={data.achievements as Achievement[] | undefined}
+              onChange={(v) => update("achievements", v)}
+            />
+          )}
+          {activeTab === "timeline" && (
+            <TimelineTab
+              value={data.timeline as TimelineItem[] | undefined}
+              onChange={(v) => update("timeline", v)}
+            />
+          )}
+          {activeTab === "philosophy" && (
+            <PhilosophyTab
+              value={data.philosophy as PhilosophyData | undefined}
+              onChange={(v) => update("philosophy", v)}
+            />
+          )}
+          {activeTab === "tools" && (
+            <ToolsTab
+              value={data.tools as ToolItem[] | undefined}
+              onChange={(v) => update("tools", v)}
+            />
+          )}
+          {activeTab === "certifications" && (
+            <CertificationsTab
+              value={data.certifications as CertItem[] | undefined}
+              onChange={(v) => update("certifications", v)}
+            />
+          )}
+          {activeTab === "education" && (
+            <EducationTab
+              value={data.education as EduItem[] | undefined}
+              onChange={(v) => update("education", v)}
+            />
+          )}
+          {activeTab === "languages" && (
+            <LanguagesTab
+              value={data.languages as LangItem[] | undefined}
+              onChange={(v) => update("languages", v)}
+            />
+          )}
+          {activeTab === "press" && (
+            <PressTab
+              value={data.press as PressItem[] | undefined}
+              onChange={(v) => update("press", v)}
+            />
+          )}
+          {activeTab === "faq" && (
+            <AboutFaqTab
+              value={data.faq as FaqItem[] | undefined}
+              onChange={(v) => update("faq", v)}
+            />
+          )}
+          {activeTab === "booking" && (
+            <BookingTab
+              value={data.booking as BookingData | undefined}
+              onChange={(v) => update("booking", v)}
+            />
           )}
 
-          {activeTab === 'stats' && aboutData.stats && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">Statistika</h2>
-                <button
-                  onClick={() => addArrayItem('stats', {
-                    id: Date.now(),
-                    number: '0+',
-                    label: { az: '', en: '', ru: '' },
-                    icon: 'FaStar',
-                    color: '#3B82F6',
-                    enabled: true,
-                    order: aboutData.stats.length + 1
-                  })}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  <FaPlus /> Yeni Stat
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {aboutData.stats
-                  .sort((a: any, b: any) => a.order - b.order)
-                  .map((stat: any, index: number) => (
-                    <div key={stat.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => moveArrayItem('stats', index, 'up')}
-                            disabled={index === 0}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowUp />
-                          </button>
-                          <button
-                            onClick={() => moveArrayItem('stats', index, 'down')}
-                            disabled={index === aboutData.stats.length - 1}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowDown />
-                          </button>
-                        </div>
-                        <div className="flex gap-2 items-center">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={stat.enabled}
-                              onChange={(e) => updateArrayItem('stats', index, 'enabled', e.target.checked)}
-                              className="rounded"
-                            />
-                            Aktiv
-                          </label>
-                          <button
-                            onClick={() => removeArrayItem('stats', stat.id)}
-                            className="p-2 text-red-500 hover:text-red-700"
-                          >
-                            <FaTrash />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Rəqəm</label>
-                          <input
-                            type="text"
-                            value={stat.number}
-                            onChange={(e) => updateArrayItem('stats', index, 'number', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            placeholder="5+"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium mb-2">İkon</label>
-                          <select
-                            value={stat.icon}
-                            onChange={(e) => updateArrayItem('stats', index, 'icon', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          >
-                            {availableIcons.map(icon => (
-                              <option key={icon} value={icon}>{icon}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Rəng</label>
-                        <ColorPicker
-                          color={stat.color}
-                          onChangeComplete={(color) => updateArrayItem('stats', index, 'color', color.hex)}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Etiket</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <input
-                              key={lang}
-                              type="text"
-                              placeholder={lang.toUpperCase()}
-                              value={stat.label[lang]}
-                              onChange={(e) => updateArrayItem('stats', index, 'label', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'expertise' && aboutData.expertise && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">Mütəxəssislik</h2>
-                <button
-                  onClick={() => addArrayItem('expertise.items', {
-                    id: Date.now(),
-                    title: { az: '', en: '', ru: '' },
-                    description: { az: '', en: '', ru: '' },
-                    icon: 'FaCode',
-                    color: '#3B82F6',
-                    enabled: true,
-                    order: aboutData.expertise.items.length + 1
-                  })}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  <FaPlus /> Yeni Mütəxəssislik
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {aboutData.expertise.items
-                  .sort((a: any, b: any) => a.order - b.order)
-                  .map((item: any, index: number) => (
-                    <div key={item.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => moveArrayItem('expertise.items', index, 'up')}
-                            disabled={index === 0}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowUp />
-                          </button>
-                          <button
-                            onClick={() => moveArrayItem('expertise.items', index, 'down')}
-                            disabled={index === aboutData.expertise.items.length - 1}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowDown />
-                          </button>
-                        </div>
-                        <div className="flex gap-2 items-center">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={item.enabled}
-                              onChange={(e) => updateArrayItem('expertise.items', index, 'enabled', e.target.checked)}
-                              className="rounded"
-                            />
-                            Aktiv
-                          </label>
-                          <button
-                            onClick={() => removeArrayItem('expertise.items', item.id)}
-                            className="p-2 text-red-500 hover:text-red-700"
-                          >
-                            <FaTrash />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Başlıq</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <input
-                              key={lang}
-                              type="text"
-                              placeholder={lang.toUpperCase()}
-                              value={item.title[lang]}
-                              onChange={(e) => updateArrayItem('expertise.items', index, 'title', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Təsvir</label>
-                        <div className="grid grid-cols-1 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <textarea
-                              key={lang}
-                              placeholder={`Təsvir (${lang.toUpperCase()})`}
-                              value={item.description[lang]}
-                              onChange={(e) => updateArrayItem('expertise.items', index, 'description', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white h-24 resize-none"
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium mb-2">İkon</label>
-                          <select
-                            value={item.icon}
-                            onChange={(e) => updateArrayItem('expertise.items', index, 'icon', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          >
-                            {availableIcons.map(icon => (
-                              <option key={icon} value={icon}>{icon}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Rəng</label>
-                          <ColorPicker
-                            color={item.color}
-                            onChangeComplete={(color) => updateArrayItem('expertise.items', index, 'color', color.hex)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'journey' && aboutData.journey && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">Səyahət / Timeline</h2>
-                <button
-                  onClick={() => addArrayItem('journey.milestones', {
-                    id: Date.now(),
-                    year: '2024',
-                    title: { az: '', en: '', ru: '' },
-                    description: { az: '', en: '', ru: '' },
-                    icon: 'FaRocket',
-                    enabled: true,
-                    order: aboutData.journey.milestones.length + 1
-                  })}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  <FaPlus /> Yeni Milestone
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {aboutData.journey.milestones
-                  .sort((a: any, b: any) => a.order - b.order)
-                  .map((milestone: any, index: number) => (
-                    <div key={milestone.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => moveArrayItem('journey.milestones', index, 'up')}
-                            disabled={index === 0}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowUp />
-                          </button>
-                          <button
-                            onClick={() => moveArrayItem('journey.milestones', index, 'down')}
-                            disabled={index === aboutData.journey.milestones.length - 1}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowDown />
-                          </button>
-                        </div>
-                        <div className="flex gap-2 items-center">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={milestone.enabled}
-                              onChange={(e) => updateArrayItem('journey.milestones', index, 'enabled', e.target.checked)}
-                              className="rounded"
-                            />
-                            Aktiv
-                          </label>
-                          <button
-                            onClick={() => removeArrayItem('journey.milestones', milestone.id)}
-                            className="p-2 text-red-500 hover:text-red-700"
-                          >
-                            <FaTrash />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                          <label className="block text-sm font-medium mb-2">İl</label>
-                          <input
-                            type="text"
-                            value={milestone.year}
-                            onChange={(e) => updateArrayItem('journey.milestones', index, 'year', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium mb-2">İkon</label>
-                          <select
-                            value={milestone.icon}
-                            onChange={(e) => updateArrayItem('journey.milestones', index, 'icon', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          >
-                            {availableIcons.map(icon => (
-                              <option key={icon} value={icon}>{icon}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Başlıq</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <input
-                              key={lang}
-                              type="text"
-                              placeholder={lang.toUpperCase()}
-                              value={milestone.title[lang]}
-                              onChange={(e) => updateArrayItem('journey.milestones', index, 'title', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Təsvir</label>
-                        <div className="grid grid-cols-1 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <textarea
-                              key={lang}
-                              placeholder={`Təsvir (${lang.toUpperCase()})`}
-                              value={milestone.description[lang]}
-                              onChange={(e) => updateArrayItem('journey.milestones', index, 'description', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white h-20 resize-none"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'values' && aboutData.values && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold">Dəyərlər</h2>
-                <button
-                  onClick={() => addArrayItem('values.items', {
-                    id: Date.now(),
-                    title: { az: '', en: '', ru: '' },
-                    description: { az: '', en: '', ru: '' },
-                    icon: 'FaStar',
-                    color: '#3B82F6',
-                    enabled: true,
-                    order: aboutData.values.items.length + 1
-                  })}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  <FaPlus /> Yeni Dəyər
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {aboutData.values.items
-                  .sort((a: any, b: any) => a.order - b.order)
-                  .map((value: any, index: number) => (
-                    <div key={value.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => moveArrayItem('values.items', index, 'up')}
-                            disabled={index === 0}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowUp />
-                          </button>
-                          <button
-                            onClick={() => moveArrayItem('values.items', index, 'down')}
-                            disabled={index === aboutData.values.items.length - 1}
-                            className="p-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 disabled:opacity-50"
-                          >
-                            <FaArrowDown />
-                          </button>
-                        </div>
-                        <div className="flex gap-2 items-center">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={value.enabled}
-                              onChange={(e) => updateArrayItem('values.items', index, 'enabled', e.target.checked)}
-                              className="rounded"
-                            />
-                            Aktiv
-                          </label>
-                          <button
-                            onClick={() => removeArrayItem('values.items', value.id)}
-                            className="p-2 text-red-500 hover:text-red-700"
-                          >
-                            <FaTrash />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Başlıq</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <input
-                              key={lang}
-                              type="text"
-                              placeholder={lang.toUpperCase()}
-                              value={value.title[lang]}
-                              onChange={(e) => updateArrayItem('values.items', index, 'title', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">Təsvir</label>
-                        <div className="grid grid-cols-1 gap-2">
-                          {['az', 'en', 'ru'].map(lang => (
-                            <textarea
-                              key={lang}
-                              placeholder={`Təsvir (${lang.toUpperCase()})`}
-                              value={value.description[lang]}
-                              onChange={(e) => updateArrayItem('values.items', index, 'description', e.target.value, lang)}
-                              className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white h-20 resize-none"
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium mb-2">İkon</label>
-                          <select
-                            value={value.icon}
-                            onChange={(e) => updateArrayItem('values.items', index, 'icon', e.target.value)}
-                            className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          >
-                            {availableIcons.map(icon => (
-                              <option key={icon} value={icon}>{icon}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Rəng</label>
-                          <ColorPicker
-                            color={value.color}
-                            onChangeComplete={(color) => updateArrayItem('values.items', index, 'color', color.hex)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'cta' && aboutData.cta && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold">Call-to-Action</h2>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={aboutData.cta.enabled}
-                    onChange={(e) => updateValue('cta.enabled', e.target.checked)}
-                    className="rounded"
-                  />
-                  Aktivdir
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Başlıq</label>
-                {renderLocalizedInput('cta.title', 'Başlıq')}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Təsvir</label>
-                {renderLocalizedInput('cta.description', 'Təsvir', true)}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Düymə Mətni</label>
-                {renderLocalizedInput('cta.buttonText', 'Düymə Mətni')}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Düymə Link</label>
-                <input
-                  type="text"
-                  value={aboutData.cta.buttonLink}
-                  onChange={(e) => updateValue('cta.buttonLink', e.target.value)}
-                  className="w-full px-4 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="/contact"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'appearance' && aboutData.appearance && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold mb-4">Görünüş Parametrləri</h2>
-
-              {renderFontConfig('heroTitleFont', 'Hero Başlıq Şrifti')}
-              {renderFontConfig('heroSubtitleFont', 'Hero Alt Başlıq Şrifti')}
-              {renderFontConfig('sectionTitleFont', 'Bölmə Başlıq Şrifti')}
-              {renderFontConfig('contentFont', 'Məzmun Şrifti')}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Fon Rəngi</label>
-                  <ColorPicker
-                    color={aboutData.appearance.backgroundColor}
-                    onChangeComplete={(color) => updateValue('appearance.backgroundColor', color.hex)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Bölmə Fon Rəngi</label>
-                  <ColorPicker
-                    color={aboutData.appearance.sectionBackgroundColor}
-                    onChangeComplete={(color) => updateValue('appearance.sectionBackgroundColor', color.hex)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Kart Fon Rəngi</label>
-                  <ColorPicker
-                    color={aboutData.appearance.cardBackground}
-                    onChangeComplete={(color) => updateValue('appearance.cardBackground', color.hex)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Accent Rəngi</label>
-                  <ColorPicker
-                    color={aboutData.appearance.accentColor}
-                    onChangeComplete={(color) => updateValue('appearance.accentColor', color.hex)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Kart Border Radius (px)</label>
-                  <input
-                    type="number"
-                    value={aboutData.appearance.cardBorderRadius}
-                    onChange={(e) => updateValue('appearance.cardBorderRadius', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Kart Padding (px)</label>
-                  <input
-                    type="number"
-                    value={aboutData.appearance.cardPadding}
-                    onChange={(e) => updateValue('appearance.cardPadding', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Boşluq (px)</label>
-                  <input
-                    type="number"
-                    value={aboutData.appearance.spacing}
-                    onChange={(e) => updateValue('appearance.spacing', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Kart Kölgəsi</label>
-                  <input
-                    type="text"
-                    value={aboutData.appearance.cardShadow}
-                    onChange={(e) => updateValue('appearance.cardShadow', e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+          <div className="mt-6 flex justify-end">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => save(activeTab)}
+              className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+            >
+              {saving ? "Saxlanılır..." : "Yadda saxla"}
+            </button>
+          </div>
         </div>
-
-        <PreviewModal
-          isOpen={showPreview}
-          onClose={() => setShowPreview(false)}
-          title="About Bölməsi"
-          componentName="about"
-          previewData={aboutData}
-        />
       </div>
     </AdminLayout>
+  );
+}
+
+/* ──────── Hero Tab ──────── */
+
+type HeroStat = { number: string; label: L };
+type HeroData = {
+  headline: L;
+  subtitle: L;
+  bio: L;
+  cv_url: string;
+  image: string;
+  stats: HeroStat[];
+  availability_status?: "open" | "limited" | "closed";
+  availability_text?: L;
+};
+
+function HeroTab({
+  value,
+  onChange,
+}: {
+  value: HeroData | undefined;
+  onChange: (v: HeroData) => void;
+}) {
+  const d: HeroData = value ?? {
+    headline: emptyL(),
+    subtitle: emptyL(),
+    bio: emptyL(),
+    cv_url: "",
+    image: "",
+    stats: [],
+  };
+
+  const set = (patch: Partial<HeroData>) => onChange({ ...d, ...patch });
+
+  return (
+    <div className="space-y-4">
+      <LocalizedInput label="Headline" value={d.headline} onChange={(v) => set({ headline: v })} />
+      <LocalizedInput label="Subtitle" value={d.subtitle} onChange={(v) => set({ subtitle: v })} />
+      <LocalizedTextarea label="Bio" value={d.bio} onChange={(v) => set({ bio: v })} rows={4} />
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Image URL</label>
+          <input type="text" value={d.image} onChange={(e) => set({ image: e.target.value })} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">CV URL</label>
+          <input type="text" value={d.cv_url} onChange={(e) => set({ cv_url: e.target.value })} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+        </div>
+      </div>
+      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Availability</h3>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="mb-1 block text-xs text-gray-500">Status</label>
+          <select value={d.availability_status ?? "open"} onChange={(e) => set({ availability_status: e.target.value as HeroData["availability_status"] })} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+            <option value="open">🟢 Açıq</option>
+            <option value="limited">🟡 Məhdud</option>
+            <option value="closed">🔴 Dolu</option>
+          </select>
+        </div>
+        <div className="col-span-2">
+          <LocalizedInput label="Availability text" value={d.availability_text ?? emptyL()} onChange={(v) => set({ availability_text: v })} placeholder="Yeni layihələr üçün açıqam" />
+        </div>
+      </div>
+      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Stats</h3>
+      <SortableList
+        items={d.stats}
+        onChange={(stats) => set({ stats })}
+        createItem={() => ({ number: "", label: emptyL() })}
+        keyExtractor={(_, i) => `stat-${i}`}
+        addLabel="Stat əlavə et"
+        renderItem={(item, i) => (
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              value={item.number}
+              onChange={(e) => {
+                const next = [...d.stats];
+                next[i] = { ...item, number: e.target.value };
+                set({ stats: next });
+              }}
+              placeholder="50+"
+              className="w-20 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+            <div className="flex-1">
+              <LocalizedInput label="" value={item.label} onChange={(v) => {
+                const next = [...d.stats];
+                next[i] = { ...item, label: v };
+                set({ stats: next });
+              }} placeholder="Label" />
+            </div>
+          </div>
+        )}
+      />
+    </div>
+  );
+}
+
+/* ──────── Value Props Tab ──────── */
+
+type ValueProp = { icon: string; title: L; desc: L };
+
+function ValuePropsTab({
+  value,
+  onChange,
+}: {
+  value: ValueProp[] | undefined;
+  onChange: (v: ValueProp[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ icon: "🎯", title: emptyL(), desc: emptyL() })}
+      keyExtractor={(_, i) => `vp-${i}`}
+      addLabel="Value prop əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <IconPicker label="Icon" value={item.icon} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, icon: v };
+            onChange(next);
+          }} />
+          <LocalizedInput label="Title" value={item.title} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, title: v };
+            onChange(next);
+          }} />
+          <LocalizedTextarea label="Description" value={item.desc} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, desc: v };
+            onChange(next);
+          }} rows={2} />
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Skills Tab ──────── */
+
+type HardSkill = { name: L; percent: number };
+type SoftSkill = { icon: string; name: L };
+type SkillsData = { hard: HardSkill[]; soft: SoftSkill[] };
+
+function SkillsTab({
+  value,
+  onChange,
+}: {
+  value: SkillsData | undefined;
+  onChange: (v: SkillsData) => void;
+}) {
+  const d: SkillsData = value ?? { hard: [], soft: [] };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">Hard Skills</h3>
+        <SortableList
+          items={d.hard}
+          onChange={(hard) => onChange({ ...d, hard })}
+          createItem={() => ({ name: emptyL(), percent: 50 })}
+          keyExtractor={(_, i) => `hs-${i}`}
+          addLabel="Hard skill əlavə et"
+          renderItem={(item, i) => (
+            <div className="space-y-2">
+              <LocalizedInput label="Name" value={item.name} onChange={(v) => {
+                const next = [...d.hard];
+                next[i] = { ...item, name: v };
+                onChange({ ...d, hard: next });
+              }} />
+              <PercentageSlider label="Level" value={item.percent} onChange={(v) => {
+                const next = [...d.hard];
+                next[i] = { ...item, percent: v };
+                onChange({ ...d, hard: next });
+              }} />
+            </div>
+          )}
+        />
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">Soft Skills</h3>
+        <SortableList
+          items={d.soft}
+          onChange={(soft) => onChange({ ...d, soft })}
+          createItem={() => ({ icon: "💡", name: emptyL() })}
+          keyExtractor={(_, i) => `ss-${i}`}
+          addLabel="Soft skill əlavə et"
+          renderItem={(item, i) => (
+            <div className="flex items-end gap-3">
+              <IconPicker value={item.icon} onChange={(v) => {
+                const next = [...d.soft];
+                next[i] = { ...item, icon: v };
+                onChange({ ...d, soft: next });
+              }} />
+              <div className="flex-1">
+                <LocalizedInput label="Name" value={item.name} onChange={(v) => {
+                  const next = [...d.soft];
+                  next[i] = { ...item, name: v };
+                  onChange({ ...d, soft: next });
+                }} />
+              </div>
+            </div>
+          )}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ──────── Achievements Tab ──────── */
+
+type Achievement = { number: string; label: L; detail: L; icon: string };
+
+function AchievementsTab({
+  value,
+  onChange,
+}: {
+  value: Achievement[] | undefined;
+  onChange: (v: Achievement[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ number: "", label: emptyL(), detail: emptyL(), icon: "🏆" })}
+      keyExtractor={(_, i) => `ach-${i}`}
+      addLabel="Achievement əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <div className="flex items-end gap-3">
+            <IconPicker value={item.icon} onChange={(v) => {
+              const next = [...items];
+              next[i] = { ...item, icon: v };
+              onChange(next);
+            }} />
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Number</label>
+              <input type="text" value={item.number} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, number: e.target.value };
+                onChange(next);
+              }} placeholder="127%" className="w-24 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+          </div>
+          <LocalizedInput label="Label" value={item.label} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, label: v };
+            onChange(next);
+          }} />
+          <LocalizedInput label="Detail" value={item.detail} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, detail: v };
+            onChange(next);
+          }} />
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Timeline Tab ──────── */
+
+type TimelineItem = { year: string; title: L; company: L; desc: L };
+
+function TimelineTab({
+  value,
+  onChange,
+}: {
+  value: TimelineItem[] | undefined;
+  onChange: (v: TimelineItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ year: "", title: emptyL(), company: emptyL(), desc: emptyL() })}
+      keyExtractor={(_, i) => `tl-${i}`}
+      addLabel="Timeline item əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Year</label>
+            <input type="text" value={item.year} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, year: e.target.value };
+              onChange(next);
+            }} placeholder="2024" className="w-24 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+          </div>
+          <LocalizedInput label="Title" value={item.title} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, title: v };
+            onChange(next);
+          }} />
+          <LocalizedInput label="Company" value={item.company} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, company: v };
+            onChange(next);
+          }} />
+          <LocalizedTextarea label="Description" value={item.desc} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, desc: v };
+            onChange(next);
+          }} rows={2} />
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Philosophy Tab ──────── */
+
+type Principle = { icon: string; title: L; desc: L };
+type PhilosophyData = { quote: L; author: string; principles: Principle[] };
+
+function PhilosophyTab({
+  value,
+  onChange,
+}: {
+  value: PhilosophyData | undefined;
+  onChange: (v: PhilosophyData) => void;
+}) {
+  const d: PhilosophyData = value ?? { quote: emptyL(), author: "", principles: [] };
+
+  return (
+    <div className="space-y-4">
+      <LocalizedTextarea label="Quote" value={d.quote} onChange={(v) => onChange({ ...d, quote: v })} rows={3} />
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Author</label>
+        <input type="text" value={d.author} onChange={(e) => onChange({ ...d, author: e.target.value })} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+      </div>
+      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">Principles</h3>
+      <SortableList
+        items={d.principles}
+        onChange={(principles) => onChange({ ...d, principles })}
+        createItem={() => ({ icon: "💡", title: emptyL(), desc: emptyL() })}
+        keyExtractor={(_, i) => `pr-${i}`}
+        addLabel="Principle əlavə et"
+        renderItem={(item, i) => (
+          <div className="space-y-2">
+            <IconPicker value={item.icon} onChange={(v) => {
+              const next = [...d.principles];
+              next[i] = { ...item, icon: v };
+              onChange({ ...d, principles: next });
+            }} />
+            <LocalizedInput label="Title" value={item.title} onChange={(v) => {
+              const next = [...d.principles];
+              next[i] = { ...item, title: v };
+              onChange({ ...d, principles: next });
+            }} />
+            <LocalizedTextarea label="Description" value={item.desc} onChange={(v) => {
+              const next = [...d.principles];
+              next[i] = { ...item, desc: v };
+              onChange({ ...d, principles: next });
+            }} rows={2} />
+          </div>
+        )}
+      />
+    </div>
+  );
+}
+
+/* ──────── Tools Tab ──────── */
+
+type ToolItem = { name: string; icon: string; level: string };
+const LEVELS = ["beginner", "intermediate", "advanced", "expert"];
+
+type CertItem = {
+  name: L;
+  issuer: string;
+  date: string;
+  icon: string;
+  image: string;
+  credential_url: string;
+  color: string;
+};
+
+type EduItem = {
+  icon: string;
+  degree: L;
+  institution: string;
+  years: string;
+  field: L;
+  desc: L;
+};
+
+type LangItem = {
+  flag: string;
+  name: L;
+  level: string;
+  percent: number;
+};
+const LANG_LEVELS = ["native", "fluent", "professional", "basic"];
+
+type PressItem = {
+  publication: string;
+  title: L;
+  date: string;
+  quote: L;
+  url: string;
+};
+
+type FaqItem = { question: L; answer: L };
+
+type BookingData = {
+  url: string;
+  heading: L;
+  subtitle: L;
+};
+
+function ToolsTab({
+  value,
+  onChange,
+}: {
+  value: ToolItem[] | undefined;
+  onChange: (v: ToolItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ name: "", icon: "📊", level: "intermediate" })}
+      keyExtractor={(_, i) => `tool-${i}`}
+      addLabel="Tool əlavə et"
+      renderItem={(item, i) => (
+        <div className="flex flex-wrap items-end gap-3">
+          <IconPicker value={item.icon} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, icon: v };
+            onChange(next);
+          }} />
+          <div className="min-w-[140px] flex-1">
+            <label className="mb-1 block text-xs text-gray-500">Name</label>
+            <input type="text" value={item.name} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, name: e.target.value };
+              onChange(next);
+            }} className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Level</label>
+            <select value={item.level} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, level: e.target.value };
+              onChange(next);
+            }} className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
+
+function CertificationsTab({
+  value,
+  onChange,
+}: {
+  value: CertItem[] | undefined;
+  onChange: (v: CertItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({
+        name: emptyL(),
+        issuer: "",
+        date: new Date().getFullYear().toString(),
+        icon: "🏆",
+        image: "",
+        credential_url: "",
+        color: "#4285F4",
+      })}
+      keyExtractor={(_, i) => `cert-${i}`}
+      addLabel="Sertifikat əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <div className="flex items-end gap-3">
+            <IconPicker value={item.icon} onChange={(v) => {
+              const next = [...items];
+              next[i] = { ...item, icon: v };
+              onChange(next);
+            }} />
+            <div className="flex-1">
+              <LocalizedInput label="Sertifikat adı" value={item.name} onChange={(v) => {
+                const next = [...items];
+                next[i] = { ...item, name: v };
+                onChange(next);
+              }} />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Issuer</label>
+              <input type="text" value={item.issuer} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, issuer: e.target.value };
+                onChange(next);
+              }} placeholder="Google" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Tarix</label>
+              <input type="text" value={item.date} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, date: e.target.value };
+                onChange(next);
+              }} placeholder="2024" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Rəng</label>
+              <input type="color" value={item.color} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, color: e.target.value };
+                onChange(next);
+              }} className="h-8 w-full cursor-pointer rounded border border-gray-300 dark:border-gray-600" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Logo URL</label>
+              <input type="text" value={item.image} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, image: e.target.value };
+                onChange(next);
+              }} placeholder="/uploads/cert.png" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Credential URL</label>
+            <input type="url" value={item.credential_url} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, credential_url: e.target.value };
+              onChange(next);
+            }} placeholder="https://..." className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
+
+function EducationTab({
+  value,
+  onChange,
+}: {
+  value: EduItem[] | undefined;
+  onChange: (v: EduItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({
+        icon: "🎓",
+        degree: emptyL(),
+        institution: "",
+        years: "",
+        field: emptyL(),
+        desc: emptyL(),
+      })}
+      keyExtractor={(_, i) => `edu-${i}`}
+      addLabel="Təhsil əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <div className="flex items-end gap-3">
+            <IconPicker value={item.icon} onChange={(v) => {
+              const next = [...items];
+              next[i] = { ...item, icon: v };
+              onChange(next);
+            }} />
+            <div className="flex-1">
+              <LocalizedInput label="Dərəcə / Kurs" value={item.degree} onChange={(v) => {
+                const next = [...items];
+                next[i] = { ...item, degree: v };
+                onChange(next);
+              }} />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Qurum</label>
+              <input type="text" value={item.institution} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, institution: e.target.value };
+                onChange(next);
+              }} placeholder="ADU" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">İllər</label>
+              <input type="text" value={item.years} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, years: e.target.value };
+                onChange(next);
+              }} placeholder="2015 — 2019" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+          </div>
+          <LocalizedInput label="Sahə" value={item.field} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, field: v };
+            onChange(next);
+          }} />
+          <LocalizedTextarea label="Təsvir (optional)" value={item.desc} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, desc: v };
+            onChange(next);
+          }} rows={2} />
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Languages Tab ──────── */
+
+function LanguagesTab({
+  value,
+  onChange,
+}: {
+  value: LangItem[] | undefined;
+  onChange: (v: LangItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ flag: "🏳️", name: emptyL(), level: "basic", percent: 50 })}
+      keyExtractor={(_, i) => `lang-${i}`}
+      addLabel="Dil əlavə et"
+      renderItem={(item, i) => (
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Bayraq</label>
+            <input type="text" value={item.flag} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, flag: e.target.value };
+              onChange(next);
+            }} className="w-16 rounded border border-gray-300 px-2 py-1 text-center text-lg dark:border-gray-600 dark:bg-gray-700" />
+          </div>
+          <div className="min-w-[160px] flex-1">
+            <LocalizedInput label="Dil adı" value={item.name} onChange={(v) => {
+              const next = [...items];
+              next[i] = { ...item, name: v };
+              onChange(next);
+            }} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Səviyyə</label>
+            <select value={item.level} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, level: e.target.value };
+              onChange(next);
+            }} className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              {LANG_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </div>
+          <div className="w-40">
+            <PercentageSlider value={item.percent} onChange={(v) => {
+              const next = [...items];
+              next[i] = { ...item, percent: v };
+              onChange(next);
+            }} />
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Press Tab ──────── */
+
+function PressTab({
+  value,
+  onChange,
+}: {
+  value: PressItem[] | undefined;
+  onChange: (v: PressItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ publication: "", title: emptyL(), date: "", quote: emptyL(), url: "" })}
+      keyExtractor={(_, i) => `press-${i}`}
+      addLabel="Media mention əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Nəşr</label>
+              <input type="text" value={item.publication} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, publication: e.target.value };
+                onChange(next);
+              }} placeholder="Marketing Weekly" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">Tarix</label>
+              <input type="text" value={item.date} onChange={(e) => {
+                const next = [...items];
+                next[i] = { ...item, date: e.target.value };
+                onChange(next);
+              }} placeholder="2024-06" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </div>
+          </div>
+          <LocalizedInput label="Məqalə başlığı" value={item.title} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, title: v };
+            onChange(next);
+          }} />
+          <LocalizedTextarea label="Sitat (optional)" value={item.quote} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, quote: v };
+            onChange(next);
+          }} rows={2} />
+          <div>
+            <label className="mb-1 block text-xs text-gray-500">Link</label>
+            <input type="url" value={item.url} onChange={(e) => {
+              const next = [...items];
+              next[i] = { ...item, url: e.target.value };
+              onChange(next);
+            }} placeholder="https://..." className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
+
+function AboutFaqTab({
+  value,
+  onChange,
+}: {
+  value: FaqItem[] | undefined;
+  onChange: (v: FaqItem[]) => void;
+}) {
+  const items = value ?? [];
+
+  return (
+    <SortableList
+      items={items}
+      onChange={onChange}
+      createItem={() => ({ question: emptyL(), answer: emptyL() })}
+      keyExtractor={(_, i) => `faq-${i}`}
+      addLabel="Sual əlavə et"
+      renderItem={(item, i) => (
+        <div className="space-y-2">
+          <LocalizedInput label="Sual" value={item.question} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, question: v };
+            onChange(next);
+          }} />
+          <LocalizedTextarea label="Cavab" value={item.answer} onChange={(v) => {
+            const next = [...items];
+            next[i] = { ...item, answer: v };
+            onChange(next);
+          }} rows={3} />
+        </div>
+      )}
+    />
+  );
+}
+
+/* ──────── Booking Tab ──────── */
+
+function BookingTab({
+  value,
+  onChange,
+}: {
+  value: BookingData | undefined;
+  onChange: (v: BookingData) => void;
+}) {
+  const d: BookingData = value ?? { url: "", heading: emptyL(), subtitle: emptyL() };
+  const set = (patch: Partial<BookingData>) => onChange({ ...d, ...patch });
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
+          Calendly / Booking URL
+        </label>
+        <input
+          type="url"
+          value={d.url}
+          onChange={(e) => set({ url: e.target.value })}
+          placeholder="https://calendly.com/your-link"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        />
+        <p className="mt-1 text-xs text-gray-400">
+          Boş buraxsanız, standart CTA göstəriləcək.
+        </p>
+      </div>
+      <LocalizedInput label="Heading" value={d.heading} onChange={(v) => set({ heading: v })} />
+      <LocalizedTextarea label="Subtitle" value={d.subtitle} onChange={(v) => set({ subtitle: v })} rows={2} />
+    </div>
   );
 }

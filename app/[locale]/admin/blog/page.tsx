@@ -1,10 +1,6 @@
 "use client";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin shell for blog — list tab (posts) vs appearance settings.
-// ⚡ WHY THIS APPROACH: Tabbed layout keeps `BlogAdminListTab` self-contained (data + Step 4 table UX).
-// 🔄 ALTERNATIVES: Separate routes `/admin/blog` vs `/admin/blog/settings` (more clicks for editors).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
