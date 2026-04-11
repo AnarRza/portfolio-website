@@ -1,90 +1,95 @@
-'use client';
 
-import { useState, useEffect } from 'react';
-import AdminLayout from '@/components/layout/AdminLayout';
-import ColorPicker from '@/components/admin/ColorPicker';
-import { FaSave, FaGithub, FaLinkedin, FaTwitter, FaInstagram, FaPalette, FaImage } from 'react-icons/fa';
+
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import AdminLayout from "@/components/layout/AdminLayout";
+import LocalizedInput from "@/components/admin/shared/LocalizedInput";
+import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
+
+type L = { az: string; en: string; ru: string };
+const emptyL = (): L => ({ az: "", en: "", ru: "" });
+
+const TABS = [
+  { key: "colors", label: "Rənglər" },
+  { key: "texts", label: "Mətnlər" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+type ColorData = {
+  primary: string;
+  accent: string;
+  secondary: string;
+  success: string;
+  warning: string;
+  danger: string;
+  background: string;
+  surface: string;
+  text_primary: string;
+  text_secondary: string;
+  text_muted: string;
+  border: string;
+};
+
+type TextData = {
+  site_name: L;
+  site_title: L;
+  tagline: L;
+  cta_primary: L;
+  cta_secondary: L;
+  cta_contact: L;
+};
 
 export default function AdminSettingsPage() {
-  const [config, setConfig] = useState({
-    general: {
-      siteName: 'Portfolio',
-      siteTitle: 'Professional Portfolio',
-      logo: '/logo.png',
-      favicon: '/favicon.ico',
-    },
-    colors: {
-      primary: '#3B82F6',
-      secondary: '#8B5CF6',
-      accent: '#EC4899',
-      background: '#FFFFFF',
-      text: '#1F2937',
-    },
-    contact: {
-      email: 'your@email.com',
-      phone: '+994 XX XXX XX XX',
-      location: 'Bakı, Azərbaycan',
-    },
-    social: {
-      github: 'https://example.com',
-      linkedin: 'https://example.com',
-      twitter: 'https://example.com',
-      instagram: 'https://example.com'
-    },
-    hero: {
-      name: 'Sizin Adınız',
-      title: 'Full-stack Developer',
-      description: 'Müasir texnologiyalardan istifadə edərək gözəl və funksional veb tətbiqlər yaradıram.',
-    },
-  });
-
+  const [activeTab, setActiveTab] = useState<TabKey>("colors");
+  const [data, setData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    fetchConfig();
+    fetch("/api/admin/settings")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => setData(d as Record<string, unknown>))
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchConfig = async () => {
-    try {
-      const res = await fetch('/api/admin/config');
-      if (res.ok) {
-        const data = await res.json();
-        setConfig(data);
+  const save = useCallback(
+    async (key: TabKey) => {
+      setSaving(true);
+      setMsg("");
+      try {
+        const res = await fetch("/api/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key, value: data[key] }),
+        });
+        setMsg(res.ok ? "Yadda saxlanıldı ✅" : "Xəta baş verdi ❌");
+      } catch {
+        setMsg("Xəta baş verdi ❌");
+      } finally {
+        setSaving(false);
+        setTimeout(() => setMsg(""), 3000);
       }
-    } catch (error) {
-      console.error('Failed to fetch config:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [data],
+  );
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      const res = await fetch('/api/admin/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(config),
-      });
-
-      if (res.ok) {
-        alert('Parametrlər uğurla yeniləndi! ✅');
-      } else {
-        alert('Xəta baş verdi! ❌');
-      }
-    } catch (error) {
-      alert('Xəta baş verdi! ❌');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const update = useCallback(
+    (key: TabKey, value: unknown) => {
+      setData((prev) => ({ ...prev, [key]: value }));
+    },
+    [],
+  );
 
   if (loading) {
     return (
       <AdminLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="text-lg">Yüklənir...</div>
+        <div className="flex h-64 items-center justify-center text-lg">
+          Yüklənir...
         </div>
       </AdminLayout>
     );
@@ -93,280 +98,195 @@ export default function AdminSettingsPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-          Site Settings
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+            Brand ayarları
+          </h1>
+          {msg ? (
+            <span className="text-sm font-medium">{msg}</span>
+          ) : null}
+        </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="space-y-6">
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-              <FaImage /> Branding
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Site Name
-                </label>
-                <input
-                  type="text"
-                  value={config.general.siteName}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    general: { ...config.general, siteName: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Site Title
-                </label>
-                <input
-                  type="text"
-                  value={config.general.siteTitle}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    general: { ...config.general, siteTitle: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Logo URL
-                </label>
-                <input
-                  type="text"
-                  value={config.general.logo}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    general: { ...config.general, logo: e.target.value }
-                  })}
-                  placeholder="/logo.png"
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Favicon URL
-                </label>
-                <input
-                  type="text"
-                  value={config.general.favicon}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    general: { ...config.general, favicon: e.target.value }
-                  })}
-                  placeholder="/favicon.ico"
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
-              <FaPalette /> Color Scheme
-            </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-100 mb-6">
-              Saytın rənglərini seçin. Dəyişikliklər real-time tətbiq olunacaq.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Object.entries(config.colors).map(([key, value]) => (
-                <ColorPicker
-                  key={key}
-                  label={key}
-                  value={value}
-                  onChange={(newValue) => setConfig({
-                    ...config,
-                    colors: { ...config.colors, [key]: newValue }
-                  })}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
-              Hero Section
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  value={config.hero.name}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    hero: { ...config.hero, name: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={config.hero.title}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    hero: { ...config.hero, title: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={config.hero.description}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    hero: { ...config.hero, description: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
-              Contact Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={config.contact.email}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    contact: { ...config.contact, email: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Phone
-                </label>
-                <input
-                  type="text"
-                  value={config.contact.phone}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    contact: { ...config.contact, phone: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  Location
-                </label>
-                <input
-                  type="text"
-                  value={config.contact.location}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    contact: { ...config.contact, location: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
-              Social Media Links
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  <FaGithub className="inline mr-2" />
-                  GitHub
-                </label>
-                <input
-                  type="url"
-                  value={config.social.github}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    social: { ...config.social, github: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  <FaLinkedin className="inline mr-2" />
-                  LinkedIn
-                </label>
-                <input
-                  type="url"
-                  value={config.social.linkedin}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    social: { ...config.social, linkedin: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  <FaTwitter className="inline mr-2" />
-                  Twitter
-                </label>
-                <input
-                  type="url"
-                  value={config.social.twitter}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    social: { ...config.social, twitter: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-50 mb-2">
-                  <FaInstagram className="inline mr-2" />
-                  Instagram
-                </label>
-                <input
-                  type="url"
-                  value={config.social.instagram}
-                  onChange={(e) => setConfig({
-                    ...config,
-                    social: { ...config.social, instagram: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-end">
+        {/* Tabs */}
+        <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700">
+          {TABS.map((t) => (
             <button
-              type="submit"
-              disabled={saving}
-              className="btn-primary flex items-center gap-2 disabled:opacity-50"
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                activeTab === t.key
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white"
+              }`}
             >
-              <FaSave /> {saving ? 'Yadda saxlanılır...' : 'Bütün Dəyişiklikləri Yadda Saxla'}
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab content */}
+        <div className="rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
+          {activeTab === "colors" && (
+            <ColorsTab
+              value={data.colors as ColorData | undefined}
+              onChange={(v) => update("colors", v)}
+            />
+          )}
+          {activeTab === "texts" && (
+            <TextsTab
+              value={data.texts as TextData | undefined}
+              onChange={(v) => update("texts", v)}
+            />
+          )}
+
+          <div className="mt-6 flex justify-end">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => save(activeTab)}
+              className="btn-primary"
+            >
+              {saving ? "Saxlanılır..." : "Yadda saxla"}
             </button>
           </div>
-        </form>
+        </div>
       </div>
     </AdminLayout>
   );
 }
 
+/* ──────── Colors Tab ──────── */
+
+const COLOR_FIELDS = [
+  { key: "primary", label: "Primary", desc: "Əsas brand rəngi" },
+  { key: "accent", label: "Accent", desc: "Vurğu rəngi (CTA, linklər)" },
+  { key: "secondary", label: "Secondary", desc: "Köməkçi rəng" },
+  { key: "success", label: "Success", desc: "Uğur mesajları" },
+  { key: "warning", label: "Warning", desc: "Xəbərdarlıq" },
+  { key: "danger", label: "Danger", desc: "Xəta mesajları" },
+  { key: "background", label: "Background", desc: "Əsas fon" },
+  { key: "surface", label: "Surface", desc: "Kart/səth fonu" },
+  { key: "text_primary", label: "Text Primary", desc: "Əsas mətn" },
+  { key: "text_secondary", label: "Text Secondary", desc: "Köməkçi mətn" },
+  { key: "text_muted", label: "Text Muted", desc: "Solğun mətn" },
+  { key: "border", label: "Border", desc: "Sərhəd rəngi" },
+] as const;
+
+function ColorsTab({
+  value,
+  onChange,
+}: {
+  value: ColorData | undefined;
+  onChange: (v: ColorData) => void;
+}) {
+  const d: ColorData = value ?? {
+    primary: "#0f172a",
+    accent: "#7c3aed",
+    secondary: "#8b5cf6",
+    success: "#059669",
+    warning: "#d97706",
+    danger: "#dc2626",
+    background: "#ffffff",
+    surface: "#ffffff",
+    text_primary: "#0f172a",
+    text_secondary: "#475569",
+    text_muted: "#94a3b8",
+    border: "#e2e8f0",
+  };
+
+  const set = (key: keyof ColorData, val: string) =>
+    onChange({ ...d, [key]: val });
+
+  return (
+    <div className="space-y-6">
+      <div className="mb-4 rounded-lg bg-yellow-50 p-4 text-sm text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300">
+        ⚠️ Rəng dəyişiklikləri bütün saytda tətbiq olunacaq. Dəyişikliklər real-time görünməz, saxladıqdan sonra səhifəni yeniləyin.
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {COLOR_FIELDS.map(({ key, label, desc }) => (
+          <div key={key} className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              {label}
+            </label>
+            <p className="text-xs text-gray-500">{desc}</p>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={d[key]}
+                onChange={(e) => set(key, e.target.value)}
+                className="h-10 w-20 cursor-pointer rounded border border-gray-300 dark:border-gray-600"
+              />
+              <input
+                type="text"
+                value={d[key]}
+                onChange={(e) => set(key, e.target.value)}
+                className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ──────── Texts Tab ──────── */
+
+function TextsTab({
+  value,
+  onChange,
+}: {
+  value: TextData | undefined;
+  onChange: (v: TextData) => void;
+}) {
+  const d: TextData = value ?? {
+    site_name: emptyL(),
+    site_title: emptyL(),
+    tagline: emptyL(),
+    cta_primary: emptyL(),
+    cta_secondary: emptyL(),
+    cta_contact: emptyL(),
+  };
+
+  const set = (key: keyof TextData, val: L) => onChange({ ...d, [key]: val });
+
+  return (
+    <div className="space-y-4">
+      <LocalizedInput
+        label="Site adı"
+        value={d.site_name}
+        onChange={(v) => set("site_name", v)}
+      />
+      <LocalizedInput
+        label="Site başlığı"
+        value={d.site_title}
+        onChange={(v) => set("site_title", v)}
+      />
+      <LocalizedTextarea
+        label="Tagline"
+        value={d.tagline}
+        onChange={(v) => set("tagline", v)}
+        rows={2}
+      />
+      <LocalizedInput
+        label="CTA primary"
+        value={d.cta_primary}
+        onChange={(v) => set("cta_primary", v)}
+        placeholder="Başlayaq, Get Started, Начать"
+      />
+      <LocalizedInput
+        label="CTA secondary"
+        value={d.cta_secondary}
+        onChange={(v) => set("cta_secondary", v)}
+        placeholder="Ətraflı, Learn More, Подробнее"
+      />
+      <LocalizedInput
+        label="CTA contact"
+        value={d.cta_contact}
+        onChange={(v) => set("cta_contact", v)}
+        placeholder="Əlaqə, Contact, Контакт"
+      />
+    </div>
+  );
+}

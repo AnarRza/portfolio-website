@@ -5,39 +5,132 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import BlogPostContent from "@/components/blog/BlogPostContent";
+import BlogPostContent, {
+  type BlogPostForContent,
+  type RelatedPostCard,
+} from "@/components/blog/BlogPostContent";
+import { getSession } from "@/lib/auth/session";
+import { renderBlogBodyHtmlForPublic } from "@/lib/blog/render-blog-body-html";
+import {
+  parseHeroAuthorFromDoc,
+  type HeroAuthorPublic,
+} from "@/lib/marketing/hero-author-public";
 import { absoluteUrl, getSiteUrl } from "@/lib/seo/site-url";
 import {
   resolveCanonicalUrl,
   resolveOgImageUrl,
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
+import { blogService } from "@/lib/services/blog.service";
+import { configService } from "@/lib/services/config.service";
 import { seoService } from "@/lib/services/seo.service";
+import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import BlogArticleJsonLd from "@/components/seo/BlogArticleJsonLd";
 
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
+  searchParams?: { preview?: string | string[] };
 }
 
-async function getPost(slug: string, locale: string) {
+function previewParamIsTrue(
+  preview: string | string[] | undefined,
+): boolean {
+  const v = Array.isArray(preview) ? preview[0] : preview;
+  return v === "true";
+}
+
+async function allowDraftListFromSearchParams(
+  searchParams: BlogPostPageProps["searchParams"],
+): Promise<boolean> {
+  if (!previewParamIsTrue(searchParams?.preview)) return false;
+  const session = await getSession();
+  return (
+    !!session?.adminId &&
+    (session.role === "admin" || session.role === "editor")
+  );
+}
+
+type BlogPostFromApi = BlogPostForContent & {
+  id?: string;
+  published?: boolean;
+};
+
+async function getPost(
+  slug: string,
+  locale: string,
+  includeDrafts: boolean,
+): Promise<BlogPostFromApi | null | undefined> {
   try {
     const baseUrl = getSiteUrl();
-    const res = await fetch(`${baseUrl}/api/blog/posts`, { cache: 'no-store' });
+    const init: RequestInit = { cache: "no-store" };
+    if (includeDrafts) {
+      const cookie = (await headers()).get("cookie");
+      if (cookie) {
+        init.headers = { cookie };
+      }
+    }
+    const res = await fetch(`${baseUrl}/api/blog/posts`, init);
     if (!res.ok) return null;
-    
-    const posts = await res.json();
-    return posts.find((post: any) => post.slug[locale] === slug);
+
+    const posts = (await res.json()) as BlogPostFromApi[];
+    return posts.find((row) => row.slug[locale] === slug);
   } catch (error) {
-    console.error('Failed to fetch post:', error);
+    console.error("Failed to fetch post:", error);
     return null;
+  }
+}
+
+function pickLocale(l: string): "az" | "en" | "ru" {
+  return l === "en" || l === "ru" ? l : "az";
+}
+
+async function getAuthor(locale: string): Promise<HeroAuthorPublic | null> {
+  try {
+    const hero = await configService.getHeroDocumentJson();
+    if (!hero || Object.keys(hero).length === 0) return null;
+    return parseHeroAuthorFromDoc(hero, locale);
+  } catch {
+    return null;
+  }
+}
+
+async function getRelatedPosts(
+  locale: string,
+  postId: string | undefined,
+  category: string | undefined,
+): Promise<RelatedPostCard[]> {
+  if (!postId) return [];
+  try {
+    const loc = pickLocale(locale);
+    const rows = await blogService.getRelatedPublishedPostsByCategory(
+      locale,
+      postId,
+      category ?? "",
+      3,
+    );
+    return rows.map((r) => {
+      const legacy = blogPostToLegacyApi(r);
+      return {
+        slug: legacy.slug[loc] ?? r.slug,
+        title: (r.title as Record<string, string>)?.[loc] ?? "",
+        excerpt: (r.excerpt as Record<string, string>)?.[loc] ?? "",
+        coverImage: r.coverImage ?? "",
+        publishedAt: (r.publishedAt ?? r.createdAt).toISOString(),
+      };
+    });
+  } catch {
+    return [];
   }
 }
 
 export async function generateMetadata({
   params: { locale, slug },
+  searchParams,
 }: BlogPostPageProps): Promise<Metadata> {
-  const post = await getPost(slug, locale);
+  const allowDraftList = await allowDraftListFromSearchParams(searchParams);
+  const post = await getPost(slug, locale, allowDraftList);
 
   if (!post) {
     return {
@@ -110,14 +203,27 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({
   params: { locale, slug },
+  searchParams,
 }: BlogPostPageProps) {
-  const post = await getPost(slug, locale);
+  const allowDraftList = await allowDraftListFromSearchParams(searchParams);
+  const post = await getPost(slug, locale, allowDraftList);
 
   if (!post) {
     notFound();
   }
 
-  const seo = await seoService.getSeoForPage(`blog:${slug}`, locale);
+  const [seo, author, relatedPosts] = await Promise.all([
+    seoService.getSeoForPage(`blog:${slug}`, locale),
+    getAuthor(locale),
+    getRelatedPosts(locale, post.id, post.category),
+  ]);
+
+  const { html: bodyHtml, toc } = renderBlogBodyHtmlForPublic(
+    post.body,
+    locale,
+  );
+
+  const showPreviewBanner = allowDraftList && post.published === false;
 
   return (
     <>
@@ -134,7 +240,23 @@ export default async function BlogPostPage({
           coverImage: post.coverImage,
         }}
       />
-      <BlogPostContent post={post} locale={locale} />
+      {showPreviewBanner ? (
+        <div
+          role="status"
+          className="w-full border-b border-amber-700/30 bg-amber-500 py-3 text-center text-sm font-medium text-amber-950"
+        >
+          ⚠️ Bu önizləmə rejimidir — dərc olunmayıb
+        </div>
+      ) : null}
+      <BlogPostContent
+        post={post}
+        locale={locale}
+        bodyHtml={bodyHtml}
+        toc={toc}
+        author={author}
+        relatedPosts={relatedPosts}
+        shareUrl={absoluteUrl(`/${locale}/blog/${slug}`)}
+      />
     </>
   );
 }

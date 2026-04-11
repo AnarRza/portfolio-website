@@ -1,8 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Map Prisma `BlogPost` (+ SEO) → props for admin TipTap editor (per-locale JSON docs).
-// ⚡ WHY THIS APPROACH: Keeps App Router pages thin; string legacy bodies become single-paragraph TipTap docs.
-// 🔄 ALTERNATIVES: Fetch JSON in client from a dedicated GET /api/admin/blog/:id (rejected: extra round-trip for STEP 3).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { JSONContent } from "@tiptap/core";
 

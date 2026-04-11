@@ -1,11 +1,5 @@
 "use client";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin blog index — stats, search, status filter, table, bulk actions, pagination (10/page).
-// ⚡ WHY THIS APPROACH: GET `/api/admin/blog` with query params; global stats + server-sliced rows (portfolio-scale OK today).
-// 🔄 ALTERNATIVES: Prisma `count`/`aggregate` in DB (better at very large scale); client-side slice (rejected: double payload).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";

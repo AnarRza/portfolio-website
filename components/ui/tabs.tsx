@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Long admin forms (SEO, settings) need chunked navigation without route thrash.
-// ⚡ DESIGN DECISION: `underline` default for editorial calm; `pills` for dense dashboards.
-// 🔄 ALTERNATIVES: Accordion-only (rejected: poor for parallel comparison of fields).
-// ♿ ACCESSIBILITY: `role="tablist"` / `tab` / `tabpanel`; roving `tabIndex` on active tab only.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 "use client";
 

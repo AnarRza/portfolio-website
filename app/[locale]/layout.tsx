@@ -35,6 +35,22 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import "../globals.css";
 
+function generateBrandCss(colors: Record<string, string> | null): string {
+  if (!colors) return "";
+  const entries = Object.entries(colors);
+  if (entries.length === 0) return "";
+  
+  const light = entries
+    .map(([key, value]) => `--color-${key.replace(/_/g, "-")}: ${value};`)
+    .join("\n    ");
+  
+  return `
+    :root {
+      ${light}
+    }
+  `;
+}
+
 const instrumentSerif = Instrument_Serif({
   weight: "400",
   subsets: ["latin"],
@@ -128,8 +144,12 @@ export default async function LocaleLayout({
   // Required with generateStaticParams so requestLocale / getMessages don't stall (next-intl)
   setRequestLocale(locale);
 
-  const messages = await getMessages();
-  const navbarDocument = await configService.getNavbarDocumentJson();
+  const [messages, navbarDocument, brandColors, brandTexts] = await Promise.all([
+    getMessages(),
+    configService.getNavbarDocumentJson(),
+    configService.getConfigValue("brand.colors"),
+    configService.getConfigValue("brand.texts"),
+  ]);
 
   return (
     <html
@@ -148,7 +168,17 @@ export default async function LocaleLayout({
 
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
 
-        <meta name="theme-color" content="#0f172a" />
+        <meta 
+          name="theme-color" 
+          content={(brandColors as Record<string, string> | null)?.primary ?? "#0f172a"} 
+        />
+
+        {/* Dynamic brand colors */}
+        {brandColors ? (
+          <style dangerouslySetInnerHTML={{ 
+            __html: generateBrandCss(brandColors as Record<string, string>) 
+          }} />
+        ) : null}
 
         <script src="/register-sw.js" defer />
       </head>

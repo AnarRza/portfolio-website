@@ -1,9 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Bridge Prisma BlogPost ↔ legacy admin/public JSON shape
-// ⚡ WHY THIS APPROACH: Keeps API routes thin; single place for field renames (body ↔ content)
-// 🔄 ALTERNATIVES: Change every React consumer (rejected: large refactor)
-// 🗄️ DATA FLOW: DB row → mapper → JSON; admin JSON → mapper → Prisma input
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import type { Prisma } from "@prisma/client";
 

@@ -1,10 +1,5 @@
 "use client";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Core marketing blog WYSIWYG — Tiptap + design-system toolbar.
-// ⚡ WHY THIS APPROACH: ProseMirror transactions + CharacterCount storage + optional auto-save callback.
-// 🔄 ALTERNATIVES: Plate/Slate (more wiring), Lexical (Meta stack), CKEditor (bundle size).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CharacterCount } from "@tiptap/extension-character-count";
@@ -49,7 +44,20 @@ import {
 import "highlight.js/styles/github-dark.min.css";
 
 import { useToast } from "@/components/ToastProvider";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/cn";
+
+const UPLOAD_IMAGE_MIMES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+function isAllowedImageFile(file: File): boolean {
+  return UPLOAD_IMAGE_MIMES.has(file.type);
+}
 
 const lowlight = createLowlight(common);
 
@@ -212,20 +220,83 @@ export default function BlogEditor({
   const [tick, setTick] = useState(0);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
-  const [imageOpen, setImageOpen] = useState(false);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [imageModalTab, setImageModalTab] = useState<"upload" | "url">("upload");
   const [imageUrl, setImageUrl] = useState("");
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [uploadDragOver, setUploadDragOver] = useState(false);
+  const [imageUrlPreviewBroken, setImageUrlPreviewBroken] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
   const lastSavedSerialized = useRef<string | null>(null);
   const linkInputRef = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<Editor | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const bump = useCallback(() => setTick((t) => t + 1), []);
+
+  const uploadImageFile = useCallback(
+    async (ed: Editor, file: File) => {
+      if (!isAllowedImageFile(file)) {
+        throw new Error("Invalid image type");
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("File too large");
+      }
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const data = (await res.json()) as {
+        success?: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.url) {
+        throw new Error(data.error ?? "Upload failed");
+      }
+      ed.chain().focus().setImage({ src: data.url }).run();
+    },
+    [],
+  );
 
   const editor = useEditor({
     extensions,
     content: initialContent ?? EMPTY_DOC,
     immediatelyRender: false,
+    onCreate: ({ editor: ed }) => {
+      editorRef.current = ed;
+    },
+    onDestroy: () => {
+      editorRef.current = null;
+    },
     editorProps: {
+      handleDOMEvents: {
+        dragover: (_view, event) => {
+          if (event.dataTransfer?.types?.includes("Files")) {
+            event.preventDefault();
+          }
+          return false;
+        },
+      },
+      handleDrop: (_view, event, _slice, moved) => {
+        if (moved) return false;
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return false;
+        const files = event.dataTransfer?.files;
+        if (!files?.length) return false;
+        const imageFile = Array.from(files).find(isAllowedImageFile);
+        if (!imageFile) return false;
+        event.preventDefault();
+        void (async () => {
+          try {
+            await uploadImageFile(ed, imageFile);
+            toast("Şəkil əlavə edildi", "success");
+          } catch {
+            toast("Şəkil yüklənmədi — format, ölçü və ya şəbəkəni yoxlayın", "error");
+          }
+        })();
+        return true;
+      },
       attributes: {
         spellcheck: "true",
         class: cn(
@@ -288,6 +359,10 @@ export default function BlogEditor({
     }
   }, [linkOpen]);
 
+  useEffect(() => {
+    setImageUrlPreviewBroken(false);
+  }, [imageUrl]);
+
   const words = useMemo(() => {
     if (!editor || editor.isDestroyed) return 0;
     void tick;
@@ -313,14 +388,52 @@ export default function BlogEditor({
     setLinkOpen(true);
   }, [editor]);
 
-  const applyImage = useCallback(() => {
+  const closeImageModal = useCallback(() => {
+    setImageModalOpen(false);
+    setImageUrl("");
+    setImageModalTab("upload");
+    setUploadDragOver(false);
+  }, []);
+
+  const openImageModal = useCallback(() => {
+    setImageModalOpen(true);
+    setImageModalTab("upload");
+    setImageUrl("");
+  }, []);
+
+  const insertImageFromUrl = useCallback(() => {
     if (!editor) return;
     const url = imageUrl.trim();
     if (!url) return;
     editor.chain().focus().setImage({ src: url }).run();
-    setImageOpen(false);
-    setImageUrl("");
-  }, [editor, imageUrl]);
+    closeImageModal();
+  }, [closeImageModal, editor, imageUrl]);
+
+  const handlePickUploadFiles = useCallback(
+    async (list: FileList | File[] | null) => {
+      if (!editor || !list?.length) return;
+      const file = Array.from(list).find(isAllowedImageFile);
+      if (!file) {
+        toast("Yalnız JPEG, PNG, WebP və GIF qəbul olunur", "error");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast("Fayl ən çox 5MB ola bilər", "error");
+        return;
+      }
+      setUploadBusy(true);
+      try {
+        await uploadImageFile(editor, file);
+        toast("Şəkil əlavə edildi", "success");
+        closeImageModal();
+      } catch {
+        toast("Yükləmə uğursuz oldu — yenidən cəhd edin", "error");
+      } finally {
+        setUploadBusy(false);
+      }
+    },
+    [closeImageModal, editor, toast, uploadImageFile],
+  );
 
   const insertYoutube = useCallback(() => {
     if (!editor) return;
@@ -540,44 +653,9 @@ export default function BlogEditor({
               </div>
             ) : null}
           </div>
-          <div className="relative">
-            <ToolbarButton title="Şəkil (URL)" onClick={() => setImageOpen((o) => !o)}>
-              <FaImage className="h-3.5 w-3.5" aria-hidden />
-            </ToolbarButton>
-            {imageOpen ? (
-              <div className="absolute left-0 top-full z-30 mt-1 flex w-72 flex-col gap-2 rounded-ds border border-border bg-background p-2 shadow-ds-lg">
-                <input
-                  className="w-full rounded-ds border border-border bg-elevated px-2 py-1.5 text-sm text-foreground"
-                  placeholder="Şəkil URL"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      applyImage();
-                    }
-                    if (e.key === "Escape") setImageOpen(false);
-                  }}
-                />
-                <div className="flex justify-end gap-1">
-                  <button
-                    type="button"
-                    className="rounded-ds px-2 py-1 text-xs text-muted hover:bg-border/30"
-                    onClick={() => setImageOpen(false)}
-                  >
-                    Ləğv
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-ds bg-primary px-2 py-1 text-xs font-medium text-primary-fg"
-                    onClick={applyImage}
-                  >
-                    Əlavə et
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
+          <ToolbarButton title="Şəkil əlavə et" onClick={openImageModal}>
+            <FaImage className="h-3.5 w-3.5" aria-hidden />
+          </ToolbarButton>
           <ToolbarButton title="YouTube video" onClick={insertYoutube}>
             <FaVideo className="h-3.5 w-3.5" aria-hidden />
           </ToolbarButton>
@@ -607,6 +685,150 @@ export default function BlogEditor({
       </div>
 
       <EditorContent editor={editor} />
+
+      <Modal
+        open={imageModalOpen}
+        onClose={closeImageModal}
+        title="Şəkil əlavə et"
+        description="Fayl yükləyin və ya birbaşa URL daxil edin."
+        className="max-w-md"
+        footer={
+          imageModalTab === "url" ? (
+            <>
+              <Button type="button" variant="ghost" size="sm" onClick={closeImageModal}>
+                Ləğv
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={insertImageFromUrl}
+                disabled={!imageUrl.trim()}
+              >
+                Əlavə et
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        <div className="flex gap-1 rounded-ds border border-border bg-background p-1">
+          <button
+            type="button"
+            className={cn(
+              "flex-1 rounded-ds px-3 py-2 text-sm font-medium transition-colors",
+              imageModalTab === "upload"
+                ? "bg-accent/15 text-accent"
+                : "text-muted hover:bg-border/30",
+            )}
+            onClick={() => setImageModalTab("upload")}
+          >
+            Yüklə
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "flex-1 rounded-ds px-3 py-2 text-sm font-medium transition-colors",
+              imageModalTab === "url"
+                ? "bg-accent/15 text-accent"
+                : "text-muted hover:bg-border/30",
+            )}
+            onClick={() => setImageModalTab("url")}
+          >
+            URL
+          </button>
+        </div>
+
+        {imageModalTab === "upload" ? (
+          <div className="mt-4 space-y-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              onChange={(e) => {
+                void handlePickUploadFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <div
+              role="button"
+              tabIndex={0}
+              aria-disabled={uploadBusy}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (!uploadBusy) fileInputRef.current?.click();
+                }
+              }}
+              onDragEnter={(e) => {
+                e.preventDefault();
+                setUploadDragOver(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setUploadDragOver(false);
+                }
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                setUploadDragOver(false);
+                void handlePickUploadFiles(e.dataTransfer.files);
+              }}
+              className={cn(
+                "flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-ds-lg border-2 border-dashed px-4 py-8 text-center transition-colors",
+                uploadDragOver
+                  ? "border-accent bg-accent/10"
+                  : "border-border bg-muted/20 hover:border-accent/50",
+                uploadBusy && "pointer-events-none opacity-60",
+              )}
+              onClick={() => {
+                if (!uploadBusy) fileInputRef.current?.click();
+              }}
+            >
+              <FaImage className="mb-2 h-8 w-8 text-muted" aria-hidden />
+              <p className="text-sm text-foreground">
+                {uploadBusy ? "Yüklənir…" : "Faylı buraya sürüyün və ya klikləyin"}
+              </p>
+              <p className="mt-1 text-xs text-subtle">JPEG, PNG, WebP, GIF — max 5MB</p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 space-y-3">
+            <label className="block text-xs font-medium text-muted" htmlFor="blog-image-url">
+              Şəkil URL
+            </label>
+            <input
+              id="blog-image-url"
+              className="w-full rounded-ds border border-border bg-background px-3 py-2 text-sm text-foreground"
+              placeholder="https://..."
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  insertImageFromUrl();
+                }
+              }}
+            />
+            {imageUrl.trim() ? (
+              <div className="overflow-hidden rounded-ds border border-border bg-muted/10 p-2">
+                {!imageUrlPreviewBroken ? (
+              
+                  <img
+                    src={imageUrl.trim()}
+                    alt=""
+                    className="mx-auto max-h-48 w-auto max-w-full object-contain"
+                    onError={() => setImageUrlPreviewBroken(true)}
+                  />
+                ) : (
+                  <p className="py-4 text-center text-xs text-muted">Önbaxış mümkün olmadı (URL yoxlayın)</p>
+                )}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </Modal>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-elevated px-4 py-2 text-sm text-muted">
         <p className="tabular-nums">
