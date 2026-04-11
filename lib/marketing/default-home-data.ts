@@ -1,7 +1,4 @@
-/**
- * In-code defaults when SiteConfig rows are missing or DB is unavailable.
- * Seeded by scripts/migrate-json-to-db.ts — no data/*.json for these sections.
- */
+
 
 import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
@@ -9,12 +6,9 @@ type L = { az: string; en: string; ru: string };
 
 export type SocialProofClient = {
   name: string;
-  /** Text logo (preferred — no broken images) */
   logoText?: string;
   brandColor?: string;
-  /** Alias used by some admin seeds */
   color?: string;
-  /** Legacy image URL (optional) */
   logo_url?: string;
   url?: string;
 };
