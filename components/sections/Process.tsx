@@ -6,6 +6,7 @@
 
 import { useLocale } from "next-intl";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { cn } from "@/lib/cn";
 
 import type { ProcessDoc } from "@/lib/marketing/default-home-data";
 import { DEFAULT_PROCESS } from "@/lib/marketing/default-home-data";
@@ -19,7 +20,7 @@ function loc(o: L | undefined, locale: string): string {
 
 export default function Process({ doc }: { doc: ProcessDoc }) {
   const locale = useLocale();
-  const revealRef = useScrollReveal<HTMLDivElement>({});
+  const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({});
 
   const steps = doc.steps?.length ? doc.steps : DEFAULT_PROCESS.steps;
   const overline = doc.overline ?? DEFAULT_PROCESS.overline;
@@ -33,7 +34,10 @@ export default function Process({ doc }: { doc: ProcessDoc }) {
       aria-labelledby="process-heading"
     >
       <div className="mx-auto max-w-6xl">
-        <div ref={revealRef} className="reveal">
+        <div
+          ref={revealRef}
+          className={cn("reveal-up", revealVisible && "visible")}
+        >
           {overline && loc(overline as L, locale) ? (
             <p className="marketing-overline mb-3 text-center md:text-left">
               {loc(overline as L, locale)}
