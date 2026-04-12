@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { BlogIndexClient } from "@/components/public/blog/BlogIndexClient";
 import type { LegacyBlogPostJson } from "@/lib/mappers/blog-api";
 import { normalizeBlogIndexPost } from "@/lib/blog/blog-index-post";
-import { getBlogPageSettings } from "@/lib/blog/blog-page-settings";
+import { getBlogPageSettings } from "@/lib/blog/blog-page-settings.server";
 import {
   resolveCanonicalUrl,
   resolveOgImageUrl,

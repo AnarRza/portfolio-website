@@ -9,8 +9,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import type { BlogIndexPost } from "@/lib/blog/blog-index-post";
-import type { LocalizedBlogCopy } from "@/lib/blog/blog-page-settings";
-import { pickLocalized } from "@/lib/blog/blog-page-settings";
+import type { LocalizedBlogCopy } from "@/lib/blog/blog-page-settings.shared";
+import { pickLocalized } from "@/lib/blog/blog-page-settings.shared";
 
 import { BlogIndexFilters } from "@/components/public/blog/BlogIndexFilters";
 import { BlogIndexHero } from "@/components/public/blog/BlogIndexHero";

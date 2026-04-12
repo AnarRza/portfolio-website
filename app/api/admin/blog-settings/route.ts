@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
-import { BLOG_PAGE_CONFIG_KEYS } from "@/lib/blog/blog-page-settings";
+import { BLOG_PAGE_CONFIG_KEYS } from "@/lib/blog/blog-page-settings.shared";
 import { blogSettingsPatchSchema } from "@/lib/validations/blog-settings.schema";
 import { configRepository } from "@/lib/repositories/config.repository";
 import { configService } from "@/lib/services/config.service";
