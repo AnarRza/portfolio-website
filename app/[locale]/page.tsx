@@ -8,7 +8,7 @@ import Timeline from "@/components/sections/Timeline";
 import SocialFeed from "@/components/sections/SocialFeed";
 import Contact from "@/components/sections/Contact";
 import SocialProofBar from "@/components/sections/SocialProofBar";
-import CaseStudies from "@/components/sections/CaseStudies";
+import FeaturedCaseStudies from "@/components/sections/FeaturedCaseStudies";
 import MetricsCounter from "@/components/sections/MetricsCounter";
 import Process from "@/components/sections/Process";
 import Pricing from "@/components/sections/Pricing";
@@ -19,13 +19,16 @@ import {
   DEFAULT_FAQ_TITLE,
 } from "@/lib/marketing/default-home-data";
 import {
-  getCaseStudiesResolved,
   getMetricsHomeResolved,
   getPricingResolved,
   getProcessResolved,
   getSocialProofResolved,
 } from "@/lib/marketing/site-config-marketing";
 import { blogService } from "@/lib/services/blog.service";
+import {
+  caseStudyService,
+  type LocaleCode,
+} from "@/lib/services/case-study.service";
 import { configService } from "@/lib/services/config.service";
 import { setRequestLocale } from "next-intl/server";
 
@@ -40,7 +43,7 @@ export default async function Home({ params }: { params: { locale: string } }) {
   const [
     heroRaw,
     socialProof,
-    caseStudiesDoc,
+    featuredCaseStudies,
     metricsHome,
     processDoc,
     pricingDoc,
@@ -51,7 +54,10 @@ export default async function Home({ params }: { params: { locale: string } }) {
   ] = await Promise.all([
     configService.getHeroDocumentJson(),
     getSocialProofResolved(),
-    getCaseStudiesResolved(),
+    caseStudyService.getFeaturedCaseStudies(
+      (locale === "en" || locale === "ru" ? locale : "az") as LocaleCode,
+      6,
+    ),
     getMetricsHomeResolved(),
     getProcessResolved(),
     getPricingResolved(),
@@ -82,7 +88,7 @@ export default async function Home({ params }: { params: { locale: string } }) {
         </svg>
       </div>
       <SocialProofBar data={socialProof} />
-      <CaseStudies doc={caseStudiesDoc} />
+      <FeaturedCaseStudies items={featuredCaseStudies} />
       <MetricsCounter items={metricsHome.items} />
       <SelectedWorks />
       <Skills />

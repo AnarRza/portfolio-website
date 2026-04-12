@@ -1,35 +1,242 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Encapsulate MediaFile records (upload metadata + public URL)
-// ⚡ WHY THIS APPROACH: Simple Prisma CRUD with stable ordering for admin grids
-// 🔄 ALTERNATIVES: Object storage SDK only, no DB row (rejected: need listing + audit)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/**
+ * @file media.repository.ts
+ * @description Prisma persistence for `MediaFile` rows (cursor list, stats, hash lookup, bulk delete).
+ *
+ * WHY: Keeps SQL/Prisma out of services and routes for easier testing and reuse.
+ * HOW: Keyset pagination on `(createdAt, id)` with optional folder/type/search/date filters.
+ * ALTERNATIVES: Offset pagination (rejected: large libraries degrade).
+ *
+ * @dependencies @prisma/client, @/lib/db/prisma
+ * @sideEffects Database reads/writes
+ */
 
-import type { MediaFile, Prisma } from "@prisma/client";
+import { Prisma, type MediaFile, type MediaFolder } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
+
+import type { MediaListQuery } from "@/lib/validations/media.schema";
+
+export type MediaFolderCounts = Record<MediaFolder, number>;
+
+export type MediaStatsRow = {
+  totalCount: number;
+  totalSize: number;
+  thisMonth: number;
+  folderCounts: MediaFolderCounts;
+};
+
+function mimeTypeFilter(
+  type: MediaListQuery["type"],
+): Prisma.StringFilter | undefined {
+  if (!type) return undefined;
+  if (type === "image") {
+    return { startsWith: "image/" };
+  }
+  if (type === "video") {
+    return { startsWith: "video/" };
+  }
+  return { equals: "application/pdf" };
+}
+
+function buildWhere(
+  q: Pick<
+    MediaListQuery,
+    "folder" | "type" | "search" | "dateFrom" | "dateTo"
+  >,
+): Prisma.MediaFileWhereInput {
+  const mime = mimeTypeFilter(q.type);
+  return {
+    ...(q.folder ? { folder: q.folder } : {}),
+    ...(mime ? { mimeType: mime } : {}),
+    ...(q.search?.trim()
+      ? {
+          filename: {
+            contains: q.search.trim(),
+            mode: Prisma.QueryMode.insensitive,
+          },
+        }
+      : {}),
+    ...(q.dateFrom || q.dateTo
+      ? {
+          createdAt: {
+            ...(q.dateFrom ? { gte: q.dateFrom } : {}),
+            ...(q.dateTo ? { lte: q.dateTo } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+function orderBy(
+  sortBy: MediaListQuery["sortBy"],
+  sortDir: MediaListQuery["sortDir"],
+): Prisma.MediaFileOrderByWithRelationInput[] {
+  const dir = sortDir;
+  if (sortBy === "filename") {
+    return [{ filename: dir }, { id: dir }];
+  }
+  if (sortBy === "size") {
+    return [{ size: dir }, { id: dir }];
+  }
+  return [{ createdAt: dir }, { id: dir }];
+}
+
+function cursorClause(
+  cur: MediaFile,
+  sortBy: MediaListQuery["sortBy"],
+  sortDir: MediaListQuery["sortDir"],
+): Prisma.MediaFileWhereInput {
+  const desc = sortDir === "desc";
+  if (sortBy === "filename") {
+    return desc
+      ? {
+          OR: [
+            { filename: { lt: cur.filename } },
+            { AND: [{ filename: cur.filename }, { id: { lt: cur.id } }] },
+          ],
+        }
+      : {
+          OR: [
+            { filename: { gt: cur.filename } },
+            { AND: [{ filename: cur.filename }, { id: { gt: cur.id } }] },
+          ],
+        };
+  }
+  if (sortBy === "size") {
+    return desc
+      ? {
+          OR: [
+            { size: { lt: cur.size } },
+            { AND: [{ size: cur.size }, { id: { lt: cur.id } }] },
+          ],
+        }
+      : {
+          OR: [
+            { size: { gt: cur.size } },
+            { AND: [{ size: cur.size }, { id: { gt: cur.id } }] },
+          ],
+        };
+  }
+  return desc
+    ? {
+        OR: [
+          { createdAt: { lt: cur.createdAt } },
+          {
+            AND: [{ createdAt: cur.createdAt }, { id: { lt: cur.id } }],
+          },
+        ],
+      }
+    : {
+        OR: [
+          { createdAt: { gt: cur.createdAt } },
+          {
+            AND: [{ createdAt: cur.createdAt }, { id: { gt: cur.id } }],
+          },
+        ],
+      };
+}
+
+async function findMany(
+  query: MediaListQuery,
+): Promise<{ rows: MediaFile[]; hasMore: boolean }> {
+  const limit = query.limit;
+  const baseWhere = buildWhere(query);
+  let where: Prisma.MediaFileWhereInput = { ...baseWhere };
+
+  if (query.cursor) {
+    const cur = await prisma.mediaFile.findUnique({ where: { id: query.cursor } });
+    if (cur) {
+      where = {
+        AND: [baseWhere, cursorClause(cur, query.sortBy, query.sortDir)],
+      };
+    }
+  }
+
+  const rows = await prisma.mediaFile.findMany({
+    where,
+    orderBy: orderBy(query.sortBy, query.sortDir),
+    take: limit + 1,
+  });
+  const hasMore = rows.length > limit;
+  return { rows: hasMore ? rows.slice(0, limit) : rows, hasMore };
+}
+
+async function findById(id: string): Promise<MediaFile | null> {
+  return prisma.mediaFile.findUnique({ where: { id } });
+}
+
+async function findByHash(hash: string): Promise<MediaFile | null> {
+  return prisma.mediaFile.findFirst({ where: { hash } });
+}
 
 async function create(data: Prisma.MediaFileCreateInput): Promise<MediaFile> {
   return prisma.mediaFile.create({ data });
 }
 
-async function findAll(
-  limit?: number,
-  offset?: number,
-): Promise<MediaFile[]> {
-  return prisma.mediaFile.findMany({
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    skip: offset,
-  });
+async function update(
+  id: string,
+  data: Prisma.MediaFileUpdateInput,
+): Promise<MediaFile> {
+  return prisma.mediaFile.update({ where: { id }, data });
 }
 
 async function deleteById(id: string): Promise<MediaFile> {
   return prisma.mediaFile.delete({ where: { id } });
 }
 
+async function bulkDelete(ids: string[]): Promise<number> {
+  const res = await prisma.mediaFile.deleteMany({ where: { id: { in: ids } } });
+  return res.count;
+}
+
+async function findByIds(ids: string[]): Promise<MediaFile[]> {
+  if (ids.length === 0) return [];
+  return prisma.mediaFile.findMany({ where: { id: { in: ids } } });
+}
+
+async function getStats(): Promise<MediaStatsRow> {
+  const now = new Date();
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const [totalCount, agg, thisMonth, groups] = await Promise.all([
+    prisma.mediaFile.count(),
+    prisma.mediaFile.aggregate({ _sum: { size: true } }),
+    prisma.mediaFile.count({
+      where: { createdAt: { gte: startMonth } },
+    }),
+    prisma.mediaFile.groupBy({
+      by: ["folder"],
+      _count: { _all: true },
+    }),
+  ]);
+
+  const folderCounts: MediaFolderCounts = {
+    BLOG: 0,
+    TESTIMONIALS: 0,
+    CASE_STUDIES: 0,
+    ABOUT: 0,
+    GENERAL: 0,
+  };
+  for (const g of groups) {
+    folderCounts[g.folder] = g._count._all;
+  }
+
+  return {
+    totalCount,
+    totalSize: agg._sum.size ?? 0,
+    thisMonth,
+    folderCounts,
+  };
+}
+
 export const mediaRepository = {
+  findMany,
+  findById,
+  findByHash,
+  findByIds,
   create,
-  findAll,
+  update,
   delete: deleteById,
+  bulkDelete,
+  getStats,
 };

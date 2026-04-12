@@ -7,6 +7,16 @@
 
 import { z } from "zod";
 
+const optionalUrl = z.preprocess(
+  (v) => (v === "" || v === undefined ? undefined : v),
+  z.string().url().optional(),
+);
+
+const optionalNonEmpty = z.preprocess(
+  (v) => (v === "" || v === undefined ? undefined : v),
+  z.string().min(1).optional(),
+);
+
 const serverEnvSchema = z.object({
   SESSION_SECRET: z
     .string()
@@ -19,6 +29,16 @@ const serverEnvSchema = z.object({
     .min(32, "REVALIDATE_SECRET must be at least 32 characters"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   RESEND_API_KEY: z.string().optional(),
+  /** Supabase project URL (public); required for admin Media Library uploads when using Storage. */
+  NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
+  /** Service role key (server only); never expose to the client. */
+  SUPABASE_SERVICE_ROLE_KEY: optionalNonEmpty,
+  /** Resend Svix signing secret (`whsec_...`) for `/api/webhooks/resend`. */
+  RESEND_WEBHOOK_SECRET: optionalNonEmpty,
+  /** From address for newsletter & campaigns (falls back to `EMAIL_FROM`). */
+  NEWSLETTER_FROM_EMAIL: optionalNonEmpty,
+  /** Double opt-in token lifetime in hours (default 24 in app logic if unset). */
+  NEWSLETTER_CONFIRM_EXPIRES_HOURS: z.coerce.number().int().min(1).max(168).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -39,6 +59,11 @@ export function parseServerEnv(
     REVALIDATE_SECRET: source.REVALIDATE_SECRET,
     NODE_ENV: source.NODE_ENV,
     RESEND_API_KEY: source.RESEND_API_KEY,
+    NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: source.SUPABASE_SERVICE_ROLE_KEY,
+    RESEND_WEBHOOK_SECRET: source.RESEND_WEBHOOK_SECRET,
+    NEWSLETTER_FROM_EMAIL: source.NEWSLETTER_FROM_EMAIL,
+    NEWSLETTER_CONFIRM_EXPIRES_HOURS: source.NEWSLETTER_CONFIRM_EXPIRES_HOURS,
   });
 
   if (!parsed.success) {

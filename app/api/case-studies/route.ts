@@ -1,14 +1,30 @@
-import { NextResponse } from "next/server";
+/**
+ * @file route.ts — /api/case-studies
+ * @description Public, paginated list of published case studies with filter metadata.
+ *
+ * WHY: Headless consumers + future client “load more” without exposing drafts.
+ * HOW: Querystring → `publicCaseStudyListQuerySchema` → `getPublishedCaseStudies`.
+ * ALTERNATIVES: Server Components only (rejected: API matches task spec + reuse in tests).
+ *
+ * @dependencies next/server, @/lib/services/case-study.service
+ * @sideEffects none (read-only)
+ */
 
-import { DEFAULT_CASE_STUDIES } from "@/lib/marketing/default-home-data";
-import { getCaseStudiesResolved } from "@/lib/marketing/site-config-marketing";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
-  try {
-    const data = await getCaseStudiesResolved();
-    return NextResponse.json(data);
-  } catch (e) {
-    console.error("case-studies API", e);
-    return NextResponse.json(DEFAULT_CASE_STUDIES, { status: 200 });
+import { caseStudyService } from "@/lib/services/case-study.service";
+
+export const runtime = "nodejs";
+
+export async function GET(request: NextRequest) {
+  const raw = Object.fromEntries(request.nextUrl.searchParams.entries());
+  const result = await caseStudyService.getPublishedCaseStudies(raw);
+  if (result.ok === false) {
+    return NextResponse.json({ error: result.error }, { status: 400 });
   }
+  return NextResponse.json({
+    data: result.data,
+    nextCursor: result.nextCursor,
+    filterOptions: result.filterOptions,
+  });
 }

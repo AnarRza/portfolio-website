@@ -1,107 +1,65 @@
+/**
+ * @file route.ts — /api/newsletter/subscribe
+ * @description Public double opt-in subscribe: rate limit, honeypot, PENDING row, confirmation email.
+ *
+ * WHY: Footer/popup forms post here without admin auth.
+ * HOW: IP rate limit → Zod → `newsletterService.subscribePublic`.
+ * ALTERNATIVES: Edge middleware rate limit (rejected: keep logic colocated).
+ *
+ * @dependencies next/server, @/lib/rate-limit/newsletter-subscribe, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
+ * @sideEffects Prisma upsert path, Resend email
+ */
+
 import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 
-const SUBSCRIBERS_PATH = path.join(
-  process.cwd(),
-  "data",
-  "newsletter-subscribers.json",
-);
+import { allowNewsletterSubscribe } from "@/lib/rate-limit/newsletter-subscribe";
+import { newsletterService } from "@/lib/services/newsletter.service";
+import { PublicSubscribeSchema } from "@/lib/validations/newsletter.schema";
 
-interface Subscriber {
-  id: string;
-  email: string;
-  subscribedAt: string;
-  active: boolean;
-}
+export const runtime = "nodejs";
 
-async function readSubscribers(): Promise<Subscriber[]> {
-  try {
-    const fileContents = await fs.readFile(SUBSCRIBERS_PATH, "utf8");
-    return JSON.parse(fileContents);
-  } catch {
-    return [];
-  }
-}
-
-async function writeSubscribers(subscribers: Subscriber[]): Promise<void> {
-  await fs.writeFile(
-    SUBSCRIBERS_PATH,
-    JSON.stringify(subscribers, null, 2),
-    "utf8",
+function clientIp(request: NextRequest): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
   );
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const email =
-      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const source =
-      typeof body.source === "string" ? body.source.slice(0, 64) : "site";
-
-    if (!email) {
-      return NextResponse.json({ message: "Email is required" }, { status: 400 });
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { message: "Invalid email format" },
-        { status: 400 },
-      );
-    }
-
-    if (process.env.DATABASE_URL) {
-      try {
-        const { prisma } = await import("@/lib/db/prisma");
-        await prisma.newsletterSubscriber.upsert({
-          where: { email },
-          create: { email, source },
-          update: { source },
-        });
-        return NextResponse.json({
-          message: "Successfully subscribed to newsletter!",
-        });
-      } catch (dbErr) {
-        console.warn("Newsletter DB save failed, using file fallback:", dbErr);
-      }
-    }
-
-    const subscribers = await readSubscribers();
-    const existingSubscriber = subscribers.find((s) => s.email === email);
-    if (existingSubscriber) {
-      if (existingSubscriber.active) {
-        return NextResponse.json(
-          { message: "This email is already subscribed" },
-          { status: 400 },
-        );
-      }
-      existingSubscriber.active = true;
-      existingSubscriber.subscribedAt = new Date().toISOString();
-      await writeSubscribers(subscribers);
-      return NextResponse.json({
-        message: "Your subscription has been reactivated successfully!",
-      });
-    }
-
-    const newSubscriber: Subscriber = {
-      id: Date.now().toString(),
-      email,
-      subscribedAt: new Date().toISOString(),
-      active: true,
-    };
-    subscribers.push(newSubscriber);
-    await writeSubscribers(subscribers);
-
-    return NextResponse.json({
-      message: "Successfully subscribed to newsletter!",
-    });
-  } catch (error) {
-    console.error("Error subscribing to newsletter:", error);
+export async function POST(request: NextRequest) {
+  const ip = clientIp(request);
+  if (!allowNewsletterSubscribe(ip)) {
     return NextResponse.json(
-      { message: "Failed to subscribe" },
-      { status: 500 },
+      { message: "Too many requests. Try again later." },
+      { status: 429 },
     );
   }
+
+  let json: unknown;
+  try {
+    json = await request.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = PublicSubscribeSchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { message: "Invalid request", issues: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  const result = await newsletterService.subscribePublic({
+    email: parsed.data.email,
+    source: parsed.data.source,
+    locale: parsed.data.locale,
+    ip,
+  });
+
+  if (result.ok === false) {
+    return NextResponse.json({ message: result.message }, { status: result.status });
+  }
+
+  return NextResponse.json({
+    message: "Check your inbox to confirm your subscription.",
+  });
 }

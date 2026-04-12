@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { FaArrowLeft, FaSave, FaEye } from "react-icons/fa";
 
 import BlogEditor from "@/components/admin/blog/BlogEditor";
+import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useToast } from "@/components/ToastProvider";
 import { cn } from "@/lib/cn";
@@ -119,6 +120,7 @@ export default function BlogPostEditorClient({
   const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [saving, setSaving] = useState(false);
   const [coverDrag, setCoverDrag] = useState(false);
+  const [coverLibraryOpen, setCoverLibraryOpen] = useState(false);
 
   useEffect(() => {
     if (slugManual) return;
@@ -264,17 +266,23 @@ export default function BlogPostEditorClient({
       }
       const fd = new FormData();
       fd.set("file", file);
-      const res = await fetch("/api/admin/upload", {
+      fd.set("folder", "BLOG");
+      const res = await fetch("/api/admin/media", {
         method: "POST",
         body: fd,
         credentials: "include",
       });
-      const j = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !j.url) {
-        toast(j.error ?? "Yükləmə alınmadı", "error");
+      const j = (await res.json()) as {
+        data?: { publicUrl?: string };
+        error?: string;
+        message?: string;
+      };
+      const url = j.data?.publicUrl;
+      if (!res.ok || !url) {
+        toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
         return;
       }
-      setCoverImage(j.url);
+      setCoverImage(url);
       toast("Şəkil yükləndi", "success");
     },
     [toast],
@@ -287,17 +295,23 @@ export default function BlogPostEditorClient({
       if (!file) return;
       const fd = new FormData();
       fd.set("file", file);
-      const res = await fetch("/api/admin/upload", {
+      fd.set("folder", "BLOG");
+      const res = await fetch("/api/admin/media", {
         method: "POST",
         body: fd,
         credentials: "include",
       });
-      const j = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !j.url) {
-        toast(j.error ?? "Yükləmə alınmadı", "error");
+      const j = (await res.json()) as {
+        data?: { publicUrl?: string };
+        error?: string;
+        message?: string;
+      };
+      const url = j.data?.publicUrl;
+      if (!res.ok || !url) {
+        toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
         return;
       }
-      setCoverImage(j.url);
+      setCoverImage(url);
       toast("Şəkil yükləndi", "success");
     },
     [toast],
@@ -322,6 +336,17 @@ export default function BlogPostEditorClient({
 
   return (
     <AdminLayout>
+      <ImageUploadModal
+        open={coverLibraryOpen}
+        onClose={() => setCoverLibraryOpen(false)}
+        folder="BLOG"
+        title="Örtük — kitabxana"
+        onSelect={(url) => {
+          setCoverImage(url);
+          setCoverLibraryOpen(false);
+          toast("Cover seçildi", "success");
+        }}
+      />
       <form onSubmit={onSubmit} className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -614,10 +639,17 @@ export default function BlogPostEditorClient({
                   </p>
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml"
                     onChange={onCoverFile}
                     className="mt-3 block w-full text-xs"
                   />
+                  <button
+                    type="button"
+                    className="mt-2 rounded-lg border border-gray-300 px-3 py-1.5 text-xs dark:border-gray-600"
+                    onClick={() => setCoverLibraryOpen(true)}
+                  >
+                    Kitabxanadan seç
+                  </button>
                 </div>
                 <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">
                   və ya URL

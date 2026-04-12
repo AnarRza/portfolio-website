@@ -13,6 +13,7 @@ process.env.ADMIN_USERNAME = "admin";
 process.env.ADMIN_PASSWORD = "correct-horse-battery-staple";
 process.env.NEXT_PUBLIC_SITE_URL = "https://example.com";
 process.env.REVALIDATE_SECRET = "1".repeat(32);
+process.env.RESEND_WEBHOOK_SECRET = "whsec_" + "a".repeat(16);
 (process.env as Record<string, string | undefined>).NODE_ENV = "test";
 
 export const mswServer = setupServer();

@@ -1,6 +1,4 @@
-/**
- * Canonical audit action names — use with {@link logAction} for consistent querying / dashboards.
- */
+
 export const AuditAction = {
   AUTH_LOGIN: "auth.login",
   AUTH_LOGIN_FAILURE: "auth.login_failure",
@@ -13,15 +11,50 @@ export const AuditAction = {
 
   CONFIG_UPDATE: "config.update",
   NAVBAR_UPDATE: "navbar.update",
+  FOOTER_UPDATE: "footer.update",
 
   SEO_UPDATE: "seo.update",
 
   CONTACT_STATUS_UPDATE: "contact.status_update",
   CONTACT_PATCH: "contact.patch",
   CONTACT_DELETE: "contact.delete",
+  CONTACT_BULK: "contact.bulk",
+  CONTACT_SOFT_ARCHIVE: "contact.soft_archive",
+
+  TESTIMONIAL_CREATE: "testimonial.create",
+  TESTIMONIAL_UPDATE: "testimonial.update",
+  TESTIMONIAL_DELETE: "testimonial.delete",
+  TESTIMONIAL_STATUS: "testimonial.status",
+  TESTIMONIAL_REORDER: "testimonial.reorder",
+  TESTIMONIAL_PUBLIC_SUBMIT: "testimonial.public_submit",
+
+  CASE_STUDY_CREATE: "case_study.create",
+  CASE_STUDY_UPDATE: "case_study.update",
+  CASE_STUDY_DELETE: "case_study.delete",
+  CASE_STUDY_STATUS: "case_study.status",
+  CASE_STUDY_REORDER: "case_study.reorder",
+
+  MEDIA_UPLOAD: "media.upload",
+  MEDIA_UPDATE: "media.update",
+  MEDIA_DELETE: "media.delete",
+  MEDIA_BULK_DELETE: "media.bulk_delete",
+
+  NEWSLETTER_SUBSCRIBER_CREATE: "newsletter.subscriber_create",
+  NEWSLETTER_SUBSCRIBER_UPDATE: "newsletter.subscriber_update",
+  NEWSLETTER_SUBSCRIBER_DELETE: "newsletter.subscriber_delete",
+  NEWSLETTER_SUBSCRIBER_BULK: "newsletter.subscriber_bulk",
+  NEWSLETTER_SUBSCRIBER_IMPORT: "newsletter.subscriber_import",
+  NEWSLETTER_CAMPAIGN_CREATE: "newsletter.campaign_create",
+  NEWSLETTER_CAMPAIGN_UPDATE: "newsletter.campaign_update",
+  NEWSLETTER_CAMPAIGN_DELETE: "newsletter.campaign_delete",
+  NEWSLETTER_CAMPAIGN_SEND: "newsletter.campaign_send",
+  NEWSLETTER_CAMPAIGN_TEST: "newsletter.campaign_test",
+  NEWSLETTER_CAMPAIGN_SCHEDULE: "newsletter.campaign_schedule",
+  NEWSLETTER_CAMPAIGN_CANCEL_SCHEDULE: "newsletter.campaign_cancel_schedule",
+  NEWSLETTER_CAMPAIGN_DUPLICATE: "newsletter.campaign_duplicate",
+  NEWSLETTER_WEBHOOK: "newsletter.webhook_event",
 } as const;
 
 export type AuditActionName = (typeof AuditAction)[keyof typeof AuditAction];
 
-/** Used when there is no authenticated admin user (e.g. failed login, rate limit). */
 export const AUDIT_ACTOR_SYSTEM = "system";

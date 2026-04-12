@@ -13,6 +13,9 @@ type Props = {
   value: Localized;
   onChange: (v: Localized) => void;
   placeholder?: string;
+  /** Multi-line textarea instead of single-line input (e.g. testimonial body). */
+  multiline?: boolean;
+  rows?: number;
 };
 
 export default function LocalizedInput({
@@ -20,8 +23,13 @@ export default function LocalizedInput({
   value,
   onChange,
   placeholder,
+  multiline = false,
+  rows = 5,
 }: Props) {
   const [tab, setTab] = useState<Locale>("az");
+
+  const fieldClass =
+    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-white";
 
   return (
     <div>
@@ -44,13 +52,23 @@ export default function LocalizedInput({
           </button>
         ))}
       </div>
-      <input
-        type="text"
-        value={value[tab] ?? ""}
-        onChange={(e) => onChange({ ...value, [tab]: e.target.value })}
-        placeholder={placeholder}
-        className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-      />
+      {multiline ? (
+        <textarea
+          value={value[tab] ?? ""}
+          onChange={(e) => onChange({ ...value, [tab]: e.target.value })}
+          placeholder={placeholder}
+          rows={rows}
+          className={fieldClass}
+        />
+      ) : (
+        <input
+          type="text"
+          value={value[tab] ?? ""}
+          onChange={(e) => onChange({ ...value, [tab]: e.target.value })}
+          placeholder={placeholder}
+          className={fieldClass}
+        />
+      )}
     </div>
   );
 }

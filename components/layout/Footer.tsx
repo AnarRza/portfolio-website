@@ -1,105 +1,69 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
-import {
-  FaGithub,
-  FaInstagram,
-  FaLinkedin,
-  FaTwitter,
-} from "react-icons/fa";
+import type { PublicFooterDto } from "@/lib/types/nav-footer-public";
 
-type L = { az?: string; en?: string; ru?: string };
-
-function loc(obj: L | undefined, locale: string): string {
-  if (!obj) return "";
-  return obj[locale as keyof L] ?? obj.az ?? obj.en ?? obj.ru ?? "";
+function resolveHref(href: string, localePrefix: string): string {
+  if (/^https?:\/\//i.test(href)) return href;
+  const path = href.startsWith("/") ? href : `/${href}`;
+  return `${localePrefix}${path}`;
 }
 
-function locTagline(raw: unknown, locale: string): string {
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-    return loc(raw as L, locale);
+function footerShellClass(style: PublicFooterDto["footerStyle"]): string {
+  if (style === "light") {
+    return "border-t border-slate-200 bg-slate-50 text-slate-900";
   }
-  return "";
-}
-
-type SocialLink = {
-  platform?: string;
-  url?: string;
-  name?: string;
-  enabled?: boolean;
-  order?: number;
-};
-
-function parseSocialPayload(soc: unknown): SocialLink[] {
-  if (!soc || typeof soc !== "object" || Array.isArray(soc)) return [];
-  const o = soc as Record<string, unknown>;
-  const top = o.links;
-  if (Array.isArray(top) && top.length > 0) return top as SocialLink[];
-  const nested = o.social;
-  if (nested && typeof nested === "object" && !Array.isArray(nested)) {
-    const inner = (nested as Record<string, unknown>).links;
-    if (Array.isArray(inner) && inner.length > 0) return inner as SocialLink[];
+  if (style === "brand") {
+    return "border-t border-[var(--color-primary,#7c3aed)] bg-[var(--color-primary,#7c3aed)] text-[var(--color-on-primary,#ffffff)]";
   }
-  return [];
+  return "bg-[#0A0F1E] text-white";
 }
 
-function normalizeSocialLinks(raw: SocialLink[]): SocialLink[] {
-  return raw
-    .filter((l) => l.enabled !== false)
-    .filter((l) => typeof l.url === "string" && l.url.trim().length > 0)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-}
-
-function platformKey(l: SocialLink): string {
-  return (l.platform ?? l.name ?? "").toLowerCase().trim();
+function mutedClass(style: PublicFooterDto["footerStyle"]): string {
+  if (style === "light") return "text-slate-600";
+  if (style === "brand") return "text-white/80";
+  return "text-white/65";
 }
 
 export default function Footer() {
   const locale = useLocale();
   const pathname = usePathname() ?? "/az";
   const pathWithoutLocale = pathname.replace(/^\/(az|en|ru)(?=\/|$)/, "") || "/";
-  const [brand, setBrand] = useState<L | null>(null);
-  const [site, setSite] = useState<Record<string, unknown>>({});
-  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
+  const prefix = `/${locale}`;
+
+  const [data, setData] = useState<PublicFooterDto | null>(null);
+  const [loading, setLoading] = useState(true);
   const [nlEmail, setNlEmail] = useState("");
   const [nlStatus, setNlStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/navbar-config").then((r) => (r.ok ? r.json() : {})),
-      fetch("/api/site-config").then((r) => (r.ok ? r.json() : {})),
-      fetch("/api/social").then((r) => (r.ok ? r.json() : { links: [] })),
-    ])
-      .then(([nav, st, soc]) => {
-        const n = nav as Record<string, unknown>;
-        if (n?.brand) setBrand(n.brand as L);
-        setSite((st as Record<string, unknown>) ?? {});
-        const links = normalizeSocialLinks(parseSocialPayload(soc));
-        setSocialLinks(links);
+    let cancelled = false;
+    setLoading(true);
+    fetch(`/api/footer-config?locale=${encodeURIComponent(locale)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && j) setData(j as PublicFooterDto);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
 
-  const siteName =
-    (typeof site.siteName === "string" && site.siteName) ||
-    loc(brand ?? undefined, locale) ||
-    "Portfolio";
-  const tagline = locTagline(site["site.tagline"], locale);
-
-  const github = socialLinks.find((l) => platformKey(l) === "github")?.url;
-  const linkedin = socialLinks.find(
-    (l) =>
-      platformKey(l).includes("linkedin") ||
-      platformKey(l).includes("linked in"),
-  )?.url;
-  const instagram = socialLinks.find((l) => platformKey(l).includes("instagram"))?.url;
-  const twitter = socialLinks.find(
-    (l) =>
-      platformKey(l).includes("twitter") || platformKey(l).includes("x.com"),
-  )?.url;
+  const style = data?.footerStyle ?? "dark";
+  const shell = footerShellClass(style);
+  const muted = mutedClass(style);
+  const year = String(new Date().getFullYear());
+  const copyright =
+    (data?.copyright ?? "").replace(/\{year\}/g, year) ||
+    `© ${year} Portfolio`;
 
   const nlSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +72,12 @@ export default function Footer() {
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: nlEmail, source: "footer" }),
+        body: JSON.stringify({
+          email: nlEmail,
+          source: "footer",
+          website: "",
+          locale: locale === "en" || locale === "ru" ? locale : "az",
+        }),
       });
       if (!res.ok) {
         setNlStatus("err");
@@ -121,201 +90,190 @@ export default function Footer() {
     }
   };
 
-  const services = [
-    { az: "SEO & Kontent", en: "SEO & Content", ru: "SEO и контент" },
-    { az: "Ödənişli Reklam", en: "Paid Ads", ru: "Платная реклама" },
-    { az: "Sosial Media", en: "Social Media", ru: "Соцсети" },
-    { az: "Email Marketinq", en: "Email Marketing", ru: "Email-маркетинг" },
-    { az: "Analitika", en: "Analytics", ru: "Аналитика" },
-  ];
+  const title = data?.logoLabel || "Portfolio";
 
-  const nav = (path: string, label: { az: string; en: string; ru: string }) => (
-    <Link
-      href={`/${locale}${path}`}
-      className="block text-sm text-white/65 transition hover:text-white"
-    >
-      {label[locale as keyof typeof label] ?? label.az}
-    </Link>
-  );
+  if (loading && !data) {
+    return (
+      <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl space-y-4 px-4 py-14 animate-pulse">
+          <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-full max-w-md rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="h-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="h-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="h-24 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
-    <footer className="bg-[#0A0F1E] text-white">
+    <footer className={shell}>
       <div className="mx-auto max-w-6xl px-4 py-14 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
-            <p className="text-xl font-bold text-white">{siteName}</p>
-            {tagline ? (
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/60">
-                {tagline}
-              </p>
-            ) : null}
-            <div className="mt-6 flex flex-wrap gap-3" aria-label="Social links">
-              {github ? (
-                <a
-                  href={github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                  aria-label="GitHub"
-                >
-                  <FaGithub size={18} />
-                </a>
-              ) : null}
-              {linkedin ? (
-                <a
-                  href={linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                  aria-label="LinkedIn"
-                >
-                  <FaLinkedin size={18} />
-                </a>
-              ) : null}
-              {instagram ? (
-                <a
-                  href={instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                  aria-label="Instagram"
-                >
-                  <FaInstagram size={18} />
-                </a>
-              ) : null}
-              {twitter ? (
-                <a
-                  href={twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                  aria-label="Twitter"
-                >
-                  <FaTwitter size={18} />
-                </a>
-              ) : null}
+            <div className="flex items-center gap-2">
+              {data?.logoType === "image" && data.logoImageUrl ? (
+                <span className="relative block h-10 w-auto">
+                  <Image
+                    src={data.logoImageUrl}
+                    alt={title}
+                    width={160}
+                    height={40}
+                    className="h-10 w-auto object-contain"
+                    unoptimized
+                  />
+                </span>
+              ) : (
+                <p className="text-xl font-bold">{title}</p>
+              )}
             </div>
-            <p className="mt-6 text-sm text-white/50">
-              Bakı, Azərbaycan 🇦🇿
-            </p>
-          </div>
+            {data?.about ? (
+              <p className={`mt-2 max-w-md text-sm leading-relaxed ${muted}`}>{data.about}</p>
+            ) : null}
 
-          <div className="lg:col-span-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ds-color-accent)]">
-              {locale === "en" ? "Services" : locale === "ru" ? "Услуги" : "Xidmətlər"}
-            </p>
-            <nav className="mt-4 flex flex-col gap-2.5">
-              {services.map((s) => (
-                <Link
-                  key={s.en}
-                  href={`/${locale}#skills`}
-                  className="text-sm text-white/65 transition hover:text-white"
-                >
-                  {s[locale as keyof typeof s] ?? s.az}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          <div className="lg:col-span-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ds-color-accent)]">
-              {locale === "en" ? "Links" : locale === "ru" ? "Ссылки" : "Keçidlər"}
-            </p>
-            <nav className="mt-4 flex flex-col gap-2.5">
-              {nav("", { az: "Ana səhifə", en: "Home", ru: "Главная" })}
-              {nav("/about", { az: "Haqqımda", en: "About", ru: "Обо мне" })}
-              {nav("/projects", { az: "Portfolio", en: "Portfolio", ru: "Портфолио" })}
-              {nav("/blog", { az: "Blog", en: "Blog", ru: "Блог" })}
-              {nav("/contact", { az: "Əlaqə", en: "Contact", ru: "Контакты" })}
-            </nav>
-          </div>
-
-          <div className="lg:col-span-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--ds-color-accent)]">
-              Newsletter
-            </p>
-            <p className="mt-3 text-sm font-semibold text-white">
-              {locale === "en"
-                ? "Weekly marketing tips"
-                : locale === "ru"
-                  ? "Еженедельные советы"
-                  : "Həftəlik marketinq məsləhətləri"}
-            </p>
-            <form onSubmit={nlSubmit} className="mt-4 space-y-2">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="email"
-                  required
-                  value={nlEmail}
-                  onChange={(e) => setNlEmail(e.target.value)}
-                  placeholder={
-                    locale === "en" ? "Your email" : locale === "ru" ? "Email" : "E-poçt"
-                  }
-                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/35 outline-none focus:border-[var(--ds-color-accent)] focus:ring-2 focus:ring-[var(--ds-color-accent)]/30"
-                />
-                <button
-                  type="submit"
-                  disabled={nlStatus === "loading"}
-                  className="rounded-xl bg-[var(--ds-color-accent)] px-5 py-2.5 text-sm font-bold text-[var(--ds-color-accent-fg)] disabled:opacity-60"
-                >
-                  {locale === "en" ? "Subscribe" : locale === "ru" ? "Подписаться" : "Abunə ol"}
-                </button>
+            {data?.socialLinks?.length ? (
+              <div className="mt-6 flex flex-wrap gap-2" aria-label="Social links">
+                {data.socialLinks.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex h-10 min-w-[2.5rem] items-center justify-center rounded-lg border px-2 text-lg transition ${
+                      style === "light"
+                        ? "border-slate-200 bg-white hover:bg-slate-100"
+                        : "border-white/15 bg-white/5 hover:bg-white/10"
+                    }`}
+                    title={s.platform}
+                  >
+                    <span aria-hidden>{s.icon || "🔗"}</span>
+                  </a>
+                ))}
               </div>
-              <p className="text-xs text-white/45">
-                {locale === "en"
-                  ? "No spam. Unsubscribe anytime."
-                  : locale === "ru"
-                    ? "Без спама. Отписка в любой момент."
-                    : "Spam yoxdur. İstənilən vaxt çıxa bilərsiniz."}
-              </p>
-              {nlStatus === "ok" ? (
-                <p className="text-xs text-emerald-400">✓</p>
-              ) : null}
-              {nlStatus === "err" ? (
-                <p className="text-xs text-red-400">
-                  {locale === "en" ? "Could not subscribe." : "Abunə alınmadı."}
-                </p>
-              ) : null}
-            </form>
+            ) : null}
           </div>
+
+          {data?.columns?.map((col) => (
+            <div key={col.id} className="lg:col-span-2">
+              <p
+                className={`text-xs font-bold uppercase tracking-wider ${
+                  style === "dark" ? "text-[var(--ds-color-accent)]" : "text-[var(--ds-color-accent)]"
+                }`}
+              >
+                {col.title}
+              </p>
+              <nav className={`mt-4 flex flex-col gap-2.5 text-sm ${muted}`}>
+                {col.links.map((l) => (
+                  <Link
+                    key={l.id}
+                    href={resolveHref(l.url, prefix)}
+                    target={l.newTab ? "_blank" : undefined}
+                    rel={l.newTab ? "noopener noreferrer" : undefined}
+                    className={`block transition hover:opacity-100 ${
+                      style === "light"
+                        ? "text-slate-700 hover:text-slate-950"
+                        : "hover:text-white"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          ))}
+
+          {data?.newsletter.show !== false ? (
+            <div className="lg:col-span-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--ds-color-accent)]">
+                Newsletter
+              </p>
+              <p className="mt-3 text-sm font-semibold">
+                {data?.newsletter.title ||
+                  (locale === "en"
+                    ? "Weekly tips"
+                    : locale === "ru"
+                      ? "Советы"
+                      : "Həftəlik məsləhətlər")}
+              </p>
+              <form onSubmit={nlSubmit} className="mt-4 space-y-2">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="email"
+                    required
+                    value={nlEmail}
+                    onChange={(e) => setNlEmail(e.target.value)}
+                    placeholder={
+                      data?.newsletter.placeholder ||
+                      (locale === "en" ? "Your email" : locale === "ru" ? "Email" : "E-poçt")
+                    }
+                    className={`min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--ds-color-accent)]/30 ${
+                      style === "light"
+                        ? "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
+                        : "border-white/15 bg-white/5 text-white placeholder:text-white/35"
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={nlStatus === "loading"}
+                    className="rounded-xl bg-[var(--ds-color-accent)] px-5 py-2.5 text-sm font-bold text-[var(--ds-color-accent-fg)] disabled:opacity-60"
+                  >
+                    {locale === "en" ? "Subscribe" : locale === "ru" ? "Подписаться" : "Abunə ol"}
+                  </button>
+                </div>
+                {nlStatus === "ok" ? <p className="text-xs text-emerald-500">✓</p> : null}
+                {nlStatus === "err" ? (
+                  <p className="text-xs text-red-400">
+                    {locale === "en" ? "Could not subscribe." : "Abunə alınmadı."}
+                  </p>
+                ) : null}
+              </form>
+            </div>
+          ) : null}
         </div>
       </div>
 
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-white/50 md:flex-row md:text-sm">
-          <p>
-            © {new Date().getFullYear()} {siteName}.{" "}
-            {locale === "en"
-              ? "All rights reserved."
-              : locale === "ru"
-                ? "Все права защищены."
-                : "Bütün hüquqlar qorunur."}
-          </p>
-          <p className="text-center">
-            {locale === "en"
-              ? "Made with ❤️ in Baku, Azerbaijan"
-              : locale === "ru"
-                ? "Сделано с ❤️ в Баку, Азербайджан"
-                : "Bakı, Azərbaycan ilə ❤️ hazırlanıb"}
-          </p>
+      <div
+        className={
+          style === "light" ? "border-t border-slate-200" : "border-t border-white/10"
+        }
+      >
+        <div
+          className={`mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs md:flex-row md:text-sm ${muted}`}
+        >
+          <p className="text-center md:text-left">{copyright}</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {data?.bottomLinks?.map((l) => (
+              <Link
+                key={l.id}
+                href={resolveHref(l.url, prefix)}
+                target={l.newTab ? "_blank" : undefined}
+                rel={l.newTab ? "noopener noreferrer" : undefined}
+                className="font-medium hover:underline"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
           <div className="flex gap-2 font-medium">
             <Link
               href={`/az${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
-              className={locale === "az" ? "text-white" : "hover:text-white"}
+              className={locale === "az" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               az
             </Link>
             <span aria-hidden>|</span>
             <Link
               href={`/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
-              className={locale === "en" ? "text-white" : "hover:text-white"}
+              className={locale === "en" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               en
             </Link>
             <span aria-hidden>|</span>
             <Link
               href={`/ru${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
-              className={locale === "ru" ? "text-white" : "hover:text-white"}
+              className={locale === "ru" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               ru
             </Link>

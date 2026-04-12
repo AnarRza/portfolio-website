@@ -6,22 +6,6 @@ import { AuditAction } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
 import { configRepository } from "@/lib/repositories/config.repository";
 
-const NAVBAR_DEFAULT_BRAND = {
-  az: "Portfolio",
-  en: "Portfolio",
-  ru: "Портфолио",
-};
-
-const NAVBAR_DEFAULT_CTA = {
-  text: {
-    az: "İşə başlayaq",
-    en: "Get Started",
-    ru: "Начать",
-  },
-  href: "/contact",
-  enabled: true,
-};
-
 const SITE_DEFAULTS: Record<string, unknown> = {
   version: 1,
   siteName: "Portfolio",
@@ -68,81 +52,6 @@ async function getHeroDocumentJson(): Promise<Record<string, unknown>> {
   return doc;
 }
 
-async function getNavbarDocumentJson(): Promise<Record<string, unknown>> {
-  const brandRow = await configRepository.get("navbar.brand");
-  const ctaRow = await configRepository.get("navbar.cta");
-  const links = await configRepository.getNavbarLinks();
-
-  const brand =
-    brandRow?.value && typeof brandRow.value === "object"
-      ? brandRow.value
-      : NAVBAR_DEFAULT_BRAND;
-  const cta =
-    ctaRow?.value && typeof ctaRow.value === "object"
-      ? ctaRow.value
-      : NAVBAR_DEFAULT_CTA;
-
-  const menuItems = links.map((l) => ({
-    id: l.id,
-    label: l.label,
-    href: l.href,
-    order: l.order,
-    enabled: l.isActive,
-  }));
-
-  return {
-    brand,
-    menuItems,
-    cta,
-  };
-}
-
-async function saveNavbarDocumentFromAdmin(
-  body: Record<string, unknown>,
-  adminId: string,
-  ip?: string,
-): Promise<void> {
-  const brand = body.brand;
-  const cta = body.cta;
-  const menuItems = body.menuItems;
-
-  if (brand && typeof brand === "object") {
-    await configRepository.set("navbar.brand", brand as Prisma.InputJsonValue, {
-      group: "navbar",
-      label: "Navbar brand",
-      type: "json",
-    });
-  }
-  if (cta && typeof cta === "object") {
-    await configRepository.set("navbar.cta", cta as Prisma.InputJsonValue, {
-      group: "navbar",
-      label: "Navbar CTA",
-      type: "json",
-    });
-  }
-  if (Array.isArray(menuItems)) {
-    const data: Prisma.NavbarConfigCreateManyInput[] = menuItems.map(
-      (item: unknown, idx: number) => {
-        const m = item as Record<string, unknown>;
-        const label = m.label;
-        const href = typeof m.href === "string" ? m.href : "/";
-        const order = typeof m.order === "number" ? m.order : idx;
-        const enabled = m.enabled !== false;
-        return {
-          label: label as Prisma.InputJsonValue,
-          href,
-          order,
-          isActive: enabled,
-          openNew: false,
-        };
-      },
-    );
-    await configRepository.setNavbarLinks(data);
-  }
-
-  logAction(adminId, AuditAction.NAVBAR_UPDATE, "navbar", undefined, { saved: true }, ip);
-}
-
 const HERO_DOC_KEYS = ["profile", "content", "socialMedia", "appearance"] as const;
 
 async function getConfigValue(key: string): Promise<unknown | null> {
@@ -177,7 +86,5 @@ export const configService = {
   get,
   updateConfig,
   getHeroDocumentJson,
-  getNavbarDocumentJson,
-  saveNavbarDocumentFromAdmin,
   saveHeroDocumentFromAdmin,
 };

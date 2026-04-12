@@ -11,16 +11,21 @@ type Props<T> = {
   createItem: () => T;
   keyExtractor: (item: T, index: number) => string;
   addLabel?: string;
+  /** When true, hides the dashed “add” row (e.g. max items reached). */
+  disableAdd?: boolean;
 };
 
 export default function SortableList<T>({
-  items,
+  items: rawItems,
   onChange,
   renderItem,
   createItem,
   keyExtractor,
   addLabel = "Əlavə et",
+  disableAdd = false,
 }: Props<T>) {
+  const items: T[] = Array.isArray(rawItems) ? rawItems : [];
+
   const moveUp = useCallback(
     (i: number) => {
       if (i <= 0) return;
@@ -90,13 +95,15 @@ export default function SortableList<T>({
           </button>
         </div>
       ))}
-      <button
-        type="button"
-        onClick={add}
-        className="w-full rounded-lg border-2 border-dashed border-gray-300 py-2 text-sm text-gray-500 transition-colors hover:border-primary hover:text-primary dark:border-gray-600"
-      >
-        + {addLabel}
-      </button>
+      {disableAdd ? null : (
+        <button
+          type="button"
+          onClick={add}
+          className="w-full rounded-lg border-2 border-dashed border-gray-300 py-2 text-sm text-gray-500 transition-colors hover:border-primary hover:text-primary dark:border-gray-600"
+        >
+          + {addLabel}
+        </button>
+      )}
     </div>
   );
 }

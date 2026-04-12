@@ -43,6 +43,7 @@ import {
 } from "react-icons/fa";
 import "highlight.js/styles/github-dark.min.css";
 
+import { MediaLibraryPicker } from "@/components/admin/media/MediaLibraryPicker";
 import { useToast } from "@/components/ToastProvider";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -53,6 +54,8 @@ const UPLOAD_IMAGE_MIMES = new Set([
   "image/png",
   "image/webp",
   "image/gif",
+  "image/avif",
+  "image/svg+xml",
 ]);
 
 function isAllowedImageFile(file: File): boolean {
@@ -66,8 +69,8 @@ const EMPTY_DOC: JSONContent = {
   content: [{ type: "paragraph" }],
 };
 
-function serializeDoc(editor: Editor): string {
-  return JSON.stringify(editor.getJSON());
+function serializeDoc(editor: Editor, variant: "json" | "html"): string {
+  return variant === "html" ? editor.getHTML() : JSON.stringify(editor.getJSON());
 }
 
 function countWordsFromEditor(editor: Editor): number {
@@ -199,21 +202,34 @@ const extensions = [
 ];
 
 export type BlogEditorProps = {
+  /** `json` (default): blog JSON doc. `html`: persist `editor.getHTML()` (e.g. case studies). */
+  variant?: "json" | "html";
   /** Initial TipTap JSON (`BlogPost.content`). Parent should remount with `key` when replacing document. */
   initialContent?: JSONContent | null;
+  /** Used when `variant="html"` — TipTap accepts an HTML fragment string. */
+  initialHtml?: string | null;
   onChange?: (doc: JSONContent) => void;
+  onHtmlChange?: (html: string) => void;
   /** Called on auto-save interval when the document changed since last save. */
   onAutoSave?: (doc: JSONContent) => void | Promise<void>;
+  onHtmlAutoSave?: (html: string) => void | Promise<void>;
   /** Defaults to 30_000 ms. */
   autoSaveIntervalMs?: number;
+  /** When false, auto-save success toasts are suppressed (case study draft saves). */
+  autoSaveToast?: boolean;
   className?: string;
 };
 
 export default function BlogEditor({
+  variant = "json",
   initialContent,
+  initialHtml,
   onChange,
+  onHtmlChange,
   onAutoSave,
+  onHtmlAutoSave,
   autoSaveIntervalMs = 30_000,
+  autoSaveToast = true,
   className,
 }: BlogEditorProps) {
   const { toast } = useToast();
@@ -221,7 +237,7 @@ export default function BlogEditor({
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [imageModalOpen, setImageModalOpen] = useState(false);
-  const [imageModalTab, setImageModalTab] = useState<"upload" | "url">("upload");
+  const [imageModalTab, setImageModalTab] = useState<"upload" | "url" | "library">("upload");
   const [imageUrl, setImageUrl] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadDragOver, setUploadDragOver] = useState(false);
@@ -240,28 +256,37 @@ export default function BlogEditor({
       if (!isAllowedImageFile(file)) {
         throw new Error("Invalid image type");
       }
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > 10 * 1024 * 1024) {
         throw new Error("File too large");
       }
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      formData.append("folder", "BLOG");
+      const res = await fetch("/api/admin/media", { method: "POST", body: formData, credentials: "include" });
       const data = (await res.json()) as {
-        success?: boolean;
-        url?: string;
+        data?: { publicUrl?: string };
         error?: string;
+        message?: string;
       };
-      if (!res.ok || !data.url) {
-        throw new Error(data.error ?? "Upload failed");
+      const url = data.data?.publicUrl;
+      if (!res.ok || !url) {
+        throw new Error(data.message ?? data.error ?? "Upload failed");
       }
-      ed.chain().focus().setImage({ src: data.url }).run();
+      ed.chain().focus().setImage({ src: url }).run();
     },
     [],
   );
 
+  const initialDoc =
+    variant === "html"
+      ? initialHtml && initialHtml.trim().length > 0
+        ? initialHtml
+        : "<p></p>"
+      : (initialContent ?? EMPTY_DOC);
+
   const editor = useEditor({
     extensions,
-    content: initialContent ?? EMPTY_DOC,
+    content: initialDoc,
     immediatelyRender: false,
     onCreate: ({ editor: ed }) => {
       editorRef.current = ed;
@@ -318,7 +343,11 @@ export default function BlogEditor({
       },
     },
     onUpdate: ({ editor: ed }) => {
-      onChange?.(ed.getJSON());
+      if (variant === "html") {
+        onHtmlChange?.(ed.getHTML());
+      } else {
+        onChange?.(ed.getJSON());
+      }
       bump();
     },
     onSelectionUpdate: () => {
@@ -328,30 +357,44 @@ export default function BlogEditor({
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    const serialized = serializeDoc(editor);
+    const serialized = serializeDoc(editor, variant);
     lastSavedSerialized.current = serialized;
-  }, [editor]);
+  }, [editor, variant]);
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     const id = window.setInterval(async () => {
       if (editor.isDestroyed) return;
-      const current = serializeDoc(editor);
+      const current = serializeDoc(editor, variant);
       if (current === lastSavedSerialized.current) return;
       try {
-        if (onAutoSave) {
+        if (variant === "html" && onHtmlAutoSave) {
+          await onHtmlAutoSave(editor.getHTML());
+        } else if (variant === "json" && onAutoSave) {
           await onAutoSave(editor.getJSON());
+        } else {
+          return;
         }
         lastSavedSerialized.current = current;
         const now = new Date();
         setLastSavedAt(now);
-        toast("Avtomatik saxlanıldı", "success");
+        if (autoSaveToast) {
+          toast("Avtomatik saxlanıldı", "success");
+        }
       } catch {
         toast("Avtomatik saxlanılmadı — şəbəkə və ya server xətası", "error");
       }
     }, autoSaveIntervalMs);
     return () => window.clearInterval(id);
-  }, [autoSaveIntervalMs, editor, onAutoSave, toast]);
+  }, [
+    autoSaveIntervalMs,
+    autoSaveToast,
+    editor,
+    onAutoSave,
+    onHtmlAutoSave,
+    toast,
+    variant,
+  ]);
 
   useEffect(() => {
     if (linkOpen) {
@@ -409,16 +452,26 @@ export default function BlogEditor({
     closeImageModal();
   }, [closeImageModal, editor, imageUrl]);
 
+  const insertImageFromLibrary = useCallback(
+    (url: string) => {
+      if (!editor) return;
+      editor.chain().focus().setImage({ src: url }).run();
+      toast("Şəkil əlavə edildi", "success");
+      closeImageModal();
+    },
+    [closeImageModal, editor, toast],
+  );
+
   const handlePickUploadFiles = useCallback(
     async (list: FileList | File[] | null) => {
       if (!editor || !list?.length) return;
       const file = Array.from(list).find(isAllowedImageFile);
       if (!file) {
-        toast("Yalnız JPEG, PNG, WebP və GIF qəbul olunur", "error");
+        toast("Dəstəklənən şəkil formatı deyil", "error");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast("Fayl ən çox 5MB ola bilər", "error");
+      if (file.size > 10 * 1024 * 1024) {
+        toast("Fayl ən çox 10MB ola bilər", "error");
         return;
       }
       setUploadBusy(true);
@@ -727,6 +780,18 @@ export default function BlogEditor({
             type="button"
             className={cn(
               "flex-1 rounded-ds px-3 py-2 text-sm font-medium transition-colors",
+              imageModalTab === "library"
+                ? "bg-accent/15 text-accent"
+                : "text-muted hover:bg-border/30",
+            )}
+            onClick={() => setImageModalTab("library")}
+          >
+            Kitabxana
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "flex-1 rounded-ds px-3 py-2 text-sm font-medium transition-colors",
               imageModalTab === "url"
                 ? "bg-accent/15 text-accent"
                 : "text-muted hover:bg-border/30",
@@ -742,7 +807,7 @@ export default function BlogEditor({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml"
               className="sr-only"
               onChange={(e) => {
                 void handlePickUploadFiles(e.target.files);
@@ -790,8 +855,15 @@ export default function BlogEditor({
               <p className="text-sm text-foreground">
                 {uploadBusy ? "Yüklənir…" : "Faylı buraya sürüyün və ya klikləyin"}
               </p>
-              <p className="mt-1 text-xs text-subtle">JPEG, PNG, WebP, GIF — max 5MB</p>
+              <p className="mt-1 text-xs text-subtle">JPEG, PNG, WebP, GIF, AVIF, SVG — max 10MB (Media)</p>
             </div>
+          </div>
+        ) : imageModalTab === "library" ? (
+          <div className="mt-4 max-h-[60vh] overflow-hidden">
+            <MediaLibraryPicker
+              defaultFolder="BLOG"
+              onPick={(url) => insertImageFromLibrary(url)}
+            />
           </div>
         ) : (
           <div className="mt-4 space-y-3">
