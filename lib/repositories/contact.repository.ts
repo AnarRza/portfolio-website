@@ -1,9 +1,14 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Centralize ContactSubmission persistence (PII — keep access narrow)
-// ⚡ WHY THIS APPROACH: Typed Prisma filters for status + pagination
-// 🔄 ALTERNATIVES: ORM-free SQL; store in KV (rejected: relational reporting needs SQL)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/**
+ * @file contact.repository.ts
+ * @description Prisma-only persistence for `ContactSubmission` (PII); no business rules.
+ *
+ * WHY: Keeps SQL/Prisma out of route handlers and services testable with mocked prisma.
+ * HOW: Thin wrappers around `findMany` / `update` / `deleteMany` with typed filter + sort DTOs.
+ * ALTERNATIVES: Raw SQL for export (rejected: Prisma covers filters + portability).
+ *
+ * @dependencies @prisma/client, @/lib/db/prisma
+ * @sideEffects database reads/writes
+ */
 
 import type {
   ContactSubmission,
@@ -19,41 +24,69 @@ export type ContactFindAllOptions = {
   offset?: number;
 };
 
-export type ContactSubmissionAdminFilter = {
+export type LeadRepoFilter = {
   status?: SubmissionStatus;
+  priority?: string;
   q?: string;
   createdFrom?: Date;
   createdTo?: Date;
+  /** When false/undefined, rows with `archivedAt` set are excluded from list/export counts. */
+  includeArchived?: boolean;
 };
 
-function buildAdminWhere(
-  filter: ContactSubmissionAdminFilter,
-): Prisma.ContactSubmissionWhereInput {
-  const { status, q, createdFrom, createdTo } = filter;
-  const search =
-    q && q.trim().length > 0
-      ? ({
-          OR: [
-            { name: { contains: q.trim(), mode: "insensitive" } },
-            { email: { contains: q.trim(), mode: "insensitive" } },
-            { message: { contains: q.trim(), mode: "insensitive" } },
-          ],
-        } satisfies Prisma.ContactSubmissionWhereInput)
-      : undefined;
+export type LeadRepoSort = {
+  field: "createdAt" | "updatedAt" | "name" | "priority";
+  dir: "asc" | "desc";
+};
 
-  const createdAt =
-    createdFrom || createdTo
-      ? {
-          ...(createdFrom ? { gte: createdFrom } : {}),
-          ...(createdTo ? { lte: createdTo } : {}),
-        }
-      : undefined;
+function buildLeadWhere(filter: LeadRepoFilter): Prisma.ContactSubmissionWhereInput {
+  const clauses: Prisma.ContactSubmissionWhereInput[] = [];
 
-  return {
-    ...(status ? { status } : {}),
-    ...(search ?? {}),
-    ...(createdAt ? { createdAt } : {}),
-  };
+  if (!filter.includeArchived) {
+    clauses.push({ archivedAt: null });
+  }
+  if (filter.status) {
+    clauses.push({ status: filter.status });
+  }
+  if (filter.priority) {
+    clauses.push({ priority: filter.priority });
+  }
+  const qTrim = filter.q?.trim();
+  if (qTrim) {
+    clauses.push({
+      OR: [
+        { name: { contains: qTrim, mode: "insensitive" } },
+        { email: { contains: qTrim, mode: "insensitive" } },
+        { message: { contains: qTrim, mode: "insensitive" } },
+      ],
+    });
+  }
+  if (filter.createdFrom || filter.createdTo) {
+    clauses.push({
+      createdAt: {
+        ...(filter.createdFrom ? { gte: filter.createdFrom } : {}),
+        ...(filter.createdTo ? { lte: filter.createdTo } : {}),
+      },
+    });
+  }
+
+  return clauses.length === 0 ? {} : { AND: clauses };
+}
+
+function orderByFromSort(
+  sort: LeadRepoSort,
+): Prisma.ContactSubmissionOrderByWithRelationInput {
+  const dir = sort.dir;
+  switch (sort.field) {
+    case "name":
+      return { name: dir };
+    case "priority":
+      return { priority: dir };
+    case "updatedAt":
+      return { updatedAt: dir };
+    default:
+      return { createdAt: dir };
+  }
 }
 
 async function create(
@@ -103,23 +136,21 @@ async function update(
   });
 }
 
-async function findManyFiltered(
-  filter: ContactSubmissionAdminFilter,
-  opts: { skip: number; take: number },
+async function findManyLeads(
+  filter: LeadRepoFilter,
+  opts: { skip: number; take: number; sort: LeadRepoSort },
 ): Promise<ContactSubmission[]> {
   return prisma.contactSubmission.findMany({
-    where: buildAdminWhere(filter),
-    orderBy: { createdAt: "desc" },
+    where: buildLeadWhere(filter),
+    orderBy: orderByFromSort(opts.sort),
     skip: opts.skip,
     take: opts.take,
   });
 }
 
-async function countFiltered(
-  filter: ContactSubmissionAdminFilter,
-): Promise<number> {
+async function countLeads(filter: LeadRepoFilter): Promise<number> {
   return prisma.contactSubmission.count({
-    where: buildAdminWhere(filter),
+    where: buildLeadWhere(filter),
   });
 }
 
@@ -137,6 +168,49 @@ async function countGroupedByStatus(): Promise<
   return out;
 }
 
+async function countCreatedSince(since: Date): Promise<number> {
+  return prisma.contactSubmission.count({
+    where: { createdAt: { gte: since } },
+  });
+}
+
+async function findManyLeadsForExport(
+  filter: LeadRepoFilter,
+  sort: LeadRepoSort,
+): Promise<ContactSubmission[]> {
+  return prisma.contactSubmission.findMany({
+    where: buildLeadWhere(filter),
+    orderBy: orderByFromSort(sort),
+    take: 10_000,
+  });
+}
+
+async function bulkUpdateMany(
+  ids: string[],
+  data: Prisma.ContactSubmissionUpdateManyMutationInput,
+): Promise<number> {
+  const res = await prisma.contactSubmission.updateMany({
+    where: { id: { in: ids } },
+    data,
+  });
+  return res.count;
+}
+
+async function bulkHardDelete(ids: string[]): Promise<number> {
+  const res = await prisma.contactSubmission.deleteMany({
+    where: { id: { in: ids } },
+  });
+  return res.count;
+}
+
+async function bulkMarkRead(ids: string[]): Promise<number> {
+  const res = await prisma.contactSubmission.updateMany({
+    where: { id: { in: ids }, archivedAt: null },
+    data: { status: "READ" },
+  });
+  return res.count;
+}
+
 export const contactRepository = {
   create,
   findAll,
@@ -144,7 +218,12 @@ export const contactRepository = {
   updateStatus,
   update,
   delete: deleteById,
-  findManyFiltered,
-  countFiltered,
+  findManyLeads,
+  countLeads,
   countGroupedByStatus,
+  countCreatedSince,
+  findManyLeadsForExport,
+  bulkUpdateMany,
+  bulkHardDelete,
+  bulkMarkRead,
 };

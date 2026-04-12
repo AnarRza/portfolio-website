@@ -2,7 +2,33 @@
 
 import { useState, useEffect, type ChangeEvent } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
+import { ImageUploadModal } from '@/components/admin/shared/ImageUploadModal';
 import { FaSave, FaPlus, FaTrash, FaEdit, FaImage, FaPalette, FaEye, FaEyeSlash } from 'react-icons/fa';
+
+function normalizeHeroData(data: any): any {
+  const profile = data?.profile ?? {};
+  return {
+    ...data,
+    profile: {
+      ...profile,
+      proBadge: {
+        enabled: false,
+        text: '',
+        ...profile.proBadge,
+      },
+      availableBadge: {
+        enabled: false,
+        ...profile.availableBadge,
+        text: {
+          az: '',
+          en: '',
+          ru: '',
+          ...profile.availableBadge?.text,
+        },
+      },
+    },
+  };
+}
 
 export default function AdminHeroPage() {
   const [heroData, setHeroData] = useState<any>(null);
@@ -10,6 +36,7 @@ export default function AdminHeroPage() {
   const [saving, setSaving] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [avatarLibraryOpen, setAvatarLibraryOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
 
   useEffect(() => {
@@ -21,7 +48,7 @@ export default function AdminHeroPage() {
       const res = await fetch('/api/admin/hero');
       if (res.ok) {
         const data = await res.json();
-        setHeroData(data);
+        setHeroData(normalizeHeroData(data));
       }
     } catch (error) {
       console.error('Failed to fetch hero data:', error);
@@ -127,16 +154,27 @@ export default function AdminHeroPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch('/api/admin/upload', {
+      fd.append('folder', 'ABOUT');
+      const res = await fetch('/api/admin/media', {
         method: 'POST',
         body: fd,
         credentials: 'include',
       });
-      const data = await res.json();
+      const data = await res.json() as {
+        data?: { publicUrl?: string };
+        error?: string;
+        message?: string;
+      };
       if (!res.ok) {
-        throw new Error(typeof data.error === 'string' ? data.error : 'Upload failed');
+        throw new Error(
+          typeof data.message === 'string'
+            ? data.message
+            : typeof data.error === 'string'
+              ? data.error
+              : 'Upload failed',
+        );
       }
-      const url = data.url as string;
+      const url = data.data?.publicUrl;
       if (typeof url !== 'string' || !url) {
         throw new Error('Server did not return image URL');
       }
@@ -180,6 +218,16 @@ export default function AdminHeroPage() {
 
   return (
     <AdminLayout>
+      <ImageUploadModal
+        open={avatarLibraryOpen}
+        onClose={() => setAvatarLibraryOpen(false)}
+        folder="ABOUT"
+        title="Profil şəkli — kitabxana"
+        onSelect={(url) => {
+          setProfileAvatarFields(url);
+          setAvatarLibraryOpen(false);
+        }}
+      />
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
@@ -210,7 +258,7 @@ export default function AdminHeroPage() {
             Profil şəkli
           </h2>
           <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
-            Şəkil seçin — serverə yüklənəcək (<code className="rounded bg-gray-100 px-1 dark:bg-gray-700">POST /api/admin/upload</code>
+            Şəkil seçin — serverə yüklənəcək (<code className="rounded bg-gray-100 px-1 dark:bg-gray-700">POST /api/admin/media</code>
             ). URL <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">hero.profile.avatar</code> sahəsinə yazılır.
             Dəyişiklikləri tətbiq etmək üçün aşağıdan &quot;Yadda Saxla&quot; basın (
             <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">PUT /api/admin/hero</code>
@@ -232,21 +280,30 @@ export default function AdminHeroPage() {
               )}
             </div>
             <div className="flex flex-1 flex-col gap-3">
-              <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className="hidden"
-                  disabled={uploadBusy}
-                  onChange={handleAvatarUpload}
-                />
-                {uploadBusy ? 'Yüklənir...' : 'Şəkil yüklə'}
-              </label>
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml"
+                    className="hidden"
+                    disabled={uploadBusy}
+                    onChange={handleAvatarUpload}
+                  />
+                  {uploadBusy ? 'Yüklənir...' : 'Şəkil yüklə'}
+                </label>
+                <button
+                  type="button"
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                  onClick={() => setAvatarLibraryOpen(true)}
+                >
+                  Kitabxana
+                </button>
+              </div>
               {uploadError ? (
                 <p className="text-sm text-red-600 dark:text-red-400">{uploadError}</p>
               ) : null}
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Maks. 5MB. Yükləndikdən sonra &quot;Yadda Saxla&quot; ilə verilənlər bazasına yazın.
+                Maks. 10MB (şəkil). Yükləndikdən sonra &quot;Yadda Saxla&quot; ilə verilənlər bazasına yazın.
               </p>
             </div>
           </div>

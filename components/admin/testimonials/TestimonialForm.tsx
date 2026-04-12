@@ -14,6 +14,7 @@
 
 import { useEffect, useState } from "react";
 
+import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import type { TestimonialAdminRow } from "@/lib/services/testimonial.service";
 
@@ -57,6 +58,8 @@ export function TestimonialForm({
   const [busy, setBusy] = useState(false);
   const [uploadBusy, setUploadBusy] = useState<"avatar" | "logo" | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [libraryAvatarOpen, setLibraryAvatarOpen] = useState(false);
+  const [libraryLogoOpen, setLibraryLogoOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -108,18 +111,27 @@ export function TestimonialForm({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
+      fd.append("folder", "TESTIMONIALS");
+      const res = await fetch("/api/admin/media", {
         method: "POST",
         body: fd,
         credentials: "include",
       });
-      const data = (await res.json()) as { url?: string; error?: string };
+      const data = (await res.json()) as {
+        data?: { publicUrl?: string };
+        error?: string;
+        message?: string;
+      };
       if (!res.ok) {
         throw new Error(
-          typeof data.error === "string" ? data.error : "Upload failed",
+          typeof data.message === "string"
+            ? data.message
+            : typeof data.error === "string"
+              ? data.error
+              : "Upload failed",
         );
       }
-      const url = data.url;
+      const url = data.data?.publicUrl;
       if (typeof url !== "string" || !url) {
         throw new Error("Server did not return image URL");
       }
@@ -196,6 +208,27 @@ export function TestimonialForm({
   const previewText = text.az || text.en || text.ru || "Mətn…";
 
   return (
+    <>
+    <ImageUploadModal
+      open={libraryAvatarOpen}
+      onClose={() => setLibraryAvatarOpen(false)}
+      folder="TESTIMONIALS"
+      title="Avatar seç"
+      onSelect={(url) => {
+        setAvatarUrl(url);
+        setLibraryAvatarOpen(false);
+      }}
+    />
+    <ImageUploadModal
+      open={libraryLogoOpen}
+      onClose={() => setLibraryLogoOpen(false)}
+      folder="TESTIMONIALS"
+      title="Loqo seç"
+      onSelect={(url) => {
+        setLogoUrl(url);
+        setLibraryLogoOpen(false);
+      }}
+    />
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
         <div className="mb-4 flex items-center justify-between">
@@ -280,16 +313,25 @@ export function TestimonialForm({
               <p className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-200">
                 Avatar
               </p>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploadBusy !== null}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void upload("avatar", f);
-                  e.target.value = "";
-                }}
-              />
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadBusy !== null}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void upload("avatar", f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg border border-gray-300 px-2 py-1 text-xs dark:border-gray-600"
+                  onClick={() => setLibraryAvatarOpen(true)}
+                >
+                  Kitabxana
+                </button>
+              </div>
               {avatarUrl ? (
                 <p className="mt-1 truncate text-xs text-gray-500">{avatarUrl}</p>
               ) : null}
@@ -298,16 +340,25 @@ export function TestimonialForm({
               <p className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-200">
                 Şirkət loqosu (optional)
               </p>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploadBusy !== null}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void upload("logo", f);
-                  e.target.value = "";
-                }}
-              />
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadBusy !== null}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void upload("logo", f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg border border-gray-300 px-2 py-1 text-xs dark:border-gray-600"
+                  onClick={() => setLibraryLogoOpen(true)}
+                >
+                  Kitabxana
+                </button>
+              </div>
               {logoUrl ? (
                 <p className="mt-1 truncate text-xs text-gray-500">{logoUrl}</p>
               ) : null}
@@ -346,5 +397,6 @@ export function TestimonialForm({
         </form>
       </div>
     </div>
+    </>
   );
 }

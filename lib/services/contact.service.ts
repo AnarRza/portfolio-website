@@ -1,9 +1,14 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Contact form pipeline — validate, hash IP, persist, notify staff
-// ⚡ WHY THIS APPROACH: Zod at boundary; repository for writes; email non-blocking
-// 🔄 ALTERNATIVES: Save-then-validate; queue worker (scale later)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/**
+ * @file contact.service.ts
+ * @description Contact form ingestion, Resend notifications, and CRM lead operations with audit logging.
+ *
+ * WHY: Routes stay thin; all PII + business rules live here for reuse by `/api/contact` and admin APIs.
+ * HOW: Zod at boundary → repository → `logAction` on admin mutations; HTML emails via `renderToStaticMarkup` templates.
+ * ALTERNATIVES: Temporal workflows for email retries (rejected: fire-and-forget + Resend idempotency is enough at this scale).
+ *
+ * @dependencies @prisma/client, @/lib/repositories/contact.repository, @/lib/audit/*, @/lib/email, templates
+ * @sideEffects Prisma writes, AuditLog (async), outbound email (Resend)
+ */
 
 import { createHash } from "crypto";
 
@@ -16,9 +21,17 @@ import { ZodError } from "zod";
 
 import { AuditAction } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
+import { renderNewLeadEmailHtml } from "@/lib/email/templates/new-lead";
+import { renderThankYouEmailHtml } from "@/lib/email/templates/thank-you";
 import { sendEmail } from "@/lib/email";
-import { contactRepository } from "@/lib/repositories/contact.repository";
-import { serverContactSchema } from "@/lib/validation";
+import { prisma } from "@/lib/db/prisma";
+import {
+  contactRepository,
+  type LeadRepoFilter,
+  type LeadRepoSort,
+} from "@/lib/repositories/contact.repository";
+import type { ContactFormInput, LeadPatchBody } from "@/lib/validations/lead.schema";
+import { contactFormSchema, leadFilterQuerySchema } from "@/lib/validations/lead.schema";
 
 export class ContactValidationError extends Error {
   constructor(public readonly zodError: ZodError) {
@@ -26,6 +39,8 @@ export class ContactValidationError extends Error {
     this.name = "ContactValidationError";
   }
 }
+
+export type SubmitContactRaw = Record<string, unknown>;
 
 function hashContactIp(ip: string): string {
   const pepper =
@@ -53,46 +68,157 @@ function buildContactSourcePayload(input: {
   });
 }
 
-async function notifyStaffNewContact(data: {
+export function parseSourceObject(source: string | null): Record<string, unknown> {
+  if (!source) return {};
+  try {
+    const v = JSON.parse(source) as unknown;
+    return v && typeof v === "object" && !Array.isArray(v)
+      ? (v as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function subjectFromMessage(message: string): string {
+  const line =
+    message
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .find((s) => s.length > 0) ?? "";
+  if (!line) return "Contact inquiry";
+  return line.length > 120 ? `${line.slice(0, 117)}…` : line;
+}
+
+export type LeadAdminDto = {
+  id: string;
   name: string;
   email: string;
-  phone: string;
+  phone?: string;
+  company: string;
+  subject: string;
   message: string;
-}): Promise<void> {
+  status: SubmissionStatus;
+  priority: string;
+  adminNote: string | null;
+  repliedAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  isUnread: boolean;
+};
+
+function toLeadDto(row: ContactSubmission): LeadAdminDto {
+  const extras = parseSourceObject(row.source);
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone ?? undefined,
+    company: typeof extras.company === "string" ? extras.company : "",
+    subject: subjectFromMessage(row.message),
+    message: row.message,
+    status: row.status,
+    priority: row.priority,
+    adminNote: row.adminNote ?? null,
+    repliedAt: row.repliedAt?.toISOString() ?? null,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    isUnread: row.status === "NEW" && !row.archivedAt,
+  };
+}
+
+function parseDateRangeBoundaries(
+  fromStr?: string,
+  toStr?: string,
+):
+  | { ok: true; createdFrom?: Date; createdTo?: Date }
+  | { ok: false; error: string } {
+  if (!fromStr && !toStr) {
+    return { ok: true, createdFrom: undefined, createdTo: undefined };
+  }
+
+  const parseOne = (
+    value: string | undefined,
+    endOfDay: boolean,
+  ): Date | undefined => {
+    if (!value) return undefined;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return new Date(
+        `${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}Z`,
+      );
+    }
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  };
+
+  const createdFrom = parseOne(fromStr, false);
+  const createdTo = parseOne(toStr, true);
+
+  if (fromStr && !createdFrom) {
+    return { ok: false, error: "Invalid `from` date" };
+  }
+  if (toStr && !createdTo) {
+    return { ok: false, error: "Invalid `to` date" };
+  }
+  if (createdFrom && createdTo && createdFrom > createdTo) {
+    return { ok: false, error: "`from` must be before `to`" };
+  }
+  return { ok: true, createdFrom, createdTo };
+}
+
+function filterFromQuery(
+  q: import("@/lib/validations/lead.schema").LeadFilterQuery,
+  dates: { createdFrom?: Date; createdTo?: Date },
+): LeadRepoFilter {
+  return {
+    ...(q.status ? { status: q.status } : {}),
+    ...(q.priority ? { priority: q.priority } : {}),
+    ...(q.search ? { q: q.search } : {}),
+    ...(dates.createdFrom ? { createdFrom: dates.createdFrom } : {}),
+    ...(dates.createdTo ? { createdTo: dates.createdTo } : {}),
+    includeArchived: q.includeArchived === true,
+  };
+}
+
+function sortFromQuery(
+  q: import("@/lib/validations/lead.schema").LeadFilterQuery,
+): LeadRepoSort {
+  return { field: q.sortBy, dir: q.sortDir };
+}
+
+export async function sendNewLeadNotification(row: ContactSubmission): Promise<void> {
+  const extras = parseSourceObject(row.source);
   const to =
     process.env.CONTACT_NOTIFY_EMAIL ??
     process.env.EMAIL_FROM ??
     "noreply@portfolio.dev";
-  const subject = `New contact: ${data.name}`;
-  const html = `
-    <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
-    <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
-    <p><strong>Phone:</strong> ${escapeHtml(data.phone || "—")}</p>
-    <p><strong>Message:</strong></p>
-    <pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(data.message)}</pre>
-  `;
+  const html = renderNewLeadEmailHtml({
+    name: row.name,
+    email: row.email,
+    phone: row.phone ?? undefined,
+    company: typeof extras.company === "string" ? extras.company : undefined,
+    message: row.message,
+  });
+  const subject = `New lead: ${row.name}`;
   void sendEmail({ to, subject, html }).catch(() => {});
 }
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+async function sendThankYouEmail(row: ContactSubmission): Promise<void> {
+  const html = renderThankYouEmailHtml({ name: row.name });
+  const subject = "We received your message";
+  void sendEmail({ to: row.email, subject, html }).catch(() => {});
 }
 
-export type SubmitContactRaw = Record<string, unknown>;
-
 /**
- * Validates with {@link serverContactSchema}, stores submission, emails staff (fire-and-forget).
- * @param ip Client IP when not already present on `raw`
+ * Validates with {@link contactFormSchema}, stores submission, notifies staff + visitor (non-blocking).
  */
 async function submitContact(
   raw: SubmitContactRaw,
   ip?: string,
 ): Promise<ContactSubmission> {
-  const parsed = serverContactSchema.safeParse({
+  const parsed = contactFormSchema.safeParse({
     ...raw,
     ip:
       ip ??
@@ -110,8 +236,10 @@ async function submitContact(
     throw new ContactValidationError(parsed.error);
   }
 
-  const data = parsed.data;
-  const ipHash = hashContactIp(data.ip);
+  const data: ContactFormInput = parsed.data;
+  const ipHash = hashContactIp(
+    typeof data.ip === "string" && data.ip.length > 0 ? data.ip : "unknown",
+  );
 
   const submission = await contactRepository.create({
     name: data.name,
@@ -119,23 +247,20 @@ async function submitContact(
     phone: data.phone || null,
     message: data.message,
     status: "NEW",
+    priority: "medium",
     source: buildContactSourcePayload({
       company: data.company,
       budget: data.budget,
       projectTypes: data.projectTypes,
       contactMethod: data.contactMethod,
       preferredTime: data.preferredTime,
-      userAgent: data.userAgent,
+      userAgent: data.userAgent ?? "",
     }),
     ipHash,
   });
 
-  void notifyStaffNewContact({
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    message: data.message,
-  });
+  void sendNewLeadNotification(submission);
+  void sendThankYouEmail(submission);
 
   return submission;
 }
@@ -170,30 +295,20 @@ const LEGACY_STATUS_FROM_DB: Record<
   "pending" | "contacted" | "completed"
 > = {
   NEW: "pending",
-  CONTACTED: "contacted",
-  QUALIFIED: "contacted",
-  CLOSED: "completed",
+  READ: "contacted",
+  REPLIED: "contacted",
+  ARCHIVED: "completed",
   SPAM: "completed",
 };
 
 function legacyStatusToEnum(raw: string): SubmissionStatus {
   const k = raw.toLowerCase();
-  if (k === "pending") return "NEW";
-  if (k === "contacted") return "CONTACTED";
-  if (k === "completed") return "CLOSED";
+  if (k === "pending" || k === "new") return "NEW";
+  if (k === "contacted" || k === "read") return "READ";
+  if (k === "qualified" || k === "replied") return "REPLIED";
+  if (k === "completed" || k === "closed" || k === "archived") return "ARCHIVED";
+  if (k === "spam") return "SPAM";
   return "NEW";
-}
-
-export function parseSourceObject(source: string | null): Record<string, unknown> {
-  if (!source) return {};
-  try {
-    const v = JSON.parse(source) as unknown;
-    return v && typeof v === "object" && !Array.isArray(v)
-      ? (v as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
 }
 
 export function formatSubmissionForAdmin(
@@ -224,7 +339,7 @@ export function formatSubmissionForAdmin(
     attachmentName:
       typeof extras.attachmentName === "string" ? extras.attachmentName : "",
     status: LEGACY_STATUS_FROM_DB[row.status],
-    read: Boolean(extras.read),
+    read: row.status !== "NEW",
     ip: "",
   };
 }
@@ -243,17 +358,20 @@ async function patchSubmissionFromAdmin(
   const before = await contactRepository.findById(id);
   if (!before) return null;
 
-  const source = parseSourceObject(before.source);
-  if (patch.read !== undefined) {
-    source.read = patch.read;
-  }
+  const data: Prisma.ContactSubmissionUpdateInput = {};
 
-  const data: Prisma.ContactSubmissionUpdateInput = {
-    source: JSON.stringify(source),
-  };
+  if (patch.read !== undefined) {
+    if (patch.read && before.status === "NEW") {
+      data.status = "READ";
+    }
+  }
 
   if (patch.status !== undefined) {
     data.status = legacyStatusToEnum(patch.status);
+  }
+
+  if (Object.keys(data).length === 0) {
+    return before;
   }
 
   const updated = await contactRepository.update(id, data);
@@ -287,6 +405,330 @@ async function deleteSubmissionFromAdmin(
   return true;
 }
 
+async function softArchiveFromAdmin(
+  id: string,
+  adminId: string,
+  ip?: string,
+): Promise<boolean> {
+  const before = await contactRepository.findById(id);
+  if (!before) return false;
+  await contactRepository.update(id, {
+    status: "ARCHIVED",
+    archivedAt: new Date(),
+  });
+  logAction(
+    adminId,
+    AuditAction.CONTACT_SOFT_ARCHIVE,
+    id,
+    { status: before.status, archivedAt: before.archivedAt },
+    { status: "ARCHIVED" },
+    ip,
+  );
+  return true;
+}
+
+export type LeadsListResult =
+  | {
+      ok: true;
+      data: LeadAdminDto[];
+      total: number;
+      page: number;
+      totalPages: number;
+    }
+  | { ok: false; error: string };
+
+export async function getLeadsForAdmin(
+  searchParams: Record<string, string | undefined>,
+): Promise<LeadsListResult> {
+  const parsed = leadFilterQuerySchema.safeParse(searchParams);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid query" };
+  }
+  const q = parsed.data;
+  const dates = parseDateRangeBoundaries(q.from, q.to);
+  if (dates.ok === false) {
+    return { ok: false, error: dates.error };
+  }
+  const filter = filterFromQuery(q, dates);
+  const sort = sortFromQuery(q);
+  const skip = (q.page - 1) * q.limit;
+
+  const [rows, total] = await Promise.all([
+    contactRepository.findManyLeads(filter, { skip, take: q.limit, sort }),
+    contactRepository.countLeads(filter),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / q.limit));
+
+  return {
+    ok: true,
+    data: rows.map(toLeadDto),
+    total,
+    page: q.page,
+    totalPages,
+  };
+}
+
+export async function getLeadById(id: string): Promise<LeadAdminDto | null> {
+  const row = await contactRepository.findById(id);
+  return row ? toLeadDto(row) : null;
+}
+
+export async function processLeadPatch(
+  id: string,
+  patch: LeadPatchBody,
+  adminId: string,
+  ip?: string,
+): Promise<LeadAdminDto | null> {
+  const before = await contactRepository.findById(id);
+  if (!before) return null;
+
+  const data: Prisma.ContactSubmissionUpdateInput = {};
+
+  if (patch.status !== undefined) {
+    data.status = patch.status;
+    if (patch.status === "REPLIED") {
+      data.repliedAt = before.repliedAt ?? new Date();
+    }
+    if (patch.status === "ARCHIVED") {
+      data.archivedAt = new Date();
+    }
+    if (
+    patch.status !== undefined &&
+    patch.status !== "ARCHIVED" &&
+    before.archivedAt
+  ) {
+      data.archivedAt = null;
+    }
+  }
+  if (patch.priority !== undefined) {
+    data.priority = patch.priority;
+  }
+  if (patch.adminNote !== undefined) {
+    data.adminNote = patch.adminNote;
+  }
+
+  const updated = await contactRepository.update(id, data);
+  logAction(
+    adminId,
+    AuditAction.CONTACT_PATCH,
+    id,
+    {
+      status: before.status,
+      priority: before.priority,
+      adminNote: before.adminNote,
+      repliedAt: before.repliedAt,
+      archivedAt: before.archivedAt,
+    },
+    {
+      status: updated.status,
+      priority: updated.priority,
+      adminNote: updated.adminNote,
+      repliedAt: updated.repliedAt,
+      archivedAt: updated.archivedAt,
+    },
+    ip,
+  );
+  return toLeadDto(updated);
+}
+
+export async function processBulkAction(
+  ids: string[],
+  action: "archive" | "delete" | "markRead",
+  adminId: string,
+  ip?: string,
+): Promise<{ affected: number }> {
+  const unique = Array.from(new Set(ids));
+  if (action === "delete") {
+    const affected = await contactRepository.bulkHardDelete(unique);
+    logAction(
+      adminId,
+      AuditAction.CONTACT_BULK,
+      "bulk-delete",
+      undefined,
+      { ids: unique, affected },
+      ip,
+    );
+    return { affected };
+  }
+  if (action === "archive") {
+    const affected = await contactRepository.bulkUpdateMany(unique, {
+      status: "ARCHIVED",
+      archivedAt: new Date(),
+    });
+    logAction(
+      adminId,
+      AuditAction.CONTACT_BULK,
+      "bulk-archive",
+      undefined,
+      { ids: unique, affected },
+      ip,
+    );
+    return { affected };
+  }
+  const affected = await contactRepository.bulkMarkRead(unique);
+  logAction(
+    adminId,
+    AuditAction.CONTACT_BULK,
+    "bulk-mark-read",
+    undefined,
+    { ids: unique, affected },
+    ip,
+  );
+  return { affected };
+}
+
+function csvEscape(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export async function exportLeadsCsv(
+  searchParams: Record<string, string | undefined>,
+): Promise<{ ok: true; csv: string; filename: string } | { ok: false; error: string }> {
+  const parsed = leadFilterQuerySchema.safeParse({
+    ...searchParams,
+    page: "1",
+    limit: "10000",
+  });
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid query" };
+  }
+  const q = parsed.data;
+  const dates = parseDateRangeBoundaries(q.from, q.to);
+  if (dates.ok === false) {
+    return { ok: false, error: dates.error };
+  }
+  const filter = filterFromQuery(q, dates);
+  const sort = sortFromQuery(q);
+  const rows = await contactRepository.findManyLeadsForExport(filter, sort);
+
+  const header = [
+    "id",
+    "createdAt",
+    "name",
+    "email",
+    "phone",
+    "status",
+    "priority",
+    "subject",
+    "archivedAt",
+  ];
+  const lines = [header.join(",")];
+  for (const row of rows) {
+    const dto = toLeadDto(row);
+    lines.push(
+      [
+        csvEscape(dto.id),
+        csvEscape(dto.createdAt),
+        csvEscape(dto.name),
+        csvEscape(dto.email),
+        csvEscape(dto.phone ?? ""),
+        csvEscape(dto.status),
+        csvEscape(dto.priority),
+        csvEscape(dto.subject),
+        csvEscape(dto.archivedAt ?? ""),
+      ].join(","),
+    );
+  }
+  const filename = `leads-export-${new Date().toISOString().slice(0, 10)}.csv`;
+  return { ok: true, csv: lines.join("\r\n"), filename };
+}
+
+function startOfWeekUtcMonday(d = new Date()): Date {
+  const day = d.getUTCDay();
+  const diff = day === 0 ? 6 : day - 1;
+  const x = new Date(
+    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+  );
+  x.setUTCDate(x.getUTCDate() - diff);
+  x.setUTCHours(0, 0, 0, 0);
+  return x;
+}
+
+export type LeadStatsDto = {
+  total: number;
+  new: number;
+  replied: number;
+  archived: number;
+  thisWeek: number;
+};
+
+export async function getLeadStats(): Promise<LeadStatsDto> {
+  const weekStart = startOfWeekUtcMonday();
+  const [total, newCount, replied, archived, thisWeek] = await Promise.all([
+    prisma.contactSubmission.count(),
+    prisma.contactSubmission.count({
+      where: { status: "NEW", archivedAt: null },
+    }),
+    prisma.contactSubmission.count({
+      where: { status: "REPLIED", archivedAt: null },
+    }),
+    prisma.contactSubmission.count({
+      where: { archivedAt: { not: null } },
+    }),
+    contactRepository.countCreatedSince(weekStart),
+  ]);
+
+  return {
+    total,
+    new: newCount,
+    replied,
+    archived,
+    thisWeek,
+  };
+}
+
+export type LeadAuditEntry = {
+  at: string;
+  action: string;
+  adminId: string;
+  fromStatus?: string;
+  toStatus?: string;
+  fromRead?: boolean;
+  toRead?: boolean;
+};
+
+export async function getLeadDetailWithHistory(
+  id: string,
+): Promise<{ lead: LeadAdminDto; history: LeadAuditEntry[] } | null> {
+  const row = await contactRepository.findById(id);
+  if (!row) return null;
+  const logs = await prisma.auditLog.findMany({
+    where: {
+      target: id,
+      action: {
+        in: [AuditAction.CONTACT_STATUS_UPDATE, AuditAction.CONTACT_PATCH],
+      },
+    },
+    orderBy: { createdAt: "asc" },
+    select: {
+      createdAt: true,
+      action: true,
+      adminId: true,
+      before: true,
+      after: true,
+    },
+  });
+  const history: LeadAuditEntry[] = logs.map((log) => {
+    const before = log.before as Record<string, unknown> | null;
+    const after = log.after as Record<string, unknown> | null;
+    return {
+      at: log.createdAt.toISOString(),
+      action: log.action,
+      adminId: log.adminId,
+      fromStatus:
+        typeof before?.status === "string" ? before.status : undefined,
+      toStatus: typeof after?.status === "string" ? after.status : undefined,
+      fromRead: typeof before?.read === "boolean" ? before.read : undefined,
+      toRead: typeof after?.read === "boolean" ? after.read : undefined,
+    };
+  });
+  return { lead: toLeadDto(row), history };
+}
+
 export const contactService = {
   submitContact,
   getSubmissions,
@@ -294,4 +736,13 @@ export const contactService = {
   getSubmissionsLegacyForAdmin,
   patchSubmissionFromAdmin,
   deleteSubmissionFromAdmin,
+  softArchiveFromAdmin,
+  getLeadsForAdmin,
+  getLeadById,
+  processLeadPatch,
+  processBulkAction,
+  exportLeadsCsv,
+  getLeadStats,
+  sendNewLeadNotification,
+  getLeadDetailWithHistory,
 };

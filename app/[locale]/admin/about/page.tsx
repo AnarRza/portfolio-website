@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import AdminLayout from "@/components/layout/AdminLayout";
+import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import IconPicker from "@/components/admin/shared/IconPicker";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
@@ -683,8 +684,23 @@ function CertificationsTab({
   onChange: (v: CertItem[]) => void;
 }) {
   const items = value ?? [];
+  const [logoPickIndex, setLogoPickIndex] = useState<number | null>(null);
 
   return (
+    <>
+    <ImageUploadModal
+      open={logoPickIndex !== null}
+      onClose={() => setLogoPickIndex(null)}
+      folder="ABOUT"
+      title="Sertifikat loqosu — kitabxana"
+      onSelect={(url) => {
+        if (logoPickIndex === null) return;
+        const next = [...items];
+        next[logoPickIndex] = { ...next[logoPickIndex], image: url };
+        onChange(next);
+        setLogoPickIndex(null);
+      }}
+    />
     <SortableList
       items={items}
       onChange={onChange}
@@ -742,11 +758,16 @@ function CertificationsTab({
             </div>
             <div>
               <label className="mb-1 block text-xs text-gray-500">Logo URL</label>
-              <input type="text" value={item.image} onChange={(e) => {
-                const next = [...items];
-                next[i] = { ...item, image: e.target.value };
-                onChange(next);
-              }} placeholder="/uploads/cert.png" className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              <div className="flex gap-2">
+                <input type="text" value={item.image} onChange={(e) => {
+                  const next = [...items];
+                  next[i] = { ...item, image: e.target.value };
+                  onChange(next);
+                }} placeholder="/uploads/cert.png" className="min-w-0 flex-1 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                <button type="button" className="shrink-0 rounded border border-gray-300 px-2 text-xs dark:border-gray-600" onClick={() => setLogoPickIndex(i)}>
+                  Kitabxana
+                </button>
+              </div>
             </div>
           </div>
           <div>
@@ -760,6 +781,7 @@ function CertificationsTab({
         </div>
       )}
     />
+    </>
   );
 }
 

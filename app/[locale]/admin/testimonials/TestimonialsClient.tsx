@@ -1,14 +1,4 @@
-/**
- * @file TestimonialsClient.tsx
- * @description Client shell for testimonial CRM: stats, list, reorder (approved), modal form, display mode.
- *
- * WHY: Server page seeds first paint; interactive moderation stays client-side like Leads.
- * HOW: `fetch` admin APIs with credentials; Framer `Reorder` posts full approved id list.
- * ALTERNATIVES: React Query (rejected: not in dependencies).
- *
- * @dependencies react, framer-motion, @/components/ToastProvider, admin testimonial components
- * @sideEffects network, toast
- */
+
 
 "use client";
 

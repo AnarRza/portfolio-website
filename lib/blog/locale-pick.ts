@@ -1,8 +1,9 @@
 export function pickLocaleString(json: unknown, locale: string): string {
   if (typeof json === "string") return json;
   if (!json || typeof json !== "object" || Array.isArray(json)) return "";
-  const o = json as Record<string, string>;
-  return o[locale] ?? o.en ?? o.az ?? o.ru ?? "";
+  const o = json as Record<string, unknown>;
+  const val = o[locale] ?? o.en ?? o.az ?? o.ru ?? "";
+  return typeof val === "string" ? val : String(val ?? "");
 }
 
 export function estimateReadingMinutesFromContent(

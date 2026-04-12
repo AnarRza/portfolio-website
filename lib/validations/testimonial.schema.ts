@@ -1,14 +1,4 @@
-/**
- * @file testimonial.schema.ts
- * @description Zod schemas for testimonial admin CRUD, filters, reorder, and public submission.
- *
- * WHY: Single validation surface for route handlers and optional client reuse.
- * HOW: Strict enums for status; localized admin payloads; public body maps to `nameAz`/`textAz` columns.
- * ALTERNATIVES: OpenAPI codegen (rejected: Zod already standard in repo).
- *
- * @dependencies zod
- * @sideEffects none
- */
+
 
 import { z } from "zod";
 
@@ -32,13 +22,11 @@ const localizedCore = {
   textRu: z.string().max(10000).optional().nullable(),
 };
 
-/** Create: empty string → null for optional media URLs. */
 const optionalUrlCreate = z
   .union([z.string().url().max(2000), z.literal(""), z.null()])
   .optional()
   .transform((v) => (v === "" || v === undefined ? null : v));
 
-/** Update: omit field = unchanged; "" clears stored URL. */
 const optionalUrlUpdate = z
   .union([z.string().url().max(2000), z.literal(""), z.null()])
   .optional();
