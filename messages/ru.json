@@ -79,5 +79,12 @@
     "navPrev": "Предыдущий",
     "navNext": "Следующий",
     "sidebarClient": "Клиент"
+  },
+  "legal": {
+    "cookiePolicyTitle": "Политика cookie",
+    "privacyPolicyTitle": "Политика конфиденциальности",
+    "lastUpdated": "Последнее обновление",
+    "breadcrumbHome": "Главная",
+    "emptyPolicy": "Эта политика ещё не опубликована."
   }
 }

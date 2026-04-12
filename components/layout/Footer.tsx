@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
 import type { PublicFooterDto } from "@/lib/types/nav-footer-public";
+import { useConsent } from "@/lib/context/consent.context";
 
 function resolveHref(href: string, localePrefix: string): string {
   if (/^https?:\/\//i.test(href)) return href;
@@ -31,6 +32,7 @@ function mutedClass(style: PublicFooterDto["footerStyle"]): string {
 
 export default function Footer() {
   const locale = useLocale();
+  const { triggerBanner } = useConsent();
   const pathname = usePathname() ?? "/az";
   const pathWithoutLocale = pathname.replace(/^\/(az|en|ru)(?=\/|$)/, "") || "/";
   const prefix = `/${locale}`;
@@ -255,6 +257,27 @@ export default function Footer() {
                 {l.label}
               </Link>
             ))}
+            <Link href={`${prefix}/cookie-policy`} className="font-medium hover:underline">
+              {locale === "en" ? "Cookie policy" : locale === "ru" ? "Политика cookie" : "Cookie siyasəti"}
+            </Link>
+            <Link href={`${prefix}/privacy-policy`} className="font-medium hover:underline">
+              {locale === "en"
+                ? "Privacy policy"
+                : locale === "ru"
+                  ? "Конфиденциальность"
+                  : "Məxfilik siyasəti"}
+            </Link>
+            <button
+              type="button"
+              onClick={() => triggerBanner()}
+              className="font-medium hover:underline"
+            >
+              {locale === "en"
+                ? "Cookie settings"
+                : locale === "ru"
+                  ? "Настройки cookie"
+                  : "Cookie parametrləri"}
+            </button>
           </div>
           <div className="flex gap-2 font-medium">
             <Link

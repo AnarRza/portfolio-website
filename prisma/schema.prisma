@@ -334,3 +334,55 @@ enum CaseStudyStatus {
   PUBLISHED
   ARCHIVED
 }
+
+/// Anonymous consent decisions for GDPR audit trail (IP stored as SHA256 hex digest only).
+model ConsentLog {
+  id          String   @id @default(cuid())
+  ipHash      String
+  necessary   Boolean  @default(true)
+  analytics   Boolean  @default(false)
+  marketing   Boolean  @default(false)
+  userAgent   String?
+  locale      String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+}
+
+/// Singleton row `id = "gdpr"`: cookie banner copy, policy HTML, and admin toggles.
+model GdprConfig {
+  id               String   @id @default("gdpr")
+  bannerActive     Boolean  @default(true)
+  bannerPosition   String   @default("bottom")
+  titleAz          String   @default("Məxfilik Seçimləriniz")
+  titleEn          String?
+  titleRu          String?
+  descriptionAz    String   @default("") @db.Text
+  descriptionEn    String?  @db.Text
+  descriptionRu    String?  @db.Text
+  necessaryLabelAz String   @default("Zəruri")
+  necessaryLabelEn String?
+  necessaryLabelRu String?
+  necessaryDescAz  String   @default("") @db.Text
+  necessaryDescEn  String?  @db.Text
+  necessaryDescRu  String?  @db.Text
+  analyticsLabelAz String   @default("Analitika")
+  analyticsLabelEn String?
+  analyticsLabelRu String?
+  analyticsDescAz  String   @default("") @db.Text
+  analyticsDescEn  String?  @db.Text
+  analyticsDescRu  String?  @db.Text
+  marketingLabelAz String   @default("Marketinq")
+  marketingLabelEn String?
+  marketingLabelRu String?
+  marketingDescAz  String   @default("") @db.Text
+  marketingDescEn  String?  @db.Text
+  marketingDescRu  String?  @db.Text
+  cookiePolicyAz   String?  @db.Text
+  cookiePolicyEn   String?  @db.Text
+  cookiePolicyRu   String?  @db.Text
+  privacyPolicyAz  String?  @db.Text
+  privacyPolicyEn  String?  @db.Text
+  privacyPolicyRu  String?  @db.Text
+  updatedAt        DateTime @updatedAt
+}

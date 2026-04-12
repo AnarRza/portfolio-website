@@ -53,6 +53,8 @@ export const AuditAction = {
   NEWSLETTER_CAMPAIGN_CANCEL_SCHEDULE: "newsletter.campaign_cancel_schedule",
   NEWSLETTER_CAMPAIGN_DUPLICATE: "newsletter.campaign_duplicate",
   NEWSLETTER_WEBHOOK: "newsletter.webhook_event",
+
+  GDPR_CONFIG_UPDATE: "gdpr.config_update",
 } as const;
 
 export type AuditActionName = (typeof AuditAction)[keyof typeof AuditAction];

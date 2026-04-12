@@ -20,8 +20,8 @@ import RouteProgress from '@/components/ui/RouteProgress';
 import CustomCursor from '@/components/ui/CustomCursor';
 import ConditionalMarketingTools from '@/components/marketing/ConditionalMarketingTools';
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
-import GoogleAnalytics from '@/components/marketing/GoogleAnalytics';
-import YandexMetrica from '@/components/seo/YandexMetrica';
+import CookieBanner from "@/components/gdpr/CookieBanner";
+import ConsentScripts from "@/components/gdpr/ConsentScripts";
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
 import HreflangTags from '@/components/seo/HreflangTags';
 import WebVitals from '@/components/seo/WebVitals';
@@ -34,6 +34,8 @@ import {
 import { seoService } from "@/lib/services/seo.service";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
+import { ConsentProvider } from "@/lib/context/consent.context";
+import { gdprService } from "@/lib/services/gdpr.service";
 import "../globals.css";
 
 function generateBrandCss(colors: Record<string, string> | null): string {
@@ -145,10 +147,11 @@ export default async function LocaleLayout({
   // Required with generateStaticParams so requestLocale / getMessages don't stall (next-intl)
   setRequestLocale(locale);
 
-  const [messages, navbar, brandColors] = await Promise.all([
+  const [messages, navbar, brandColors, gdprPublic] = await Promise.all([
     getMessages(),
     navFooterService.getNavbarForPublicAsync(locale),
     configService.getConfigValue("brand.colors"),
+    gdprService.getGdprConfigForPublic(locale),
   ]);
 
   return (
@@ -161,8 +164,6 @@ export default async function LocaleLayout({
         <MobileMetaTags />
         <HreflangTags locales={locales as unknown as string[]} />
         <SiteJsonLd locale={locale} />
-        <GoogleAnalytics measurementId="G-XXXXXXXXXX" />
-        <YandexMetrica counterId="XXXXXXXX" />
 
         <link rel="manifest" href="/manifest.json" />
 
@@ -194,20 +195,24 @@ export default async function LocaleLayout({
             <ConfigProvider>
               <ToastProvider>
                 <NextIntlClientProvider messages={messages}>
-                  <PageLoader />
-                  <RouteProgress />
-                  <CustomCursor />
-                  <ScrollProgress />
-                  <BackToTop />
-                  <ConditionalMarketingTools />
-                  <WebVitals />
-                  <div className="flex flex-col min-h-screen">
-                    <Header navbar={navbar} />
-                    <main className="flex-grow">
-                      {children}
-                    </main>
-                    <ConditionalFooter />
-                  </div>
+                  <ConsentProvider initialPublicConfig={gdprPublic}>
+                    <PageLoader />
+                    <RouteProgress />
+                    <CustomCursor />
+                    <ScrollProgress />
+                    <BackToTop />
+                    <ConditionalMarketingTools />
+                    <WebVitals />
+                    <div className="flex flex-col min-h-screen">
+                      <Header navbar={navbar} />
+                      <main className="flex-grow">
+                        {children}
+                      </main>
+                      <ConditionalFooter />
+                    </div>
+                    <CookieBanner />
+                    <ConsentScripts />
+                  </ConsentProvider>
                 </NextIntlClientProvider>
               </ToastProvider>
             </ConfigProvider>

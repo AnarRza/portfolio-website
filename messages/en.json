@@ -79,5 +79,12 @@
     "navPrev": "Previous",
     "navNext": "Next",
     "sidebarClient": "Client"
+  },
+  "legal": {
+    "cookiePolicyTitle": "Cookie policy",
+    "privacyPolicyTitle": "Privacy policy",
+    "lastUpdated": "Last updated",
+    "breadcrumbHome": "Home",
+    "emptyPolicy": "This policy has not been published yet."
   }
 }

@@ -79,5 +79,12 @@
     "navPrev": "Əvvəlki",
     "navNext": "Növbəti",
     "sidebarClient": "Müştəri"
+  },
+  "legal": {
+    "cookiePolicyTitle": "Cookie siyasəti",
+    "privacyPolicyTitle": "Məxfilik siyasəti",
+    "lastUpdated": "Son yenilənmə",
+    "breadcrumbHome": "Ana səhifə",
+    "emptyPolicy": "Bu siyasət hələ dərc edilməyib."
   }
 }

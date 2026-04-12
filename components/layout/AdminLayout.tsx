@@ -23,6 +23,7 @@ const NAV_PATHS: { path: string; label: string; icon?: "media" }[] = [
   { path: "/admin/settings/navigation", label: "Naviqasiya" },
   { path: "/admin/seo", label: "SEO" },
   { path: "/admin/marketing", label: "Marketing" },
+  { path: "/admin/settings/gdpr", label: "GDPR" },
   { path: "/admin/settings", label: "Ayarlar" },
 ];
 
