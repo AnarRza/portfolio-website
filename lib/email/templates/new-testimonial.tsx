@@ -1,3 +1,5 @@
+import { escAttr, escHtml } from "@/lib/utils/html-escape";
+
 export type NewTestimonialEmailProps = {
   name: string;
   email: string;
@@ -47,16 +49,4 @@ export function renderNewTestimonialEmailHtml(
     </table>
   </body>
 </html>`;
-}
-
-function escHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escAttr(s: string): string {
-  return s.replace(/"/g, "&quot;");
 }
