@@ -1,13 +1,6 @@
 /**
  * @file CaseStudyCard.tsx
  * @description Public marketing card for a single case study in grids.
- *
- * WHY: Shared between homepage featured rail and `/case-studies` index.
- * HOW: `next/image` cover + hover overlay CTA; metrics preview capped at three.
- * ALTERNATIVES: Video cover (rejected: not in data model).
- *
- * @dependencies next/image, next/link
- * @sideEffects none
  */
 
 "use client";
@@ -24,36 +17,59 @@ type Props = {
   ctaLabel: string;
 };
 
+function initialsFromTitle(title: string): string {
+  const parts = title.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "CS";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
+}
+
 export function CaseStudyCard({ locale, card, ctaLabel }: Props) {
+  const industryShort =
+    card.industry.length > 28 ? `${card.industry.slice(0, 26)}…` : card.industry;
+
   return (
     <Link
       href={`/${locale}/case-studies/${card.slug}`}
       className={cn(
-        "group cs-grid-card flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/90 shadow-sm backdrop-blur-sm transition-[transform,box-shadow] duration-300 ease-out",
-        "hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.12)]",
-        "dark:border-slate-700 dark:bg-zinc-900/70 dark:shadow-none dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.35)]",
+        "group cs-grid-card flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm transition-[transform,box-shadow] duration-300 ease-out",
+        "motion-safe:hover:-translate-y-2 motion-safe:hover:shadow-xl",
+        "dark:border-white/10 dark:bg-white/[0.05] dark:shadow-none dark:backdrop-blur-md dark:motion-safe:hover:shadow-[0_24px_48px_rgba(0,0,0,0.45)]",
       )}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden">
         {card.coverImage ? (
           <Image
             src={card.coverImage}
-            alt={card.title}
+            alt=""
             fill
-            className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out group-hover:scale-105"
-            sizes="(max-width:768px) 100vw, 33vw"
+            className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.05]"
+            sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 33vw"
             unoptimized={!card.coverImage.includes("http")}
           />
         ) : (
-          <div className="flex h-full min-h-[160px] items-center justify-center bg-slate-100 text-slate-500 dark:bg-zinc-800">
-            Case study
+          <div
+            className="flex h-full min-h-[160px] items-center justify-center bg-gradient-to-br from-[var(--color-accent)] via-[var(--color-accent-hover)] to-[var(--color-primary)] text-[var(--ds-color-accent-fg)]"
+            aria-hidden
+          >
+            <span className="font-heading text-[clamp(2rem,5vw,3rem)] font-bold tracking-tight opacity-95">
+              {initialsFromTitle(card.title)}
+            </span>
           </div>
         )}
-        <span className="absolute left-3 top-3 z-[2] rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent)] shadow-sm dark:bg-zinc-900/95">
-          {card.client || "—"}
-        </span>
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start justify-between gap-2 p-3">
+          <span className="max-w-[55%] truncate rounded-full border border-white/20 bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm dark:border-white/10 dark:bg-[#0a0f1e]/90 dark:text-[var(--color-text)]">
+            {card.client || "—"}
+          </span>
+          {card.industry ? (
+            <span className="max-w-[42%] truncate rounded-full border border-white/15 bg-[#0a0f1e]/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm dark:bg-white/10 dark:text-[var(--color-text)]">
+              {industryShort}
+            </span>
+          ) : null}
+        </div>
+
         <div
-          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-gradient-to-t from-[#0a0f1e]/95 via-[#0a0f1e]/55 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-gradient-to-t from-[var(--color-primary)]/95 via-[var(--color-primary)]/50 to-transparent opacity-0 transition-opacity duration-300 motion-reduce:transition-none group-hover:opacity-100 dark:from-[#020617]/95 dark:via-[#020617]/45"
           aria-hidden
         >
           <span className="rounded-full border border-white/35 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md">
@@ -61,38 +77,50 @@ export function CaseStudyCard({ locale, card, ctaLabel }: Props) {
           </span>
         </div>
       </div>
+
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-2 text-lg font-bold text-[var(--color-primary)] dark:text-white">
+        <h3
+          className="line-clamp-2 font-heading font-bold text-[var(--color-text)]"
+          style={{ fontSize: "clamp(1rem, 1.8vw, 1.125rem)" }}
+        >
           {card.title}
         </h3>
-        <p className="mt-2 line-clamp-3 text-sm text-[var(--color-text-muted)]">
+        <p
+          className="mt-2 line-clamp-3 text-[var(--color-text-muted)]"
+          style={{ fontSize: "clamp(0.8125rem, 1.25vw, 0.875rem)" }}
+        >
           {card.summary}
         </p>
-        <div className="mt-3 flex flex-wrap gap-1">
-          {card.services.slice(0, 4).map((s) => (
+
+        {card.metricsPreview.length ? (
+          <>
+            <div className="my-4 h-px w-full bg-[var(--color-border)] dark:bg-white/10" aria-hidden />
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {card.metricsPreview.map((m, i) => (
+                <li key={`${m.value}-${i}`} className="min-w-[3.5rem]">
+                  <div className="text-lg font-bold tabular-nums text-[var(--color-accent)]">
+                    {m.value}
+                    {m.suffix ? <span className="text-sm font-semibold">{m.suffix}</span> : null}
+                  </div>
+                  <div className="line-clamp-2 text-[clamp(0.65rem,1vw,0.75rem)] text-[var(--color-text-muted)]">
+                    {m.label}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {card.services.slice(0, 5).map((s) => (
             <span
               key={s}
-              className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
+              className="rounded-full bg-[var(--color-text-muted)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-muted)] dark:bg-white/10"
             >
               {s}
             </span>
           ))}
         </div>
-        {card.metricsPreview.length ? (
-          <ul className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-sm">
-            {card.metricsPreview.map((m, i) => (
-              <li key={`${m.value}-${i}`} className="min-w-[4rem]">
-                <div className="text-lg font-bold tabular-nums text-[var(--color-accent)]">
-                  {m.value}
-                  {m.suffix ? (
-                    <span className="text-sm">{m.suffix}</span>
-                  ) : null}
-                </div>
-                <div className="line-clamp-2 text-xs text-muted">{m.label}</div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </div>
     </Link>
   );

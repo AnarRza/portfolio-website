@@ -13,7 +13,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { CaseStudiesHero } from "@/components/public/case-studies/CaseStudiesHero";
 import { CaseStudiesPageClient } from "@/components/public/case-studies/CaseStudiesPageClient";
+import { getSession } from "@/lib/auth/session";
 import {
   resolveCanonicalUrl,
   resolveOgImageUrl,
@@ -75,7 +77,10 @@ export default async function CaseStudiesIndexPage({
   const loc = (params.locale === "en" || params.locale === "ru"
     ? params.locale
     : "az") as LocaleCode;
-  const t = await getTranslations({ locale: params.locale, namespace: "caseStudies" });
+  const [t, session] = await Promise.all([
+    getTranslations({ locale: params.locale, namespace: "caseStudies" }),
+    getSession(),
+  ]);
 
   const res = await caseStudyService.getPublishedCaseStudies({
     locale: loc,
@@ -104,23 +109,29 @@ export default async function CaseStudiesIndexPage({
     ],
   };
 
+  const isAdminSession =
+    !!session && (session.role === "admin" || session.role === "editor");
+  const publishedBadge =
+    res.nextCursor != null
+      ? t("heroProjectBadgeMany", { count: res.data.length })
+      : t("heroProjectBadge", { count: res.data.length });
+
   return (
-    <div className="min-h-screen bg-white pb-20 pt-24 dark:bg-zinc-950 md:pt-28">
+    <div className="min-h-screen bg-[var(--color-bg)] pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
-      <div className="section-padding-x mx-auto max-w-6xl">
-        <header className="mb-10 text-center md:text-left">
-          <h1 className="marketing-section-h2 mb-3 text-balance">
-            {t("indexTitle")}
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg text-[var(--color-text-muted)] md:mx-0">
-            {t("indexSubtitle")}
-          </p>
-        </header>
+      <CaseStudiesHero
+        overline={t("heroOverline")}
+        title={t("indexTitle")}
+        subtitle={t("heroSubtitle")}
+        publishedBadge={publishedBadge}
+      />
+      <div className="section-padding-x mx-auto max-w-7xl pt-2">
         <CaseStudiesPageClient
           locale={params.locale}
+          isAdminSession={isAdminSession}
           initial={{
             data: res.data,
             nextCursor: res.nextCursor,
