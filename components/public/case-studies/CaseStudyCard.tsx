@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { cn } from "@/lib/cn";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 import type { PublicCaseStudyCard } from "@/lib/services/case-study.service";
 
 type Props = {
@@ -45,7 +46,7 @@ export function CaseStudyCard({ locale, card, ctaLabel }: Props) {
             fill
             className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.05]"
             sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 33vw"
-            unoptimized={!card.coverImage.includes("http")}
+            unoptimized={isRemoteHttpSrc(card.coverImage)}
           />
         ) : (
           <div

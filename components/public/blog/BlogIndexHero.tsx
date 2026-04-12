@@ -10,6 +10,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { BlogIndexPost } from "@/lib/blog/blog-index-post";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 import WaveDivider from "@/components/about/WaveDivider";
 
 type LocaleKey = "az" | "en" | "ru";
@@ -147,7 +148,7 @@ export function BlogIndexHero({
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                       sizes="(max-width:768px) 100vw, 50vw"
-                      unoptimized={!ft.cover.includes("http")}
+                      unoptimized={isRemoteHttpSrc(ft.cover)}
                     />
                   ) : (
                     <div

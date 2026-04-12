@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 
 import { cn } from "@/lib/cn";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 import type { BlogIndexPost } from "@/lib/blog/blog-index-post";
 
 type LocaleKey = "az" | "en" | "ru";
@@ -80,7 +81,7 @@ export function BlogPostCard({
               fill
               className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.05]"
               sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 33vw"
-              unoptimized={!post.coverImage.includes("http")}
+              unoptimized={isRemoteHttpSrc(post.coverImage)}
             />
           ) : (
             <div

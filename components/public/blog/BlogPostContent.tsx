@@ -11,6 +11,7 @@ import TableOfContents, { type TocItem } from "@/components/blog/TableOfContents
 import { BlogReadingProgress } from "@/components/public/blog/BlogReadingProgress";
 import { BlogSidebarNewsletter } from "@/components/public/blog/BlogSidebarNewsletter";
 import { cn } from "@/lib/cn";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 
 type LocaleKey = "az" | "en" | "ru";
 
@@ -252,7 +253,7 @@ export default function BlogPostContent({
                     alt={title}
                     width={1200}
                     height={630}
-                    unoptimized={!post.coverImage.includes("http")}
+                    unoptimized={isRemoteHttpSrc(post.coverImage)}
                     className="max-h-[min(70vh,520px)] w-full object-cover"
                     priority
                   />
@@ -349,7 +350,7 @@ export default function BlogPostContent({
                               fill
                               className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                               sizes="(max-width:768px) 100vw, 50vw"
-                              unoptimized={!rp.coverImage.includes("http")}
+                              unoptimized={isRemoteHttpSrc(rp.coverImage)}
                             />
                           </div>
                         ) : (

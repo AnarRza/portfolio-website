@@ -21,6 +21,7 @@ import { MetricsShowcase } from "@/components/public/case-studies/MetricsShowcas
 import { RelatedCaseStudies } from "@/components/public/case-studies/RelatedCaseStudies";
 import { CaseStudyNav } from "@/components/public/case-studies/CaseStudyNav";
 import { getSession } from "@/lib/auth/session";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 import { locales } from "@/i18n";
 import {
   resolveCanonicalUrl,
@@ -192,7 +193,7 @@ export default async function CaseStudyDetailPage({
             priority
             className="object-cover"
             sizes="100vw"
-            unoptimized={!data.coverImage.includes("http")}
+            unoptimized={isRemoteHttpSrc(data.coverImage)}
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
