@@ -155,5 +155,51 @@
     "lastUpdated": "Last updated",
     "breadcrumbHome": "Home",
     "emptyPolicy": "This policy has not been published yet."
+  },
+  "errors": {
+    "layout": {
+      "logoAria": "Go to home",
+      "homeNav": "Home",
+      "copyright": "© {year} Portfolio"
+    },
+    "notFound": {
+      "metaTitle": "Page not found",
+      "title": "Page not found",
+      "subtitle": "The page you are looking for does not exist or has been moved.",
+      "backHome": "Back to home",
+      "suggestions": "Maybe you were looking for?",
+      "popularAbout": "About",
+      "popularBlog": "Blog",
+      "popularCaseStudies": "Case studies",
+      "cardHomeTitle": "Home",
+      "cardHomeDesc": "Return to the main page",
+      "cardBlogTitle": "Blog",
+      "cardBlogDesc": "Read the latest posts",
+      "cardWorkTitle": "My work",
+      "cardWorkDesc": "Browse projects"
+    },
+    "serverError": {
+      "metaTitle": "Error",
+      "title": "Something went wrong",
+      "subtitle": "An unexpected server error occurred. Please try again shortly.",
+      "retry": "Try again",
+      "backHome": "Home",
+      "details": "Error details",
+      "statusHint": "If the problem persists, check our status page.",
+      "statusLink": "Status page"
+    },
+    "unauthorized": {
+      "code": "403",
+      "title": "Access denied",
+      "subtitle": "You do not have permission to access this section",
+      "yourRole": "Your role",
+      "backDashboard": "Back to dashboard"
+    },
+    "global": {
+      "badge": "Error",
+      "title": "Something went wrong",
+      "subtitle": "The page could not be loaded. Please try again.",
+      "retry": "Try again"
+    }
   }
 }

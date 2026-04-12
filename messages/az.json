@@ -155,5 +155,51 @@
     "lastUpdated": "Son yenilənmə",
     "breadcrumbHome": "Ana səhifə",
     "emptyPolicy": "Bu siyasət hələ dərc edilməyib."
+  },
+  "errors": {
+    "layout": {
+      "logoAria": "Ana səhifəyə keç",
+      "homeNav": "Ana səhifə",
+      "copyright": "© {year} Portfolio"
+    },
+    "notFound": {
+      "metaTitle": "Səhifə tapılmadı",
+      "title": "Səhifə tapılmadı",
+      "subtitle": "Axtardığınız səhifə mövcud deyil və ya köçürülmüşdür.",
+      "backHome": "Ana səhifəyə qayıt",
+      "suggestions": "Bəlkə axtarırdınız?",
+      "popularAbout": "Haqqımda",
+      "popularBlog": "Blog",
+      "popularCaseStudies": "Keislər",
+      "cardHomeTitle": "Ana səhifə",
+      "cardHomeDesc": "Əsas səhifəyə qayıt",
+      "cardBlogTitle": "Blog",
+      "cardBlogDesc": "Son yazıları oxu",
+      "cardWorkTitle": "İşlərim",
+      "cardWorkDesc": "Layihələrə bax"
+    },
+    "serverError": {
+      "metaTitle": "Xəta",
+      "title": "Xəta baş verdi",
+      "subtitle": "Serverdə gözlənilməz xəta yarandı. Bir az sonra yenidən cəhd edin.",
+      "retry": "Yenidən cəhd et",
+      "backHome": "Ana səhifə",
+      "details": "Xəta detalları",
+      "statusHint": "Problem davam edirsə status səhifəmizi yoxlayın.",
+      "statusLink": "Status səhifəsi"
+    },
+    "unauthorized": {
+      "code": "403",
+      "title": "Giriş qadağandır",
+      "subtitle": "Bu bölməyə giriş icazəniz yoxdur",
+      "yourRole": "Sizin rolunuz",
+      "backDashboard": "Dashboard-a qayıt"
+    },
+    "global": {
+      "badge": "Xəta",
+      "title": "Xəta baş verdi",
+      "subtitle": "Səhifə yüklənmədi. Yenidən cəhd edin.",
+      "retry": "Yenidən cəhd et"
+    }
   }
 }

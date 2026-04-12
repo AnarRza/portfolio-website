@@ -155,5 +155,51 @@
     "lastUpdated": "Последнее обновление",
     "breadcrumbHome": "Главная",
     "emptyPolicy": "Эта политика ещё не опубликована."
+  },
+  "errors": {
+    "layout": {
+      "logoAria": "На главную",
+      "homeNav": "Главная",
+      "copyright": "© {year} Portfolio"
+    },
+    "notFound": {
+      "metaTitle": "Страница не найдена",
+      "title": "Страница не найдена",
+      "subtitle": "Страница не существует или была перенесена.",
+      "backHome": "На главную",
+      "suggestions": "Возможно, вы искали?",
+      "popularAbout": "Обо мне",
+      "popularBlog": "Блог",
+      "popularCaseStudies": "Кейсы",
+      "cardHomeTitle": "Главная",
+      "cardHomeDesc": "Вернуться на главную",
+      "cardBlogTitle": "Блог",
+      "cardBlogDesc": "Читать свежие статьи",
+      "cardWorkTitle": "Работы",
+      "cardWorkDesc": "Смотреть проекты"
+    },
+    "serverError": {
+      "metaTitle": "Ошибка",
+      "title": "Произошла ошибка",
+      "subtitle": "На сервере произошла непредвиденная ошибка. Попробуйте позже.",
+      "retry": "Повторить",
+      "backHome": "Главная",
+      "details": "Детали ошибки",
+      "statusHint": "Если проблема сохраняется, проверьте страницу статуса.",
+      "statusLink": "Страница статуса"
+    },
+    "unauthorized": {
+      "code": "403",
+      "title": "Доступ запрещён",
+      "subtitle": "У вас нет прав для этого раздела",
+      "yourRole": "Ваша роль",
+      "backDashboard": "В панель"
+    },
+    "global": {
+      "badge": "Ошибка",
+      "title": "Произошла ошибка",
+      "subtitle": "Страница не загрузилась. Попробуйте снова.",
+      "retry": "Повторить"
+    }
   }
 }
