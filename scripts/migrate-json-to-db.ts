@@ -175,18 +175,22 @@ function hashContactIp(ip: string): string {
   return createHash("sha256").update(`${ip}|${pepper}`).digest("hex");
 }
 
+
 function mapContactStatus(raw: unknown): SubmissionStatus {
-  if (typeof raw !== "string") return "NEW";
+  if (typeof raw !== "string") return "NEW" as SubmissionStatus;
   const key = raw.toLowerCase();
-  const map: Record<string, SubmissionStatus> = {
+  const map: Record<string, string> = {
     pending: "NEW",
     new: "NEW",
-    contacted: "CONTACTED",
-    qualified: "QUALIFIED",
-    closed: "CLOSED",
+    read: "READ",
+    contacted: "READ",
+    replied: "REPLIED",
+    qualified: "REPLIED",
+    archived: "ARCHIVED",
+    closed: "ARCHIVED",
     spam: "SPAM",
   };
-  return map[key] ?? "NEW";
+  return (map[key] ?? "NEW") as SubmissionStatus;
 }
 
 function normalizeBlogPost(raw: unknown) {
@@ -356,51 +360,105 @@ type NavbarFile = {
 
 async function migrateNavbarConfig() {
   const cfg = readJsonFile<NavbarFile>("navbar-config.json");
-  if (!cfg) return;
+  const items = Array.isArray(cfg?.menuItems) ? cfg!.menuItems! : [];
 
-  if (cfg.brand) {
+  const brand = cfg?.brand as Record<string, string> | undefined;
+  const logoText =
+    brand && typeof brand === "object"
+      ? {
+          az: String(brand.az ?? "Portfolio"),
+          en: brand.en !== undefined ? String(brand.en) : undefined,
+          ru: brand.ru !== undefined ? String(brand.ru) : undefined,
+        }
+      : { az: "Portfolio", en: "Portfolio", ru: "Портфолио" };
+
+  const links = items
+    .filter((item) => item.enabled !== false)
+    .sort((a, b) => (typeof a.order === "number" ? a.order : 0) - (typeof b.order === "number" ? b.order : 0))
+    .map((item, i) => {
+      const lab = item.label ?? {};
+      return {
+        id: typeof item.id === "string" && item.id ? item.id : `nav-${i}`,
+        labelAz:
+          typeof lab.az === "string" && lab.az
+            ? lab.az
+            : typeof lab.en === "string"
+              ? lab.en
+              : item.href,
+        labelEn: typeof lab.en === "string" ? lab.en : undefined,
+        labelRu: typeof lab.ru === "string" ? lab.ru : undefined,
+        url: item.href,
+        newTab: false,
+        hidden: false,
+      };
+    });
+
+  const cta = cfg?.cta as Record<string, unknown> | undefined;
+  const ctaText = (cta?.text ?? {}) as Record<string, string>;
+  const ctaLabel = {
+    az: String(ctaText.az ?? "İşə başlayaq"),
+    en: ctaText.en !== undefined ? String(ctaText.en) : undefined,
+    ru: ctaText.ru !== undefined ? String(ctaText.ru) : undefined,
+  };
+
+  await prisma.navbarConfig.upsert({
+    where: { id: "navbar" },
+    create: {
+      id: "navbar",
+      logoType: "text",
+      logoText: logoText as Prisma.InputJsonValue,
+      logoImageUrl: null,
+      logoAlt: null,
+      links: links as Prisma.InputJsonValue,
+      ctaLabel: ctaLabel as Prisma.InputJsonValue,
+      ctaUrl: typeof cta?.href === "string" ? cta.href : "/contact",
+      ctaStyle: "primary",
+      ctaVisible: cta?.enabled !== false,
+      announcementActive: false,
+      announcementText: { az: "", en: "", ru: "" } as Prisma.InputJsonValue,
+      announcementUrl: null,
+      announcementColor: null,
+      announcementClosable: true,
+      isSticky: true,
+      transparentHero: true,
+    },
+    update: {
+      logoText: logoText as Prisma.InputJsonValue,
+      links: links as Prisma.InputJsonValue,
+      ctaLabel: ctaLabel as Prisma.InputJsonValue,
+      ctaUrl: typeof cta?.href === "string" ? cta.href : "/contact",
+      ctaVisible: cta?.enabled !== false,
+    },
+  });
+
+  if (cfg?.brand) {
     await prisma.siteConfig.upsert({
       where: { key: "navbar.brand" },
       create: {
         key: "navbar.brand",
         value: cfg.brand as Prisma.InputJsonValue,
         group: "navbar",
-        label: "Navbar brand",
+        label: "Navbar brand (legacy)",
         type: "json",
       },
       update: { value: cfg.brand as Prisma.InputJsonValue },
     });
   }
-  if (cfg.cta) {
+  if (cfg?.cta) {
     await prisma.siteConfig.upsert({
       where: { key: "navbar.cta" },
       create: {
         key: "navbar.cta",
         value: cfg.cta as Prisma.InputJsonValue,
         group: "navbar",
-        label: "Navbar CTA",
+        label: "Navbar CTA (legacy)",
         type: "json",
       },
       update: { value: cfg.cta as Prisma.InputJsonValue },
     });
   }
 
-  const items = Array.isArray(cfg.menuItems) ? cfg.menuItems : [];
-  await prisma.$transaction(async (tx) => {
-    await tx.navbarConfig.deleteMany({});
-    if (items.length > 0) {
-      await tx.navbarConfig.createMany({
-        data: items.map((item) => ({
-          label: item.label as Prisma.InputJsonValue,
-          href: item.href,
-          order: typeof item.order === "number" ? item.order : 0,
-          isActive: item.enabled !== false,
-          openNew: false,
-        })),
-      });
-    }
-  });
-  log("navbar-config.json done", `${items.length} menu rows`);
+  log("navbar-config.json done", `singleton + ${items.length} links`);
 }
 
 type ContactJson = {

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { FaPhotoVideo } from "react-icons/fa";
 
-const NAV_PATHS: { path: string; label: string }[] = [
+const NAV_PATHS: { path: string; label: string; icon?: "media" }[] = [
   { path: "/admin/dashboard", label: "Dashboard" },
   { path: "/admin/hero", label: "Hero" },
   { path: "/admin/about", label: "Haqqımda" },
@@ -12,11 +13,14 @@ const NAV_PATHS: { path: string; label: string }[] = [
   { path: "/admin/projects", label: "Layihələr" },
   { path: "/admin/selected-works", label: "Seçilmiş İşlər" },
   { path: "/admin/testimonials", label: "Rəylər" },
+  { path: "/admin/case-studies", label: "Case Studies" },
   { path: "/admin/faq", label: "FAQ" },
+  { path: "/admin/media", label: "Media", icon: "media" },
   { path: "/admin/blog", label: "Blog" },
   { path: "/admin/leads", label: "Leads" },
+  { path: "/admin/newsletter", label: "Newsletter" },
   { path: "/admin/contact-config", label: "Əlaqə Ayarları" },
-  { path: "/admin/footer-config", label: "Footer" },
+  { path: "/admin/settings/navigation", label: "Naviqasiya" },
   { path: "/admin/seo", label: "SEO" },
   { path: "/admin/marketing", label: "Marketing" },
   { path: "/admin/settings", label: "Ayarlar" },
@@ -33,6 +37,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [pendingTestimonials, setPendingTestimonials] = useState<number | null>(
     null,
   );
+  const [draftCaseStudies, setDraftCaseStudies] = useState<number | null>(null);
+  const [pendingNewsletter, setPendingNewsletter] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +50,40 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const j = (await res.json()) as { pending?: number };
       if (!cancelled && typeof j.pending === "number") {
         setPendingTestimonials(j.pending);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await fetch("/api/admin/case-studies/stats", {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const j = (await res.json()) as { draft?: number };
+      if (!cancelled && typeof j.draft === "number") {
+        setDraftCaseStudies(j.draft);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await fetch("/api/admin/newsletter/subscribers/stats", {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const j = (await res.json()) as { pending?: number };
+      if (!cancelled && typeof j.pending === "number") {
+        setPendingNewsletter(j.pending);
       }
     })();
     return () => {
@@ -84,12 +124,32 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
               }`}
             >
-              <span>{item.label}</span>
+              <span className="flex items-center gap-2">
+                {NAV_PATHS.find((n) => `/${locale}${n.path}` === item.href)?.icon ===
+                "media" ? (
+                  <FaPhotoVideo className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
+                ) : null}
+                {item.label}
+              </span>
               {item.href.endsWith("/admin/testimonials") &&
               pendingTestimonials !== null &&
               pendingTestimonials > 0 ? (
                 <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold leading-none text-white">
                   {pendingTestimonials > 99 ? "99+" : pendingTestimonials}
+                </span>
+              ) : null}
+              {item.href.endsWith("/admin/case-studies") &&
+              draftCaseStudies !== null &&
+              draftCaseStudies > 0 ? (
+                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {draftCaseStudies > 99 ? "99+" : draftCaseStudies}
+                </span>
+              ) : null}
+              {item.href.endsWith("/admin/newsletter") &&
+              pendingNewsletter !== null &&
+              pendingNewsletter > 0 ? (
+                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {pendingNewsletter > 99 ? "99+" : pendingNewsletter}
                 </span>
               ) : null}
             </Link>

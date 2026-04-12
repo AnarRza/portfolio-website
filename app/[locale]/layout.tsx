@@ -9,6 +9,7 @@ import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
 import Header from "@/components/layout/Header";
 import { configService } from "@/lib/services/config.service";
+import { navFooterService } from "@/lib/services/nav-footer.service";
 import ConditionalFooter from "@/components/layout/ConditionalFooter";
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ConfigProvider } from '@/components/ConfigProvider';
@@ -144,11 +145,10 @@ export default async function LocaleLayout({
   // Required with generateStaticParams so requestLocale / getMessages don't stall (next-intl)
   setRequestLocale(locale);
 
-  const [messages, navbarDocument, brandColors, brandTexts] = await Promise.all([
+  const [messages, navbar, brandColors] = await Promise.all([
     getMessages(),
-    configService.getNavbarDocumentJson(),
+    navFooterService.getNavbarForPublicAsync(locale),
     configService.getConfigValue("brand.colors"),
-    configService.getConfigValue("brand.texts"),
   ]);
 
   return (
@@ -202,7 +202,7 @@ export default async function LocaleLayout({
                   <ConditionalMarketingTools />
                   <WebVitals />
                   <div className="flex flex-col min-h-screen">
-                    <Header navbarDocument={navbarDocument} />
+                    <Header navbar={navbar} />
                     <main className="flex-grow">
                       {children}
                     </main>

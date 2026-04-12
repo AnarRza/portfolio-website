@@ -1,11 +1,11 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: SiteConfig key/value + NavbarConfig rows behind one API
-// ⚡ WHY THIS APPROACH: upsert for config keys; transaction replace for full navbar list
-// 🔄 ALTERNATIVES: EAV only vs navbar as JSON blob (rejected: schema already normalized)
+// 🔍 WHY THIS EXISTS: SiteConfig key/value store for brand, hero, and app settings.
+// ⚡ WHY THIS APPROACH: upsert for config keys by string id.
+// 🔄 ALTERNATIVES: Single JSON document per group (rejected: existing keys already granular).
 // 🗄️ DATA FLOW: Route → Service → Repository → DB
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { NavbarConfig, Prisma, SiteConfig } from "@prisma/client";
+import type { Prisma, SiteConfig } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
 
@@ -47,28 +47,9 @@ async function getAll(): Promise<SiteConfig[]> {
   });
 }
 
-async function getNavbarLinks(): Promise<NavbarConfig[]> {
-  return prisma.navbarConfig.findMany({
-    orderBy: { order: "asc" },
-  });
-}
-
-async function setNavbarLinks(
-  links: Prisma.NavbarConfigCreateManyInput[],
-): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await tx.navbarConfig.deleteMany({});
-    if (links.length > 0) {
-      await tx.navbarConfig.createMany({ data: links });
-    }
-  });
-}
-
 export const configRepository = {
   get,
   set,
   getGroup,
   getAll,
-  getNavbarLinks,
-  setNavbarLinks,
 };

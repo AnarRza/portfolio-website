@@ -92,32 +92,131 @@ model SiteConfig {
   updatedAt DateTime @updatedAt
 }
 
+/// Singleton row `id = "navbar"`: header logo, links (JSON tree), CTA, announcement, behavior flags.
 model NavbarConfig {
-  id       String  @id @default(cuid())
-  label    Json
-  href     String
-  order    Int
-  isActive Boolean @default(true)
-  openNew  Boolean @default(false)
+  id                     String   @id @default("navbar")
+  logoType               String   @default("text")
+  logoText               Json?
+  logoImageUrl           String?
+  logoAlt                String?
+  links                  Json     @default("[]")
+  ctaLabel               Json     @default("{}")
+  ctaUrl                 String?
+  ctaStyle               String   @default("primary")
+  ctaVisible             Boolean  @default(true)
+  announcementActive     Boolean  @default(false)
+  announcementText       Json     @default("{}")
+  announcementUrl        String?
+  announcementColor      String?
+  announcementClosable   Boolean  @default(true)
+  isSticky               Boolean  @default(true)
+  transparentHero        Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
+
+/// Singleton row `id = "footer"`: columns, socials, newsletter block, legal links, theme.
+model FooterConfig {
+  id                    String   @id @default("footer")
+  logoType              String   @default("text")
+  logoText              Json?
+  logoImageUrl          String?
+  aboutText             Json     @default("{}")
+  columns               Json     @default("[]")
+  socialLinks           Json     @default("[]")
+  showNewsletter        Boolean  @default(true)
+  newsletterTitle       Json     @default("{}")
+  newsletterPlaceholder Json     @default("{}")
+  copyrightText         Json     @default("{}")
+  bottomLinks           Json     @default("[]")
+  footerStyle           String   @default("dark")
+  updatedAt             DateTime @updatedAt
 }
 
 model MediaFile {
-  id           String   @id @default(cuid())
-  originalName String
-  storedName   String   @unique
-  mimeType     String
-  sizeBytes    Int
-  url          String
-  uploadedBy   String
-  createdAt    DateTime @default(now())
+  id          String      @id @default(cuid())
+  filename    String
+  storagePath String      @unique
+  publicUrl   String
+  folder      MediaFolder @default(GENERAL)
+  mimeType    String
+  size        Int
+  width       Int?
+  height      Int?
+  altText     String?
+  hash        String?
+  usedIn      String[]    @default([])
+  uploadedBy  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([folder, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([hash])
+  @@index([filename])
+}
+
+enum MediaFolder {
+  BLOG
+  TESTIMONIALS
+  CASE_STUDIES
+  ABOUT
+  GENERAL
+}
+
+enum SubscriberStatus {
+  PENDING
+  ACTIVE
+  UNSUBSCRIBED
+  BOUNCED
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  FAILED
 }
 
 model NewsletterSubscriber {
-  id          String    @id @default(cuid())
-  email       String    @unique
-  confirmedAt DateTime?
-  source      String?
-  createdAt   DateTime  @default(now())
+  id             String           @id @default(cuid())
+  email          String           @unique
+  status         SubscriberStatus @default(PENDING)
+  confirmToken   String?          @unique
+  confirmTokenAt DateTime?
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  unsubToken     String           @unique @default(dbgenerated("(gen_random_uuid())::text"))
+  source         String?
+  ipAddress      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @default(now()) @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model NewsletterCampaign {
+  id             String         @id @default(cuid())
+  status         CampaignStatus @default(DRAFT)
+  subjectAz      String
+  subjectEn      String?
+  subjectRu      String?
+  previewAz      String?
+  previewEn      String?
+  previewRu      String?
+  contentAz      String         @db.Text
+  contentEn      String?        @db.Text
+  contentRu      String?        @db.Text
+  targetLocale   String?
+  scheduledAt    DateTime?
+  sentAt         DateTime?
+  sentCount      Int            @default(0)
+  openCount      Int            @default(0)
+  clickCount     Int            @default(0)
+  resendBatchId  String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, updatedAt(sort: Desc)])
 }
 
 model Testimonial {
@@ -165,4 +264,73 @@ enum TestimonialStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+model CaseStudy {
+  id        String            @id @default(cuid())
+  slug      String            @unique
+  status    CaseStudyStatus   @default(DRAFT)
+  featured  Boolean           @default(false)
+  sortOrder Int               @default(0)
+
+  titleAz   String
+  titleEn   String?
+  titleRu   String?
+  summaryAz String
+  summaryEn String?
+  summaryRu String?
+  contentAz String            @db.Text
+  contentEn String?           @db.Text
+  contentRu String?           @db.Text
+  clientAz  String?
+  clientEn  String?
+  clientRu  String?
+  industryAz String?
+  industryEn String?
+  industryRu String?
+  challengeAz String?          @db.Text
+  challengeEn String?        @db.Text
+  challengeRu String?        @db.Text
+  solutionAz  String?        @db.Text
+  solutionEn  String?        @db.Text
+  solutionRu  String?        @db.Text
+  resultAz    String?        @db.Text
+  resultEn    String?        @db.Text
+  resultRu    String?        @db.Text
+
+  coverImage    String?
+  galleryImages String[]     @default([])
+
+  duration   String?
+  year       Int?
+  projectUrl String?
+  services   String[]        @default([])
+
+  metaTitle String?
+  metaDesc  String?
+  ogImage   String?
+
+  metrics CaseStudyMetric[]
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model CaseStudyMetric {
+  id          String    @id @default(cuid())
+  caseStudyId String
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  labelAz     String
+  labelEn     String?
+  labelRu     String?
+  value       String
+  suffix      String?
+  sortOrder   Int       @default(0)
+}
+
+enum CaseStudyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
 }
