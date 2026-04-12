@@ -17,6 +17,7 @@ const NAV_PATHS: { path: string; label: string; icon?: "media" }[] = [
   { path: "/admin/faq", label: "FAQ" },
   { path: "/admin/media", label: "Media", icon: "media" },
   { path: "/admin/blog", label: "Blog" },
+  { path: "/admin/blog-settings", label: "Blog səhifəsi" },
   { path: "/admin/leads", label: "Leads" },
   { path: "/admin/newsletter", label: "Newsletter" },
   { path: "/admin/contact-config", label: "Əlaqə Ayarları" },

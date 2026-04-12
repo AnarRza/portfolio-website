@@ -5,28 +5,28 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import BlogPostContent, {
   type BlogPostForContent,
   type RelatedPostCard,
-} from "@/components/blog/BlogPostContent";
+} from "@/components/public/blog/BlogPostContent";
 import { getSession } from "@/lib/auth/session";
 import { renderBlogBodyHtmlForPublic } from "@/lib/blog/render-blog-body-html";
 import {
   parseHeroAuthorFromDoc,
   type HeroAuthorPublic,
 } from "@/lib/marketing/hero-author-public";
-import { absoluteUrl, getSiteUrl } from "@/lib/seo/site-url";
+import { absoluteUrl } from "@/lib/seo/site-url";
 import {
   resolveCanonicalUrl,
   resolveOgImageUrl,
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
+import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
 import { seoService } from "@/lib/services/seo.service";
-import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import BlogArticleJsonLd from "@/components/seo/BlogArticleJsonLd";
 
 interface BlogPostPageProps {
@@ -61,22 +61,17 @@ async function getPost(
   slug: string,
   locale: string,
   includeDrafts: boolean,
-): Promise<BlogPostFromApi | null | undefined> {
+): Promise<BlogPostFromApi | null> {
+  const loc = pickLocale(locale);
   try {
-    const baseUrl = getSiteUrl();
-    const init: RequestInit = { cache: "no-store" };
     if (includeDrafts) {
-      const cookie = (await headers()).get("cookie");
-      if (cookie) {
-        init.headers = { cookie };
-      }
+      const row = await blogService.getPostBySlugForPreview(slug, loc);
+      if (!row) return null;
+      return blogPostToLegacyApi(row) as BlogPostFromApi;
     }
-    const res = await fetch(`${baseUrl}/api/blog/posts`, init);
-    if (!res.ok) return null;
-
-    const posts = (await res.json()) as BlogPostFromApi[];
-    const loc = pickLocale(locale);
-    return posts.find((row) => row.slug[loc] === slug);
+    const row = await blogService.getPostBySlug(slug, loc);
+    if (!row) return null;
+    return blogPostToLegacyApi(row) as BlogPostFromApi;
   } catch (error) {
     console.error("Failed to fetch post:", error);
     return null;
@@ -215,11 +210,29 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const [seo, author, relatedPosts] = await Promise.all([
+  const [seo, author, relatedPosts, tArticle] = await Promise.all([
     seoService.getSeoForPage(`blog:${slug}`, locale),
     getAuthor(locale),
     getRelatedPosts(locale, post.id, post.category),
+    getTranslations({ locale, namespace: "blog" }),
   ]);
+
+  const articleLabels = {
+    breadcrumbHome: tArticle("article.breadcrumbHome"),
+    breadcrumbBlog: tArticle("article.breadcrumbBlog"),
+    tocHeading: tArticle("article.tocHeading"),
+    shareHeading: tArticle("article.shareHeading"),
+    sidebarShare: tArticle("article.sidebarShare"),
+    sidebarNewsletter: tArticle("article.sidebarNewsletter"),
+    readSuffix: tArticle("article.readSuffix"),
+    relatedTitle: tArticle("article.relatedTitle"),
+    byPrefix: tArticle("article.byPrefix"),
+    emailPlaceholder: tArticle("article.emailPlaceholder"),
+    subscribe: tArticle("article.subscribe"),
+    subscribeOk: tArticle("article.subscribeOk"),
+    subscribeErr: tArticle("article.subscribeErr"),
+    viewsLabel: tArticle("article.viewsLabel"),
+  };
 
   const { html: bodyHtml, toc } = renderBlogBodyHtmlForPublic(
     post.body,
@@ -259,6 +272,7 @@ export default async function BlogPostPage({
         author={author}
         relatedPosts={relatedPosts}
         shareUrl={absoluteUrl(`/${locale}/blog/${slug}`)}
+        labels={articleLabels}
       />
     </>
   );

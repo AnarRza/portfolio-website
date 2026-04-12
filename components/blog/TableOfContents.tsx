@@ -10,9 +10,11 @@ export type TocItem = {
 
 type Props = {
   items: TocItem[];
+  /** Visible heading above the list (defaults to Azerbaijani). */
+  heading?: string;
 };
 
-export default function TableOfContents({ items }: Props) {
+export default function TableOfContents({ items, heading = "Mündəricat" }: Props) {
   const [activeId, setActiveId] = useState<string>(() => items[0]?.id ?? "");
   const observerRef = useRef<IntersectionObserver | null>(null);
 
@@ -45,9 +47,7 @@ export default function TableOfContents({ items }: Props) {
 
   return (
     <nav aria-label="Table of contents" className="space-y-1 text-sm">
-      <p className="mb-3 font-semibold text-gray-900 dark:text-white">
-        Mündəricat
-      </p>
+      <p className="mb-3 font-semibold text-[var(--color-text)]">{heading}</p>
       <ul className="space-y-1">
         {items.map((item) => {
           const isActive = activeId === item.id;
@@ -63,8 +63,8 @@ export default function TableOfContents({ items }: Props) {
                   "block rounded px-2 py-1 transition-colors",
                   item.level === 3 ? "pl-5" : "",
                   isActive
-                    ? "bg-primary/10 font-medium text-primary"
-                    : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white",
+                    ? "bg-[var(--color-accent-muted)] font-medium text-[var(--color-accent)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]",
                 ].join(" ")}
               >
                 {item.text}
