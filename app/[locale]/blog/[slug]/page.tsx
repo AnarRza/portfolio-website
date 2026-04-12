@@ -75,7 +75,8 @@ async function getPost(
     if (!res.ok) return null;
 
     const posts = (await res.json()) as BlogPostFromApi[];
-    return posts.find((row) => row.slug[locale] === slug);
+    const loc = pickLocale(locale);
+    return posts.find((row) => row.slug[loc] === slug);
   } catch (error) {
     console.error("Failed to fetch post:", error);
     return null;
@@ -112,8 +113,9 @@ async function getRelatedPosts(
     );
     return rows.map((r) => {
       const legacy = blogPostToLegacyApi(r);
+      const legacySlug = legacy.slug as Record<string, string> | undefined;
       return {
-        slug: legacy.slug[loc] ?? r.slug,
+        slug: legacySlug?.[loc] ?? r.slug,
         title: (r.title as Record<string, string>)?.[loc] ?? "",
         excerpt: (r.excerpt as Record<string, string>)?.[loc] ?? "",
         coverImage: r.coverImage ?? "",
@@ -141,10 +143,11 @@ export async function generateMetadata({
 
   const seo = await seoService.getSeoForPage(`blog:${slug}`, locale);
 
+  const loc = pickLocale(locale);
   const fallbackTitle =
-    post.seo?.metaTitle?.[locale] || post.title[locale];
+    post.seo?.metaTitle?.[loc] || post.title[loc];
   const fallbackDescription =
-    post.seo?.metaDescription?.[locale] || post.excerpt[locale];
+    post.seo?.metaDescription?.[loc] || post.excerpt[loc];
   const title = seo.title.trim() ? seo.title : fallbackTitle;
   const description = seo.description.trim()
     ? seo.description
