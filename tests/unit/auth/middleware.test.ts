@@ -29,7 +29,6 @@ vi.mock("@/lib/env", () => ({
 
 import {
   requireAdmin,
-  requireRole,
   requireAdminOrRevalidateSecret,
 } from "@/lib/auth/middleware";
 
@@ -52,6 +51,7 @@ describe("requireAdmin", () => {
     mockGetIronSession.mockResolvedValue({
       adminId: "x",
       role: "guest",
+      username: "u",
       ...ironStub,
     });
     const handler = requireAdmin(async () => NextResponse.json({ ok: true }));
@@ -59,47 +59,32 @@ describe("requireAdmin", () => {
     expect(res.status).toBe(401);
   });
 
-  it("should call inner handler when admin is authenticated", async () => {
+  it("should call inner handler when SUPER_ADMIN is authenticated", async () => {
     mockGetIronSession.mockResolvedValue({
       adminId: "x",
-      role: "admin",
+      role: "SUPER_ADMIN",
+      username: "root",
       ...ironStub,
     });
     const handler = requireAdmin(async () =>
-      NextResponse.json({ ok: true }, { status: 200 })
+      NextResponse.json({ ok: true }, { status: 200 }),
     );
     const res = await handler(new NextRequest("http://localhost/x"));
     expect(res.status).toBe(200);
   });
 
-  it("should allow editor role through requireAdmin", async () => {
+  it("should allow VIEWER role through requireAdmin", async () => {
     mockGetIronSession.mockResolvedValue({
       adminId: "x",
-      role: "editor",
+      role: "VIEWER",
+      username: "v",
       ...ironStub,
     });
     const handler = requireAdmin(async () =>
-      NextResponse.json({ ok: true }, { status: 200 })
+      NextResponse.json({ ok: true }, { status: 200 }),
     );
     const res = await handler(new NextRequest("http://localhost/x"));
     expect(res.status).toBe(200);
-  });
-});
-
-describe("requireRole", () => {
-  beforeEach(() => mockGetIronSession.mockReset());
-
-  it("should block editor when only admin may pass", async () => {
-    mockGetIronSession.mockResolvedValue({
-      adminId: "x",
-      role: "editor",
-      ...ironStub,
-    });
-    const handler = requireRole("admin")(async () =>
-      NextResponse.json({ ok: true })
-    );
-    const res = await handler(new NextRequest("http://localhost/x"));
-    expect(res.status).toBe(401);
   });
 });
 
@@ -109,7 +94,7 @@ describe("requireAdminOrRevalidateSecret", () => {
   it("should allow valid x-revalidate-secret without session", async () => {
     mockGetIronSession.mockResolvedValue({ ...ironStub });
     const handler = requireAdminOrRevalidateSecret(async () =>
-      NextResponse.json({ ok: true })
+      NextResponse.json({ ok: true }),
     );
     const req = new NextRequest("http://localhost/x", {
       headers: { "x-revalidate-secret": "1".repeat(32) },
