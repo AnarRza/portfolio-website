@@ -55,6 +55,13 @@ export const AuditAction = {
   NEWSLETTER_WEBHOOK: "newsletter.webhook_event",
 
   GDPR_CONFIG_UPDATE: "gdpr.config_update",
+
+  TEAM_INVITE: "team.invite",
+  TEAM_INVITE_RESEND: "team.invite_resend",
+  TEAM_ACCEPT_INVITE: "team.accept_invite",
+  TEAM_ROLE_UPDATE: "team.role_update",
+  TEAM_DEACTIVATE: "team.deactivate",
+  TEAM_REACTIVATE: "team.reactivate",
 } as const;
 
 export type AuditActionName = (typeof AuditAction)[keyof typeof AuditAction];
