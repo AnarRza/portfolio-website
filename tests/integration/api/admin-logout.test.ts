@@ -42,8 +42,9 @@ describe("POST /api/admin/logout", () => {
 
   it("records audit when session existed", async () => {
     await createSession(null, {
-      adminId: "admin",
-      role: "admin",
+      adminId: "admin-id",
+      role: "SUPER_ADMIN",
+      username: "root",
       loggedInAt: Date.now(),
     });
     expect(hoisted.jar.has(getAdminSessionCookieName())).toBe(true);
@@ -52,7 +53,7 @@ describe("POST /api/admin/logout", () => {
     expect(res.status).toBe(200);
 
     expect(hoisted.logAction).toHaveBeenCalledWith(
-      "admin",
+      "admin-id",
       AuditAction.AUTH_LOGOUT,
       undefined,
       undefined,
