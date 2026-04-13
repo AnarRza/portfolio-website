@@ -1,16 +1,16 @@
-import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { NextResponse } from "next/server";
 
-const footerDataPath = path.join(process.cwd(), 'data', 'footer-data.json');
+import { navFooterService } from "@/lib/services/nav-footer.service";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const footerData = JSON.parse(fs.readFileSync(footerDataPath, 'utf8'));
-    return NextResponse.json(footerData);
+    const data = await navFooterService.getFooterForPublicAsync("az");
+    return NextResponse.json(data);
   } catch (error) {
-    console.error('Error fetching footer data:', error);
-    return NextResponse.json({ error: 'Failed to fetch footer data' }, { status: 500 });
+    console.error("footer GET failed", error);
+    return NextResponse.json({ error: "Failed to fetch footer data" }, { status: 500 });
   }
 }
-
