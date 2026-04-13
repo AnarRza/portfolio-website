@@ -42,7 +42,7 @@ describe("/api/contact-submissions", () => {
   it("should return 200 on GET with valid staff session", async () => {
     mockGetIronSession.mockResolvedValue({
       adminId: "a",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       ...ironStub,
     });
     const res = await GET(new NextRequest("http://localhost/api/contact-submissions"));
