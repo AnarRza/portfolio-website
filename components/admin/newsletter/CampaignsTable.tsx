@@ -73,7 +73,10 @@ export function CampaignsTable({
                   )}`}
                 >
                   {r.status === "SENDING" ? (
-                    <span className="inline-block h-2 w-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    <span
+                      className="inline-block h-2 w-2 animate-pulse rounded-full bg-current opacity-90 motion-reduce:animate-none motion-reduce:opacity-100"
+                      aria-hidden
+                    />
                   ) : null}
                   {r.status}
                   {r.status === "SCHEDULED" && r.scheduledAt ? (
