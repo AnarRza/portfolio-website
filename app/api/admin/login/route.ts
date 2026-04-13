@@ -1,22 +1,20 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Single entry for admin authentication using sealed cookies instead of forgeable base64 tokens.
-// ⚡ WHY THIS APPROACH: Zod validates body; timing-safe compares for env secrets; iron-session persists role; rate limit slows brute force.
-// 🔄 ALTERNATIVES: OAuth-only admin (rejected: marketing site wants simple env credentials); magic link (rejected: email infra not guaranteed).
-// ⚠️  TRADEOFFS: Env-held plaintext password — acceptable only with strong unique password + HTTPS; prefer SSO later.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/**
+ * @file route.ts — /api/admin/login
+ * @description DB-backed staff login (bcrypt) with iron-session cookie.
+ */
 
 import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
+
 import { AuditAction, AUDIT_ACTOR_SYSTEM } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
 import { createSession } from "@/lib/auth/session";
-import { timingSafeStringEqual } from "@/lib/auth/timing-safe";
 import {
   clearLoginAttempts,
   registerFailedLoginAttempt,
 } from "@/lib/auth/login-rate-limit";
-import { env } from "@/lib/env";
-
+import { adminUserRepository } from "@/lib/repositories/admin-user.repository";
 const loginBodySchema = z.object({
   username: z.string().min(1).max(256),
   password: z.string().min(1).max(256),
@@ -32,11 +30,8 @@ function clientIp(request: NextRequest): string {
   return "unknown";
 }
 
-/**
- * @description Authenticates admin credentials and issues an iron-session cookie.
- * @security Rate limits failed attempts; uses timing-safe compares; never echoes which field failed.
- * @throws {Error} Never — returns JSON errors instead.
- */
+export const runtime = "nodejs";
+
 export async function POST(request: NextRequest) {
   const ip = clientIp(request);
 
@@ -51,7 +46,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -74,14 +69,18 @@ export async function POST(request: NextRequest) {
         headers: {
           "Retry-After": String(limit.retryAfterSec),
         },
-      }
+      },
     );
   }
 
-  const userOk = timingSafeStringEqual(username, env.ADMIN_USERNAME);
-  const passOk = timingSafeStringEqual(password, env.ADMIN_PASSWORD);
+  const user = await adminUserRepository.findByUsername(username);
+  let authenticated = false;
 
-  if (!userOk || !passOk) {
+  if (user && user.isActive) {
+    authenticated = await bcrypt.compare(password, user.passwordHash);
+  }
+
+  if (!authenticated || !user) {
     logAction(
       AUDIT_ACTOR_SYSTEM,
       AuditAction.AUTH_LOGIN_FAILURE,
@@ -92,26 +91,22 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json(
       { error: "Invalid username or password" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
   clearLoginAttempts(ip);
 
   await createSession(null, {
-    adminId: env.ADMIN_USERNAME,
-    role: "admin",
+    adminId: user.id,
+    role: user.role,
+    username: user.username,
     loggedInAt: Date.now(),
   });
 
-  logAction(
-    env.ADMIN_USERNAME,
-    AuditAction.AUTH_LOGIN,
-    undefined,
-    undefined,
-    { ok: true },
-    ip,
-  );
+  await adminUserRepository.updateLastLogin(user.id);
+
+  logAction(user.id, AuditAction.AUTH_LOGIN, undefined, undefined, { ok: true }, ip);
 
   return NextResponse.json({ success: true });
 }
