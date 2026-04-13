@@ -7,6 +7,7 @@ import ContactCards from '@/components/ContactCards';
 import ContactForm from '@/components/ContactForm';
 import FAQ from '@/components/FAQ';
 import MapLazy from '@/components/MapLazy';
+import { FormSkeleton, Skeleton } from '@/components/ui/skeleton';
 
 const TAGLINE = "Layihəniz üçün 24 saat ərzində geri dönüş";
 const ADDRESS = "Bakı şəhəri, Nizami rayonu, Məhəmməd Hadi küçəsi, 123";
@@ -58,11 +59,21 @@ export default function ContactPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-300">Yüklənir...</p>
-        </div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900" aria-busy="true">
+        <main className="container-custom py-24 md:py-28">
+          <div className="mx-auto max-w-3xl space-y-8">
+            <div className="space-y-4 text-center">
+              <Skeleton variant="rect" className="mx-auto h-12 w-3/4 max-w-xl" height={48} />
+              <Skeleton variant="rect" className="mx-auto h-6 w-2/3 max-w-lg" height={24} />
+              <div className="mx-auto flex flex-wrap justify-center gap-4 pt-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} variant="rect" className="h-12 w-24 rounded-lg" height={48} />
+                ))}
+              </div>
+            </div>
+            <FormSkeleton fields={5} showSubmit={false} />
+          </div>
+        </main>
       </div>
     );
   }
