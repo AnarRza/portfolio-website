@@ -42,7 +42,7 @@ export function Avatar({
   if (isLoading) {
     return (
       <Skeleton
-        shape="circle"
+        variant="circle"
         className={cn(s.box, className)}
         aria-hidden
       />

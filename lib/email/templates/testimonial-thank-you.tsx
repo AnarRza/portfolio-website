@@ -1,3 +1,5 @@
+import { escHtml } from "@/lib/utils/html-escape";
+
 export type TestimonialThankYouEmailProps = {
   name: string;
 };
@@ -25,12 +27,4 @@ export function renderTestimonialThankYouEmailHtml(
     </table>
   </body>
 </html>`;
-}
-
-function escHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

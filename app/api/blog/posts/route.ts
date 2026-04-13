@@ -31,9 +31,7 @@ function isPrismaNotFound(e: unknown): boolean {
 export async function GET(request: NextRequest) {
   try {
     const session = await getSession(request);
-    const isStaff =
-      !!session?.adminId &&
-      (session.role === "admin" || session.role === "editor");
+    const isStaff = !!session?.adminId && session.role !== "VIEWER";
     const posts = await blogService.listPostsForApiResponse(isStaff);
     return NextResponse.json(posts);
   } catch (error) {

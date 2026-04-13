@@ -44,7 +44,7 @@ describe("GET /api/blog/posts", () => {
     listPosts.mockResolvedValueOnce([]);
     vi.mocked(getSession).mockResolvedValueOnce({
       adminId: "admin",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       loggedInAt: Date.now(),
     });
     const res = await GET(new NextRequest("http://localhost/api/blog/posts"));

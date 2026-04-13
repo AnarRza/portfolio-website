@@ -7,12 +7,33 @@ datasource db {
 }
 
 model AdminUser {
-  id           String   @id @default(cuid())
-  username     String   @unique
+  id           String        @id @default(cuid())
+  username     String        @unique
   passwordHash String
-  role         Role     @default(ADMIN)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         AdminRole     @default(VIEWER)
+  email        String?       @unique
+  displayName  String?
+  avatarUrl    String?
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  invitesSent  InviteToken[] @relation("InviteSender")
+}
+
+model InviteToken {
+  id         String    @id @default(cuid())
+  token      String    @unique @default(cuid())
+  email      String
+  role       AdminRole
+  invitedBy  String
+  inviter    AdminUser @relation("InviteSender", fields: [invitedBy], references: [id], onDelete: Cascade)
+  usedAt     DateTime?
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
 }
 
 /// Actor id from the sealed session (env username today) or `system` for unauthenticated security events.
@@ -246,7 +267,8 @@ model Testimonial {
   approvedBy String?
 }
 
-enum Role {
+enum AdminRole {
+  SUPER_ADMIN
   ADMIN
   EDITOR
   VIEWER
@@ -333,4 +355,56 @@ enum CaseStudyStatus {
   DRAFT
   PUBLISHED
   ARCHIVED
+}
+
+/// Anonymous consent decisions for GDPR audit trail (IP stored as SHA256 hex digest only).
+model ConsentLog {
+  id          String   @id @default(cuid())
+  ipHash      String
+  necessary   Boolean  @default(true)
+  analytics   Boolean  @default(false)
+  marketing   Boolean  @default(false)
+  userAgent   String?
+  locale      String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+}
+
+/// Singleton row `id = "gdpr"`: cookie banner copy, policy HTML, and admin toggles.
+model GdprConfig {
+  id               String   @id @default("gdpr")
+  bannerActive     Boolean  @default(true)
+  bannerPosition   String   @default("bottom")
+  titleAz          String   @default("Məxfilik Seçimləriniz")
+  titleEn          String?
+  titleRu          String?
+  descriptionAz    String   @default("") @db.Text
+  descriptionEn    String?  @db.Text
+  descriptionRu    String?  @db.Text
+  necessaryLabelAz String   @default("Zəruri")
+  necessaryLabelEn String?
+  necessaryLabelRu String?
+  necessaryDescAz  String   @default("") @db.Text
+  necessaryDescEn  String?  @db.Text
+  necessaryDescRu  String?  @db.Text
+  analyticsLabelAz String   @default("Analitika")
+  analyticsLabelEn String?
+  analyticsLabelRu String?
+  analyticsDescAz  String   @default("") @db.Text
+  analyticsDescEn  String?  @db.Text
+  analyticsDescRu  String?  @db.Text
+  marketingLabelAz String   @default("Marketinq")
+  marketingLabelEn String?
+  marketingLabelRu String?
+  marketingDescAz  String   @default("") @db.Text
+  marketingDescEn  String?  @db.Text
+  marketingDescRu  String?  @db.Text
+  cookiePolicyAz   String?  @db.Text
+  cookiePolicyEn   String?  @db.Text
+  cookiePolicyRu   String?  @db.Text
+  privacyPolicyAz  String?  @db.Text
+  privacyPolicyEn  String?  @db.Text
+  privacyPolicyRu  String?  @db.Text
+  updatedAt        DateTime @updatedAt
 }

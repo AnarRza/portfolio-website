@@ -1,14 +1,4 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns/[id]/duplicate
- * @description Clone a campaign as a fresh `DRAFT` row.
- *
- * WHY: Faster iteration on successful templates.
- * HOW: `requireAdmin` → `duplicateCampaign` → audit + revalidate.
- * ALTERNATIVES: Version table (rejected: not requested).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects Prisma insert, audit, revalidate (service)
- */
+
 
 import { NextRequest, NextResponse } from "next/server";
 

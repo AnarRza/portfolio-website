@@ -12,6 +12,7 @@
 
 import { redirect } from "next/navigation";
 
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { mediaService } from "@/lib/services/media.service";
 
@@ -25,7 +26,7 @@ export default async function AdminMediaPage({
   params: { locale: string };
 }) {
   const session = await getSession();
-  if (!session?.adminId || (session.role !== "admin" && session.role !== "editor")) {
+  if (!session?.adminId || !hasPermission(session.role, "media", "read")) {
     redirect(`/${params.locale}/admin/login`);
   }
 

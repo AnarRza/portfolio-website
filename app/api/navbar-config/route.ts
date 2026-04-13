@@ -16,7 +16,7 @@ import { locales } from "@/i18n";
 import { navFooterService } from "@/lib/services/nav-footer.service";
 
 export const runtime = "nodejs";
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 function normalizeLocale(raw: string | null): string {
   const v = (raw ?? "az").toLowerCase();

@@ -75,7 +75,7 @@ import { allowNewsletterSubscribe } from "@/lib/rate-limit/newsletter-subscribe"
 
 const ironStub = { save: async () => {}, destroy: () => {} };
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 describe("admin newsletter API", () => {

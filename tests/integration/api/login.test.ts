@@ -27,6 +27,23 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+const mockFindByUsername = vi.fn();
+const mockUpdateLastLogin = vi.fn();
+const mockBcryptCompare = vi.fn();
+
+vi.mock("@/lib/repositories/admin-user.repository", () => ({
+  adminUserRepository: {
+    findByUsername: (...a: unknown[]) => mockFindByUsername(...a),
+    updateLastLogin: (...a: unknown[]) => mockUpdateLastLogin(...a),
+  },
+}));
+
+vi.mock("bcryptjs", () => ({
+  default: {
+    compare: (...a: unknown[]) => mockBcryptCompare(...a),
+  },
+}));
+
 import { POST } from "@/app/api/admin/login/route";
 import { AuditAction, AUDIT_ACTOR_SYSTEM } from "@/lib/audit/actions";
 import { __resetLoginRateLimitForTests } from "@/lib/auth/login-rate-limit";
@@ -37,13 +54,16 @@ describe("POST /api/admin/login (integration-style)", () => {
   beforeEach(() => {
     hoisted.jar.clear();
     hoisted.logAction.mockClear();
+    mockFindByUsername.mockReset();
+    mockUpdateLastLogin.mockReset();
+    mockBcryptCompare.mockReset();
     __resetLoginRateLimitForTests();
     __resetEnvCacheForTests();
   });
 
   function buildLoginRequest(
     body: object,
-    forwardedFor = "9.9.9.9"
+    forwardedFor = "9.9.9.9",
   ): NextRequest {
     return new NextRequest("http://localhost/api/admin/login", {
       method: "POST",
@@ -55,19 +75,29 @@ describe("POST /api/admin/login (integration-style)", () => {
     });
   }
 
-  it("should return 200 and set session cookie when credentials match env", async () => {
+  it("should return 200 and set session cookie when DB user + password match", async () => {
+    mockFindByUsername.mockResolvedValue({
+      id: "user-1",
+      username: "admin",
+      passwordHash: "hashed",
+      role: "SUPER_ADMIN",
+      isActive: true,
+    });
+    mockBcryptCompare.mockResolvedValue(true);
+
     const res = await POST(
       buildLoginRequest({
         username: "admin",
         password: "correct-horse-battery-staple",
-      })
+      }),
     );
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.success).toBe(true);
     expect(hoisted.jar.has(getAdminSessionCookieName())).toBe(true);
+    expect(mockUpdateLastLogin).toHaveBeenCalledWith("user-1");
     expect(hoisted.logAction).toHaveBeenCalledWith(
-      "admin",
+      "user-1",
       AuditAction.AUTH_LOGIN,
       undefined,
       undefined,
@@ -77,11 +107,20 @@ describe("POST /api/admin/login (integration-style)", () => {
   });
 
   it("should return 401 when password is wrong", async () => {
+    mockFindByUsername.mockResolvedValue({
+      id: "user-1",
+      username: "admin",
+      passwordHash: "hashed",
+      role: "SUPER_ADMIN",
+      isActive: true,
+    });
+    mockBcryptCompare.mockResolvedValue(false);
+
     const res = await POST(
       buildLoginRequest(
         { username: "admin", password: "wrong" },
-        "7.7.7.7"
-      )
+        "7.7.7.7",
+      ),
     );
     expect(res.status).toBe(401);
     expect(hoisted.logAction).toHaveBeenCalledWith(
@@ -100,15 +139,17 @@ describe("POST /api/admin/login (integration-style)", () => {
   });
 
   it("should return 429 after 5 failed attempts from same IP in 15 minutes", async () => {
+    mockFindByUsername.mockResolvedValue(null);
+    mockBcryptCompare.mockResolvedValue(false);
     const ip = "8.8.8.8";
     for (let i = 0; i < 5; i++) {
       const r = await POST(
-        buildLoginRequest({ username: "admin", password: "bad" }, ip)
+        buildLoginRequest({ username: "admin", password: "bad" }, ip),
       );
       expect(r.status).toBe(401);
     }
     const sixth = await POST(
-      buildLoginRequest({ username: "admin", password: "bad" }, ip)
+      buildLoginRequest({ username: "admin", password: "bad" }, ip),
     );
     expect(sixth.status).toBe(429);
     expect(hoisted.logAction).toHaveBeenLastCalledWith(

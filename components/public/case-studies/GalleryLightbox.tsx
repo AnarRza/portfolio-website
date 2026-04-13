@@ -16,6 +16,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 
 type Props = {
   images: string[];
@@ -67,7 +68,7 @@ export function GalleryLightbox({ images, altBase }: Props) {
               fill
               className="object-cover"
               sizes="(max-width:768px) 50vw, 25vw"
-              unoptimized={!src.includes("http")}
+              unoptimized={isRemoteHttpSrc(src)}
             />
           </button>
         ))}

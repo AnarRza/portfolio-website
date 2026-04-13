@@ -65,6 +65,9 @@ async function handlePATCH(request: NextRequest, context: RouteCtx) {
   }
 
   const actionParsed = testimonialPatchActionSchema.safeParse(json);
+  if (!actionParsed.success && session.role === "EDITOR") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   if (actionParsed.success) {
     const ip = adminClientIp(request);
     let row = null;

@@ -5,19 +5,28 @@
 // ⚠️  TRADEOFFS: Two entrypoints (`lib/admin/auth` vs `lib/auth/session`) — new code should prefer `lib/auth` directly.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import type { AdminRole } from "@prisma/client";
 import type { NextRequest } from "next/server";
+
 import {
   destroySession,
   getSession as getIronAdminSession,
 } from "@/lib/auth/session";
 
+const STAFF_ROLES: AdminRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER"];
+
 /**
- * @description Returns true when the request carries a valid iron-session staff cookie (`admin` or `editor`).
- * @security Replaces the old `admin-token` OR `admin-session` checks (both forgeable / meaningless).
+ * @description Returns true when the request carries a sealed staff cookie (same gate as `requireAdmin`).
+ * @security Prefer `getSessionUser` in new code when Prisma-backed active checks are required.
  */
 export async function verifyAdmin(_request?: NextRequest): Promise<boolean> {
   const s = await getIronAdminSession(_request);
-  return !!s && (s.role === "admin" || s.role === "editor");
+  return !!(
+    s?.adminId &&
+    s.username &&
+    s.role &&
+    STAFF_ROLES.includes(s.role as AdminRole)
+  );
 }
 
 /**

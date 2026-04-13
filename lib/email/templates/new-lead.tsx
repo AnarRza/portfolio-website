@@ -1,3 +1,5 @@
+import { escAttr, escHtml } from "@/lib/utils/html-escape";
+
 export type NewLeadEmailProps = {
   name: string;
   email: string;
@@ -36,16 +38,4 @@ export function renderNewLeadEmailHtml(props: NewLeadEmailProps): string {
     </table>
   </body>
 </html>`;
-}
-
-function escHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escAttr(s: string): string {
-  return s.replace(/"/g, "&quot;");
 }

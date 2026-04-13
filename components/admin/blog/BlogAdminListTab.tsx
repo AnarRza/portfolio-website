@@ -78,7 +78,7 @@ export default function BlogAdminListTab({ locale }: Props) {
   const [page, setPage] = useState(1);
   const [posts, setPosts] = useState<AdminBlogListRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [stats, setStats] = useState<ListApiResponse["stats"]>(null);
+  const [stats, setStats] = useState<ListApiResponse["stats"]>(undefined);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -118,7 +118,7 @@ export default function BlogAdminListTab({ locale }: Props) {
       const data = (await res.json()) as ListApiResponse;
       setPosts(data.posts ?? []);
       setTotal(typeof data.total === "number" ? data.total : 0);
-      setStats(data.stats ?? null);
+      setStats(data.stats ?? undefined);
     } catch {
       toast("Şəbəkə xətası", "error");
       setPosts([]);

@@ -1,3 +1,5 @@
+import { escHtml } from "@/lib/utils/html-escape";
+
 export type ThankYouEmailProps = {
   name: string;
 };
@@ -18,12 +20,4 @@ export function renderThankYouEmailHtml(props: ThankYouEmailProps): string {
     </p>
   </body>
 </html>`;
-}
-
-function escHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

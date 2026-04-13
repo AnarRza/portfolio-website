@@ -3,28 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { FaPhotoVideo } from "react-icons/fa";
+import { FaLock, FaPhotoVideo } from "react-icons/fa";
 
-const NAV_PATHS: { path: string; label: string; icon?: "media" }[] = [
-  { path: "/admin/dashboard", label: "Dashboard" },
-  { path: "/admin/hero", label: "Hero" },
-  { path: "/admin/about", label: "Haqqımda" },
-  { path: "/admin/skills", label: "Bacarıqlar" },
-  { path: "/admin/projects", label: "Layihələr" },
-  { path: "/admin/selected-works", label: "Seçilmiş İşlər" },
-  { path: "/admin/testimonials", label: "Rəylər" },
-  { path: "/admin/case-studies", label: "Case Studies" },
-  { path: "/admin/faq", label: "FAQ" },
-  { path: "/admin/media", label: "Media", icon: "media" },
-  { path: "/admin/blog", label: "Blog" },
-  { path: "/admin/leads", label: "Leads" },
-  { path: "/admin/newsletter", label: "Newsletter" },
-  { path: "/admin/contact-config", label: "Əlaqə Ayarları" },
-  { path: "/admin/settings/navigation", label: "Naviqasiya" },
-  { path: "/admin/seo", label: "SEO" },
-  { path: "/admin/marketing", label: "Marketing" },
-  { path: "/admin/settings", label: "Ayarlar" },
-];
+import type { AdminNavItemDto } from "@/lib/auth/admin-nav";
 
 function localeFromPath(pathname: string): string {
   const first = pathname.split("/").filter(Boolean)[0];
@@ -34,11 +15,27 @@ function localeFromPath(pathname: string): string {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const locale = useMemo(() => localeFromPath(pathname), [pathname]);
+  const [navItems, setNavItems] = useState<AdminNavItemDto[]>([]);
   const [pendingTestimonials, setPendingTestimonials] = useState<number | null>(
     null,
   );
   const [draftCaseStudies, setDraftCaseStudies] = useState<number | null>(null);
   const [pendingNewsletter, setPendingNewsletter] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await fetch(`/api/admin/nav-context?locale=${locale}`, {
+        credentials: "include",
+      });
+      if (!res.ok) return;
+      const j = (await res.json()) as { data?: { items?: AdminNavItemDto[] } };
+      if (!cancelled && j.data?.items) setNavItems(j.data.items);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,15 +88,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  const items = useMemo(
-    () =>
-      NAV_PATHS.map((n) => ({
-        href: `/${locale}${n.path}`,
-        label: n.label,
-      })),
-    [locale],
-  );
-
   const dashboardHref = `/${locale}/admin/dashboard`;
 
   return (
@@ -114,10 +102,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
         <nav className="p-2">
-          {items.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              title={
+                item.readonly ? "Bu bölmədə yalnız oxu icazəniz var" : undefined
+              }
               className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm mb-1 transition-colors ${
                 pathname === item.href || pathname.startsWith(`${item.href}/`)
                   ? "bg-primary text-white"
@@ -125,11 +116,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               }`}
             >
               <span className="flex items-center gap-2">
-                {NAV_PATHS.find((n) => `/${locale}${n.path}` === item.href)?.icon ===
-                "media" ? (
+                {item.icon === "media" ? (
                   <FaPhotoVideo className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
                 ) : null}
                 {item.label}
+                {item.readonly ? (
+                  <FaLock className="h-3 w-3 shrink-0 opacity-70" aria-label="Read only" />
+                ) : null}
               </span>
               {item.href.endsWith("/admin/testimonials") &&
               pendingTestimonials !== null &&

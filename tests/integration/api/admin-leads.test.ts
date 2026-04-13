@@ -53,7 +53,7 @@ import {
 const ironStub = { save: async () => {}, destroy: () => {} };
 
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 describe("admin leads API", () => {
@@ -171,7 +171,7 @@ describe("admin leads API", () => {
   it("POST /api/admin/leads/bulk 200", async () => {
     mockIron.mockResolvedValue({
       adminId: "u1",
-      role: "editor",
+      role: "EDITOR", username: "ed",
       ...ironStub,
     });
     mockBulk.mockResolvedValue({ affected: 2 });
@@ -199,7 +199,7 @@ describe("admin leads API", () => {
   it("PATCH /api/admin/leads/[id] 400 invalid json", async () => {
     mockIron.mockResolvedValue({
       adminId: "u1",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       ...ironStub,
     });
     const res = await patchById(
@@ -216,7 +216,7 @@ describe("admin leads API", () => {
   it("DELETE /api/admin/leads/[id] soft uses softArchive", async () => {
     mockIron.mockResolvedValue({
       adminId: "u1",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       ...ironStub,
     });
     mockSoft.mockResolvedValue(true);
@@ -232,7 +232,7 @@ describe("admin leads API", () => {
   it("DELETE /api/admin/leads/[id] hard=true calls delete", async () => {
     mockIron.mockResolvedValue({
       adminId: "u1",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       ...ironStub,
     });
     mockDelete.mockResolvedValue(true);

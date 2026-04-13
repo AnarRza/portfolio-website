@@ -71,7 +71,7 @@ import { GET as getPublicBySlug } from "@/app/api/case-studies/[slug]/route";
 const ironStub = { save: async () => {}, destroy: () => {} };
 
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 describe("admin case studies API", () => {

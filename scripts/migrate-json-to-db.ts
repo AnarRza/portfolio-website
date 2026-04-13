@@ -1396,7 +1396,6 @@ async function main() {
   await migrateContactConfig();
   await migrateDefaultMarketingSiteConfig();
   await migrateHomepageMarketingContent();
-  // about.json → about.* except hero (hero shape is owned by migrateAboutDefaults)
   await migrateAboutFile();
   await migrateAboutDefaults();
   await migrateBrandDefaults();

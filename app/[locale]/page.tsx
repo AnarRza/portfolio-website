@@ -1,14 +1,20 @@
+import { Suspense } from "react";
+
 import Hero, { type HeroData } from "@/components/sections/Hero";
 import SelectedWorks from "@/components/sections/SelectedWorks";
 import Skills from "@/components/sections/Skills";
 import FAQ, { type FAQItemInput } from "@/components/sections/FAQ";
 import About from "@/components/sections/About";
-import Testimonials from "@/components/sections/Testimonials";
 import Timeline from "@/components/sections/Timeline";
 import SocialFeed from "@/components/sections/SocialFeed";
 import Contact from "@/components/sections/Contact";
 import SocialProofBar from "@/components/sections/SocialProofBar";
-import FeaturedCaseStudies from "@/components/sections/FeaturedCaseStudies";
+import { FeaturedCaseStudiesAsync } from "@/components/sections/FeaturedCaseStudiesAsync";
+import {
+  FeaturedCaseStudiesSuspenseFallback,
+  TestimonialsSuspenseFallback,
+} from "@/components/sections/HomeSectionSkeletons";
+import { TestimonialsAsync } from "@/components/sections/TestimonialsAsync";
 import MetricsCounter from "@/components/sections/MetricsCounter";
 import Process from "@/components/sections/Process";
 import Pricing from "@/components/sections/Pricing";
@@ -25,10 +31,6 @@ import {
   getSocialProofResolved,
 } from "@/lib/marketing/site-config-marketing";
 import { blogService } from "@/lib/services/blog.service";
-import {
-  caseStudyService,
-  type LocaleCode,
-} from "@/lib/services/case-study.service";
 import { configService } from "@/lib/services/config.service";
 import { setRequestLocale } from "next-intl/server";
 
@@ -43,7 +45,6 @@ export default async function Home({ params }: { params: { locale: string } }) {
   const [
     heroRaw,
     socialProof,
-    featuredCaseStudies,
     metricsHome,
     processDoc,
     pricingDoc,
@@ -54,10 +55,6 @@ export default async function Home({ params }: { params: { locale: string } }) {
   ] = await Promise.all([
     configService.getHeroDocumentJson(),
     getSocialProofResolved(),
-    caseStudyService.getFeaturedCaseStudies(
-      (locale === "en" || locale === "ru" ? locale : "az") as LocaleCode,
-      6,
-    ),
     getMetricsHomeResolved(),
     getProcessResolved(),
     getPricingResolved(),
@@ -88,13 +85,17 @@ export default async function Home({ params }: { params: { locale: string } }) {
         </svg>
       </div>
       <SocialProofBar data={socialProof} />
-      <FeaturedCaseStudies items={featuredCaseStudies} />
+      <Suspense fallback={<FeaturedCaseStudiesSuspenseFallback />}>
+        <FeaturedCaseStudiesAsync locale={locale} />
+      </Suspense>
       <MetricsCounter items={metricsHome.items} />
       <SelectedWorks />
       <Skills />
       <Process doc={processDoc} />
       <Pricing doc={pricingDoc} />
-      <Testimonials />
+      <Suspense fallback={<TestimonialsSuspenseFallback />}>
+        <TestimonialsAsync />
+      </Suspense>
       <div className="section-divider-wave" aria-hidden>
         <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
           <path

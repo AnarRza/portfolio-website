@@ -338,7 +338,7 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
                     sizes="(max-width: 1024px) 280px, 380px"
                     className="object-cover"
                     priority
-                    unoptimized={!isRemote}
+                    unoptimized={isRemote}
                   />
                 ) : (
                   <div className="hero-split-initials">

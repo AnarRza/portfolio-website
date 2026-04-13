@@ -32,31 +32,27 @@ describe("lib/auth/session", () => {
   beforeEach(() => hoisted.jar.clear());
 
   it("should return null when no cookie is present", async () => {
-    // ARRANGE — empty jar (beforeEach)
-    // ACT
     const s = await getSession();
-    // ASSERT
     expect(s).toBeNull();
   });
 
   it("should return session payload after createSession", async () => {
-    // ARRANGE
     const payload = {
       adminId: "u1",
-      role: "admin" as const,
+      role: "SUPER_ADMIN" as const,
+      username: "root",
       loggedInAt: 1_700_000_000_000,
     };
-    // ACT
     await createSession(null, payload);
     const s = await getSession();
-    // ASSERT
     expect(s).toEqual(payload);
   });
 
   it("should clear session after destroySession", async () => {
     await createSession(null, {
       adminId: "u2",
-      role: "editor",
+      role: "EDITOR",
+      username: "ed",
       loggedInAt: 1,
     });
     await destroySession();
@@ -66,7 +62,8 @@ describe("lib/auth/session", () => {
   it("should persist sealed cookie under the configured cookie name", async () => {
     await createSession(null, {
       adminId: "u3",
-      role: "admin",
+      role: "ADMIN",
+      username: "adm",
       loggedInAt: 1,
     });
     const name = getAdminSessionCookieName();

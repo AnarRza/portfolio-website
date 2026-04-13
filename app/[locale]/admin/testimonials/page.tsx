@@ -12,6 +12,7 @@
 
 import { redirect } from "next/navigation";
 
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { testimonialService } from "@/lib/services/testimonial.service";
 
@@ -25,10 +26,7 @@ export default async function AdminTestimonialsPage({
   params: { locale: string };
 }) {
   const session = await getSession();
-  if (
-    !session?.adminId ||
-    (session.role !== "admin" && session.role !== "editor")
-  ) {
+  if (!session?.adminId || !hasPermission(session.role, "testimonials", "read")) {
     redirect(`/${params.locale}/admin/login`);
   }
 

@@ -23,7 +23,7 @@ interface Testimonial {
   approved?: boolean;
 }
 
-interface TestimonialsData {
+export interface TestimonialsData {
   title?: L;
   subtitle?: L;
   testimonials?: Testimonial[];
@@ -75,18 +75,25 @@ const STAT_COPY: Record<
   },
 };
 
-export default function Testimonials() {
+export default function Testimonials(props?: {
+  /** When set (e.g. from RSC), skips client fetch for the initial payload. */
+  initialData?: TestimonialsData;
+}) {
+  const { initialData } = props ?? {};
   const locale = useLocale();
-  const [data, setData] = useState<TestimonialsData | null>(null);
+  const [data, setData] = useState<TestimonialsData | null>(
+    initialData !== undefined ? initialData : null,
+  );
 
   useEffect(() => {
+    if (initialData !== undefined) return;
     fetch("/api/testimonials?featuredOnly=true")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: TestimonialsData | null) => {
         if (d) setData(d);
       })
       .catch(() => {});
-  }, []);
+  }, [initialData]);
 
   const items = useMemo(() => {
     return (data?.testimonials ?? []).sort(

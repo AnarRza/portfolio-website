@@ -1,14 +1,4 @@
-/**
- * @file route.ts — /api/admin/navbar
- * @description Authenticated read/update for singleton navbar configuration.
- *
- * WHY: Admin UI edits header data without exposing write surface publicly.
- * HOW: `requireAdmin` → session → `navFooterService` (Zod inside service on PATCH) → audit + revalidate inside service.
- * ALTERNATIVES: PUT on public `/api/navbar-config` (rejected: spec splits admin routes).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/nav-footer.service
- * @sideEffects PATCH: Prisma update, audit log, revalidatePath (via service)
- */
+
 
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
