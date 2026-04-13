@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { BLOG_PAGE_CONFIG_KEYS } from "@/lib/blog/blog-page-settings.shared";
 import { blogSettingsPatchSchema } from "@/lib/validations/blog-settings.schema";
@@ -20,10 +21,7 @@ function adminClientIp(request: NextRequest): string | undefined {
 
 export async function GET(request: NextRequest) {
   const session = await getSession(request);
-  if (
-    !session?.adminId ||
-    (session.role !== "admin" && session.role !== "editor")
-  ) {
+  if (!session?.adminId || !hasPermission(session.role, "blog", "read")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -48,10 +46,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   const session = await getSession(request);
-  if (
-    !session?.adminId ||
-    (session.role !== "admin" && session.role !== "editor")
-  ) {
+  if (!session?.adminId || !hasPermission(session.role, "blog", "update")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
