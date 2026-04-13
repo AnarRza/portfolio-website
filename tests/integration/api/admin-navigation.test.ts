@@ -39,7 +39,7 @@ import { GET as pubFoot } from "@/app/api/footer-config/route";
 
 const ironStub = { save: async () => {}, destroy: () => {} };
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 const sampleNavbar = {
