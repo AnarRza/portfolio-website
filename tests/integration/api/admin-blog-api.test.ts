@@ -76,7 +76,7 @@ describe("POST /api/blog/posts", () => {
   it("returns success when authenticated admin", async () => {
     mockIronSession.mockResolvedValue({
       adminId: "admin-1",
-      role: "admin",
+      role: "SUPER_ADMIN", username: "root",
       loggedInAt: Date.now(),
     });
     const fakePost = { id: "p1", slug: "test", ...VALID_BODY };
@@ -91,7 +91,7 @@ describe("POST /api/blog/posts", () => {
   it("returns success for editor-role session", async () => {
     mockIronSession.mockResolvedValue({
       adminId: "editor-1",
-      role: "editor",
+      role: "EDITOR", username: "ed",
       loggedInAt: Date.now(),
     });
     const fakePost = { id: "p2", slug: "test2", ...VALID_BODY };
