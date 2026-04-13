@@ -109,8 +109,7 @@ export default async function CaseStudiesIndexPage({
     ],
   };
 
-  const isAdminSession =
-    !!session && (session.role === "admin" || session.role === "editor");
+  const isAdminSession = !!session && session.role !== "VIEWER";
   const publishedBadge =
     res.nextCursor != null
       ? t("heroProjectBadgeMany", { count: res.data.length })
