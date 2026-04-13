@@ -1,3 +1,4 @@
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
@@ -9,10 +10,7 @@ export default async function AdminBlogSettingsPage({
   params: { locale: string };
 }) {
   const session = await getSession();
-  if (
-    !session?.adminId ||
-    (session.role !== "admin" && session.role !== "editor")
-  ) {
+  if (!session?.adminId || !hasPermission(session.role, "blog", "read")) {
     redirect(`/${params.locale}/admin`);
   }
 
