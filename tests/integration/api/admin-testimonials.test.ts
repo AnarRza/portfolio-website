@@ -59,7 +59,7 @@ import { __resetTestimonialSubmitRateLimitForTests } from "@/lib/rate-limit/test
 const ironStub = { save: async () => {}, destroy: () => {} };
 
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 describe("admin testimonials API", () => {
