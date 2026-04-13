@@ -1935,5 +1935,31 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* Skeleton pulse must stay perceptible (global * rule above would kill it). */
+  [data-skeleton="1"] {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Shimmer sweep — used by `motion-safe:animate-shimmer` on skeleton overlays */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: pulse 2s ease-in-out infinite;
+  }
 }
 
