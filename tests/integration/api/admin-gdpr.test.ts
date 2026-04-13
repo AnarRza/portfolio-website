@@ -44,7 +44,7 @@ import { POST as publicConsentPost } from "@/app/api/consent/route";
 
 const ironStub = { save: async () => {}, destroy: () => {} };
 function authedIron() {
-  return { adminId: "admin-1", role: "admin", ...ironStub };
+  return { adminId: "admin-1", role: "SUPER_ADMIN", username: "root", ...ironStub };
 }
 
 const sampleConfig = {
