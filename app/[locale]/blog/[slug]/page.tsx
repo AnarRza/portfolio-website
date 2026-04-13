@@ -46,10 +46,7 @@ async function allowDraftListFromSearchParams(
 ): Promise<boolean> {
   if (!previewParamIsTrue(searchParams?.preview)) return false;
   const session = await getSession();
-  return (
-    !!session?.adminId &&
-    (session.role === "admin" || session.role === "editor")
-  );
+  return !!session?.adminId && session.role !== "VIEWER";
 }
 
 type BlogPostFromApi = BlogPostForContent & {
