@@ -1,116 +1,110 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Replace forgeable `admin-token` base64 cookies with an encrypted, signed server-side session blob (iron-session).
-// ⚡ WHY THIS APPROACH: iron-session seals data into one cookie using `SESSION_SECRET` — no server session store, works on App Router with `cookies()`.
-// 🔄 ALTERNATIVES: jose-signed JWT in cookie (rejected: often not encrypted, larger foot-gun); next-auth (rejected: heavy for single admin user); Lucia (rejected: usually wants a DB adapter).
-// ⚠️  TRADEOFFS: Stateless cookie = cannot revoke session server-side without rotation/blacklist; secret leak compromises all sessions until rotation.
+// 🔍 WHY THIS EXISTS: iron-session helpers + DB-backed `getSessionUser`.
+// ⚡ iron-session options live in `iron-config.ts` so Edge middleware never imports Prisma.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-//
-// WHY iron-session over JWT cookies?
-// - Iron-session encrypts + authenticates the payload; many JWT setups only sign (payload visible) or developers disable encryption.
-// - No `exp`/`nbf` foot-guns if misconfigured — ttl is explicit in iron-session options.
-//
-// ALTERNATIVES: jose (JWT) — use when third parties must verify tokens without shared encryption secret; next-auth — OAuth + many providers; lucia-auth — first-class DB sessions.
-//
-// TRADEOFF: We gain tamper-proof admin identity in one cookie; we give up instant global logout without changing SESSION_SECRET or adding a server-side session version field.
 
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
-import { getIronSession, type SessionOptions } from "iron-session";
-import { getEnv } from "@/lib/env";
+import type { AdminRole, AdminUser } from "@prisma/client";
+import { getIronSession } from "iron-session";
 
-export type AdminRole = "admin" | "editor";
+import {
+  getAdminSessionCookieName,
+  getIronSessionOptions,
+  type AdminIronSessionData,
+} from "@/lib/auth/iron-config";
 
-/** Sealed session payload stored inside the iron-session cookie. */
-export type AdminIronSessionData = {
-  adminId?: string;
-  role?: AdminRole;
-  loggedInAt?: number;
-};
+export type { AdminIronSessionData } from "@/lib/auth/iron-config";
+export { getAdminSessionCookieName, getIronSessionOptions } from "@/lib/auth/iron-config";
 
 export type AdminSessionPayload = {
   adminId: string;
   role: AdminRole;
+  username: string;
   loggedInAt: number;
 };
 
-const COOKIE_NAME = "portfolio_admin_session";
-
 /**
- * @description Builds iron-session options from validated environment (password length enforced by env schema).
- * @security httpOnly + sameSite + secure in production reduce XSS/CSRF cookie theft surface.
- */
-export function getIronSessionOptions(): SessionOptions {
-  const e = getEnv();
-  return {
-    cookieName: COOKIE_NAME,
-    password: e.SESSION_SECRET,
-    ttl: 60 * 60 * 24,
-    cookieOptions: {
-      httpOnly: true,
-      secure: e.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    },
-  };
-}
-
-/**
- * @description Reads the current iron-session and returns a typed payload or `null` if not logged in.
- * @param _request Optional `NextRequest` for API symmetry with other frameworks; App Router uses `cookies()` from `next/headers`.
- * @security Returns null instead of throwing on missing/invalid cookie (handled as unauthenticated).
+ * Reads the sealed cookie and returns a payload when the cookie can be parsed.
+ * Prefer `getSessionUser` for API authorization — it enforces `isActive` and role sync.
  */
 export async function getSession(
-  _request?: NextRequest
+  _request?: NextRequest,
 ): Promise<AdminSessionPayload | null> {
-  const session = await getIronSession<AdminIronSessionData>(
+  const iron = await getIronSession<AdminIronSessionData>(
     await cookies(),
-    getIronSessionOptions()
+    getIronSessionOptions(),
   );
-  if (!session.adminId || !session.role) {
+  if (!iron.adminId || !iron.role || !iron.username) {
     return null;
   }
   return {
-    adminId: session.adminId,
-    role: session.role,
-    loggedInAt: session.loggedInAt ?? Date.now(),
+    adminId: iron.adminId,
+    role: iron.role,
+    username: iron.username,
+    loggedInAt: iron.loggedInAt ?? Date.now(),
   };
 }
 
-/**
- * @description Persists admin identity into an encrypted session cookie. App Router has no `res`; sealing uses `cookies().set` internally via `save()`.
- * @param _response Reserved for Pages Router / Express parity — unused in App Router.
- * @security Prevents client-side forgery of `adminId`/`role` because values are sealed with `SESSION_SECRET`.
- * @throws {Error} If iron-session cannot seal (e.g. misconfigured password).
- */
 export async function createSession(
   _response: unknown,
-  data: AdminSessionPayload
+  data: AdminSessionPayload,
 ): Promise<void> {
   const session = await getIronSession<AdminIronSessionData>(
     await cookies(),
-    getIronSessionOptions()
+    getIronSessionOptions(),
   );
   session.adminId = data.adminId;
   session.role = data.role;
+  session.username = data.username;
   session.loggedInAt = data.loggedInAt;
   await session.save();
 }
 
-/**
- * @description Destroys the session cookie (logout).
- * @param _response Reserved for non-App-Router adapters.
- * @security Clears sealed cookie so subsequent requests are unauthenticated.
- */
 export async function destroySession(_response?: unknown): Promise<void> {
   const session = await getIronSession<AdminIronSessionData>(
     await cookies(),
-    getIronSessionOptions()
+    getIronSessionOptions(),
   );
   session.destroy();
   await session.save();
 }
 
-/** @description Cookie name for tests / documentation (avoid magic strings elsewhere). */
-export function getAdminSessionCookieName(): string {
-  return COOKIE_NAME;
+/**
+ * DB-backed staff identity: inactive users are logged out; role/username drift is resealed.
+ */
+export async function getSessionUser(): Promise<AdminUser | null> {
+  const { prisma } = await import("@/lib/db/prisma");
+  const iron = await getIronSession<AdminIronSessionData>(
+    await cookies(),
+    getIronSessionOptions(),
+  );
+  if (!iron.adminId) return null;
+
+  const user =
+    (await prisma.adminUser.findUnique({ where: { id: iron.adminId } })) ??
+    (await prisma.adminUser.findUnique({
+      where: { username: iron.adminId },
+    }));
+
+  if (!user || !user.isActive) {
+    await destroySession();
+    return null;
+  }
+
+  const needsReseal =
+    iron.adminId !== user.id ||
+    iron.role !== user.role ||
+    iron.username !== user.username;
+
+  if (needsReseal) {
+    await createSession(null, {
+      adminId: user.id,
+      role: user.role,
+      username: user.username,
+      loggedInAt: iron.loggedInAt ?? Date.now(),
+    });
+  }
+
+  return user;
 }
