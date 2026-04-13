@@ -12,6 +12,7 @@
 
 import { redirect } from "next/navigation";
 
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { newsletterService } from "@/lib/services/newsletter.service";
 
@@ -27,7 +28,7 @@ export default async function NewsletterAdminPage({
   searchParams: { tab?: string };
 }) {
   const session = await getSession();
-  if (!session?.adminId || (session.role !== "admin" && session.role !== "editor")) {
+  if (!session?.adminId || !hasPermission(session.role, "newsletter", "read")) {
     redirect(`/${params.locale}/admin/login`);
   }
 
