@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { contactService } from "@/lib/services/contact.service";
 
@@ -15,10 +16,7 @@ export default async function AdminLeadsPage({
   params: { locale: string };
 }) {
   const session = await getSession();
-  if (
-    !session?.adminId ||
-    (session.role !== "admin" && session.role !== "editor")
-  ) {
+  if (!session?.adminId || !hasPermission(session.role, "leads", "read")) {
     redirect(`/${params.locale}/admin/login`);
   }
 
