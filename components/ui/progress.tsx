@@ -83,7 +83,9 @@ export function CircularProgress({
       height={size}
       className={cn(
         "text-accent",
-        indeterminate ? "motion-safe:animate-spin" : "-rotate-90",
+        indeterminate
+          ? "motion-safe:animate-spin motion-reduce:animate-none"
+          : "-rotate-90",
         className
       )}
       role="progressbar"
