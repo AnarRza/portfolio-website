@@ -13,7 +13,10 @@ function createPrismaClient(): PrismaClient {
     throw new Error("DATABASE_URL is not set");
   }
 
-  const pool = new Pool({ connectionString });
+  const pool = new Pool({
+    connectionString,
+    max: parseInt(process.env.DATABASE_POOL_MAX ?? "3"),
+  });
   const adapter = new PrismaPg(pool);
 
   return new PrismaClient({ adapter });
