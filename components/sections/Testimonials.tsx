@@ -84,15 +84,21 @@ export default function Testimonials(props?: {
   const [data, setData] = useState<TestimonialsData | null>(
     initialData !== undefined ? initialData : null,
   );
+  const [fetchDone, setFetchDone] = useState(initialData !== undefined);
 
   useEffect(() => {
     if (initialData !== undefined) return;
     fetch("/api/testimonials?featuredOnly=true")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: TestimonialsData | null) => {
-        if (d) setData(d);
+        setData(d ?? { testimonials: [] });
       })
-      .catch(() => {});
+      .catch(() => {
+        setData({ testimonials: [] });
+      })
+      .finally(() => {
+        setFetchDone(true);
+      });
   }, [initialData]);
 
   const items = useMemo(() => {
@@ -148,6 +154,10 @@ export default function Testimonials(props?: {
     }));
   }, [forMarquee]);
 
+  if (!fetchDone || !data || items.length === 0) {
+    return null;
+  }
+
   const stats = STAT_COPY[locale] ?? STAT_COPY.az;
 
   const sectionGradientClass =
@@ -167,34 +177,6 @@ export default function Testimonials(props?: {
       aria-hidden
     />
   );
-
-  if (!data || items.length === 0) {
-    const emptyLabel =
-      locale === "en"
-        ? "Testimonials"
-        : locale === "ru"
-          ? "Отзывы"
-          : "Rəylər";
-    return (
-      <section
-        id="testimonials"
-        className={sectionGradientClass}
-        style={sectionBgStyle}
-        aria-label={emptyLabel}
-      >
-        {sectionBackdrop}
-        <div className="relative z-[1] mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-white/20 p-8 text-center text-white/60">
-            {locale === "en"
-              ? "No featured testimonials yet."
-              : locale === "ru"
-                ? "Пока нет избранных отзывов."
-                : "Hələ öne çıxan rəy yoxdur."}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   const fQuote = featured ? locField(featured.text, locale) : "";
   const fName = featured ? locField(featured.name, locale) : "";
