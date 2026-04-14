@@ -30,6 +30,7 @@ import { renderUnsubscribedEmail } from "@/lib/email/templates/newsletter-unsubs
 import { renderWelcomeEmail } from "@/lib/email/templates/newsletter-welcome";
 import { getEnv } from "@/lib/env";
 import { newsletterRepository } from "@/lib/repositories/newsletter.repository";
+import { webhookService } from "@/lib/services/webhook.service";
 
 export class NewsletterValidationError extends Error {
   constructor(public readonly zodError: ZodError) {
@@ -227,6 +228,7 @@ export async function confirmSubscription(
     subject: "Xoş gəldiniz!",
     html: welcomeHtml,
   }).catch(() => {});
+  void webhookService.sendWebhook("newsletter.new", { email: row.email });
   return { ok: true };
 }
 
