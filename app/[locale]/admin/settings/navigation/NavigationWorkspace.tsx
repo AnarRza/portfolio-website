@@ -12,7 +12,8 @@
 
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FooterConfig, NavbarConfig } from "@prisma/client";
 
 import AdminLayout from "@/components/layout/AdminLayout";
@@ -35,6 +36,7 @@ function stable(v: unknown): string {
 }
 
 export default function NavigationWorkspace({ initialNavbar, initialFooter }: Props) {
+  const pathname = usePathname();
   const { toast } = useToast();
   const baseNav = useRef(stable(initialNavbar));
   const baseFoot = useRef(stable(initialFooter));
@@ -46,6 +48,27 @@ export default function NavigationWorkspace({ initialNavbar, initialFooter }: Pr
     JSON.parse(JSON.stringify(initialFooter)) as FooterConfig,
   );
   const [tab, setTab] = useState<Tab>("navbar");
+
+  const selectTab = useCallback((next: Tab) => {
+    setTab(next);
+    if (typeof window === "undefined") return;
+    const hash = next === "footer" ? "#footer" : "#navbar";
+    const url = `${pathname}${hash}`;
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new Event("hashchange"));
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const applyHash = () => {
+      const h = window.location.hash;
+      if (h === "#footer") setTab("footer");
+      else setTab("navbar");
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, []);
   const [previewLocale, setPreviewLocale] = useState<"az" | "en" | "ru">("az");
   const [previewSurface, setPreviewSurface] = useState<"light" | "dark">("dark");
   const [saving, setSaving] = useState(false);
@@ -143,7 +166,7 @@ export default function NavigationWorkspace({ initialNavbar, initialFooter }: Pr
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => selectTab(t.key)}
               className={`px-4 py-2 text-sm font-medium ${
                 tab === t.key
                   ? "border-b-2 border-primary text-primary"
