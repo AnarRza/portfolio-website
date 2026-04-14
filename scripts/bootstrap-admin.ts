@@ -1,9 +1,11 @@
 /**
  * @file scripts/bootstrap-admin.ts
- * @description Creates the first `SUPER_ADMIN` from `ADMIN_USERNAME` / `ADMIN_PASSWORD` when the `AdminUser` table is empty.
+ * @description Seeds admin from `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
  *
- * WHY: Login is DB-only; production needs a one-shot bootstrap after `prisma db push`.
- * HOW: `count` → `bcrypt.hash` → `create`.
+ * WHY: Login is DB-only (`/api/admin/login`); ENV creds are not checked at login time.
+ * HOW:
+ * - Default: create `SUPER_ADMIN` only when `AdminUser` count is 0.
+ * - `--upsert`: create or update that username (hash from `ADMIN_PASSWORD`), for local recovery.
  *
  * @sideEffects Prisma write
  */
@@ -13,14 +15,43 @@ import bcrypt from "bcryptjs";
 import { parseServerEnv } from "@/lib/env";
 import { prisma } from "@/lib/db/prisma";
 
+const BCRYPT_ROUNDS = 12;
+
 async function main(): Promise<void> {
   const env = parseServerEnv(process.env);
-  const n = await prisma.adminUser.count();
-  if (n > 0) {
-    console.log("AdminUser table is not empty — skipping bootstrap.");
+  const upsert = process.argv.includes("--upsert");
+  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, BCRYPT_ROUNDS);
+
+  if (upsert) {
+    await prisma.adminUser.upsert({
+      where: { username: env.ADMIN_USERNAME },
+      create: {
+        username: env.ADMIN_USERNAME,
+        passwordHash,
+        role: "SUPER_ADMIN",
+        displayName: "Bootstrap Admin",
+        isActive: true,
+      },
+      update: {
+        passwordHash,
+        role: "SUPER_ADMIN",
+        isActive: true,
+      },
+    });
+    console.log(
+      `Upserted SUPER_ADMIN "${env.ADMIN_USERNAME}" (password from ADMIN_PASSWORD).`,
+    );
     return;
   }
-  const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 10);
+
+  const n = await prisma.adminUser.count();
+  if (n > 0) {
+    console.log(
+      "AdminUser table is not empty — skipping bootstrap. Use --upsert to reset/create from ENV.",
+    );
+    return;
+  }
+
   await prisma.adminUser.create({
     data: {
       username: env.ADMIN_USERNAME,
