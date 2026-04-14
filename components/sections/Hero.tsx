@@ -5,9 +5,12 @@ import { useLocale } from "next-intl";
 import Image from "next/image";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
+import type { HeroData } from "@/lib/marketing/hero-types";
 import { Link } from "@/i18n/navigation";
-import { pickLocalizedString } from "@/lib/seo/json-ld";
+import { localizeField, localizeRolesList } from "@/lib/utils/localize";
 import { SITE_LINKS } from "@/lib/utils/links";
+
+export type { HeroData };
 
 type L = { az: string; en: string; ru: string };
 
@@ -29,36 +32,15 @@ function initialsFromName(name: string): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-export type HeroData = {
-  profile?: {
-    name: string;
-    avatar?: string;
-    image?: string;
-    yearsExperience?: number;
-    projectsCompleted?: number;
-  };
-  content?: {
-    title?: L;
-    subtitle?: L;
-    bio?: L;
-    ctaPrimary?: L;
-    ctaSecondary?: L;
-    ctaPrimaryUrl?: string;
-    ctaSecondaryUrl?: string;
-  };
-  socialMedia?:
-    | {
-        github?: string;
-        linkedin?: string;
-        twitter?: string;
-        instagram?: string;
-      }
-    | Record<string, unknown>[];
-};
-
-function loc(obj: L | undefined, locale: string): string {
-  if (!obj) return "";
-  return obj[locale as keyof L] ?? obj.az ?? "";
+function loc(
+  obj: L | string | Record<string, string> | undefined,
+  locale: string,
+): string {
+  return localizeField(
+    obj as string | Record<string, string> | undefined,
+    locale,
+    "",
+  ).trim();
 }
 
 function normalizeSocial(
@@ -231,7 +213,11 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
     return () => mq.removeEventListener("change", fn);
   }, []);
 
-  const titleFromDb = loc(content?.title, locale);
+  const roleLines = localizeRolesList(initialData?.roles ?? null, locale);
+  const titleFromDb =
+    loc(content?.title as L | string | undefined, locale) ||
+    roleLines[0] ||
+    "";
   const phrases = useTypewriterPhrases(locale, titleFromDb);
   const typed = useTypewriter(phrases, !reduceMotion);
   const roleDisplay = reduceMotion ? titleFromDb || phrases[0] || "" : typed;
@@ -271,10 +257,16 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
             : SITE_LINKS.anchors.projects;
 
   const desc =
-    loc(content?.bio, locale) || loc(content?.subtitle, locale) || "";
+    loc(content?.bio as L | string | undefined, locale) ||
+    loc(content?.subtitle as L | string | undefined, locale) ||
+    "";
 
   const displayName =
-    pickLocalizedString(profile?.name as unknown, locale).trim() || "—";
+    localizeField(
+      profile?.name as string | Record<string, string> | undefined,
+      locale,
+      "",
+    ).trim() || "—";
   const rawAvatar =
     (typeof profile?.avatar === "string" && profile.avatar.trim()) ||
     (typeof profile?.image === "string" && profile.image.trim()) ||
@@ -452,13 +444,15 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
               href={primaryHref}
               className="hero-split-cta-primary w-full sm:w-auto sm:min-w-[200px]"
             >
-              {loc(content?.ctaPrimary, locale) || ui.ctaProjects}
+              {loc(content?.ctaPrimary as L | string | undefined, locale) ||
+                ui.ctaProjects}
             </Link>
             <Link
               href={secondaryHref}
               className="hero-split-cta-ghost w-full sm:w-auto sm:min-w-[200px]"
             >
-              {loc(content?.ctaSecondary, locale) || ui.ctaContact}
+              {loc(content?.ctaSecondary as L | string | undefined, locale) ||
+                ui.ctaContact}
             </Link>
           </div>
 

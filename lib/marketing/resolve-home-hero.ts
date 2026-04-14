@@ -2,6 +2,7 @@
 
 import type { HeroData } from "@/lib/marketing/hero-types";
 import { configService } from "@/lib/services/config.service";
+import { localizeField, localizeRolesList } from "@/lib/utils/localize";
 
 export type LocalizedTriple = { az: string; en: string; ru: string };
 
@@ -72,37 +73,61 @@ function locFromLegacyContent(
   content: HeroData["content"],
   localeKey: "title" | "subtitle" | "bio",
 ): string {
-  const block = content?.[localeKey];
-  if (!block) return "";
-  return String(block.az ?? block.en ?? block.ru ?? "").trim();
+  const block = content?.[localeKey] as
+    | string
+    | Record<string, string>
+    | undefined;
+  return localizeField(block, "az", "").trim();
+}
+
+function profileNameToTriple(name: unknown): LocalizedTriple {
+  if (typeof name === "string") {
+    const t = name.trim();
+    return { az: t, en: t, ru: t };
+  }
+  if (name && typeof name === "object" && !Array.isArray(name)) {
+    const o = name as Record<string, string>;
+    return {
+      az: localizeField(o, "az", ""),
+      en: localizeField(o, "en", ""),
+      ru: localizeField(o, "ru", ""),
+    };
+  }
+  return { az: "", en: "", ru: "" };
 }
 
 function buildLegacyAsLocalized(
   legacy: HeroData | null,
   field: "name" | "bio",
 ): LocalizedTriple {
-  if (!legacy?.profile?.name && field === "name") {
-    return { az: "", en: "", ru: "" };
-  }
-  const name = legacy?.profile?.name?.trim() ?? "";
   if (field === "name") {
-    return { az: name, en: name, ru: name };
+    return profileNameToTriple(legacy?.profile?.name);
   }
   const bio = legacy?.content?.bio;
-  if (bio && typeof bio === "object") {
+  if (bio && typeof bio === "object" && !Array.isArray(bio)) {
+    const b = bio as Record<string, string>;
     return {
-      az: String(bio.az ?? "").trim(),
-      en: String(bio.en ?? bio.az ?? "").trim(),
-      ru: String(bio.ru ?? bio.az ?? "").trim(),
+      az: localizeField(b, "az", ""),
+      en: localizeField(b, "en", ""),
+      ru: localizeField(b, "ru", ""),
     };
   }
+  if (typeof bio === "string") {
+    const t = bio.trim();
+    return { az: t, en: t, ru: t };
+  }
   const sub = legacy?.content?.subtitle;
-  if (sub && typeof sub === "object") {
+  if (sub && typeof sub === "object" && !Array.isArray(sub)) {
+    const s = sub as Record<string, string>;
     return {
-      az: String(sub.az ?? "").trim(),
-      en: String(sub.en ?? sub.az ?? "").trim(),
-      ru: String(sub.ru ?? sub.az ?? "").trim(),
+      az: localizeField(s, "az", ""),
+      en: localizeField(s, "en", ""),
+      ru: localizeField(s, "ru", ""),
     };
+  }
+  if (typeof sub === "string") {
+    const t = sub.trim();
+    return { az: t, en: t, ru: t };
   }
   return { az: "", en: "", ru: "" };
 }
@@ -255,11 +280,17 @@ function parseFloating(raw: unknown): HeroFloatingCard[] | null {
 }
 
 function parseRoles(raw: unknown): string[] | null {
-  if (!Array.isArray(raw)) return null;
-  const arr = raw
-    .map((x) => (typeof x === "string" ? x.trim() : ""))
-    .filter(Boolean);
-  return arr.length ? arr : null;
+  if (Array.isArray(raw)) {
+    const arr = raw
+      .map((x) => (typeof x === "string" ? x.trim() : ""))
+      .filter(Boolean);
+    return arr.length ? arr : null;
+  }
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const arr = localizeRolesList(raw as Record<string, unknown>, "az");
+    return arr.length ? arr : null;
+  }
+  return null;
 }
 
 

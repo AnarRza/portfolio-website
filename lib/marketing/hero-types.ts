@@ -1,19 +1,21 @@
 export type HeroLocalized = { az: string; en: string; ru: string };
 
 export type HeroData = {
+  /** Flat list or per-locale arrays from `hero.roles` (optional on merged hero doc). */
+  roles?: string[] | Partial<Record<"az" | "en" | "ru", string[]>>;
   profile?: {
-    name: string;
+    name: string | HeroLocalized;
     avatar?: string;
     image?: string;
     yearsExperience?: number;
     projectsCompleted?: number;
   };
   content?: {
-    title?: HeroLocalized;
-    subtitle?: HeroLocalized;
-    bio?: HeroLocalized;
-    ctaPrimary?: HeroLocalized;
-    ctaSecondary?: HeroLocalized;
+    title?: HeroLocalized | string;
+    subtitle?: HeroLocalized | string;
+    bio?: HeroLocalized | string;
+    ctaPrimary?: HeroLocalized | string;
+    ctaSecondary?: HeroLocalized | string;
     ctaPrimaryUrl?: string;
     ctaSecondaryUrl?: string;
   };
