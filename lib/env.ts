@@ -17,6 +17,11 @@ const optionalNonEmpty = z.preprocess(
   z.string().min(1).optional(),
 );
 
+const optionalTotpSecret = z.preprocess(
+  (v) => (v === "" || v === undefined ? undefined : v),
+  z.string().min(32, "TOTP_SECRET must be at least 32 characters when set").optional(),
+);
+
 const serverEnvSchema = z.object({
   SESSION_SECRET: z
     .string()
@@ -39,6 +44,12 @@ const serverEnvSchema = z.object({
   NEWSLETTER_FROM_EMAIL: optionalNonEmpty,
   /** Double opt-in token lifetime in hours (default 24 in app logic if unset). */
   NEWSLETTER_CONFIRM_EXPIRES_HOURS: z.coerce.number().int().min(1).max(168).optional(),
+  /** AES key material for TOTP seed encryption + otplib secret (min 32). Optional until 2FA is used. */
+  TOTP_SECRET: optionalTotpSecret,
+  /** Public CV PDF download token (`/api/cv?token=...`). */
+  PUBLIC_CV_TOKEN: optionalNonEmpty,
+  /** Optional pepper for analytics IP hashing (defaults to SESSION_SECRET). */
+  ANALYTICS_IP_PEPPER: optionalNonEmpty,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -64,6 +75,9 @@ export function parseServerEnv(
     RESEND_WEBHOOK_SECRET: source.RESEND_WEBHOOK_SECRET,
     NEWSLETTER_FROM_EMAIL: source.NEWSLETTER_FROM_EMAIL,
     NEWSLETTER_CONFIRM_EXPIRES_HOURS: source.NEWSLETTER_CONFIRM_EXPIRES_HOURS,
+    TOTP_SECRET: source.TOTP_SECRET,
+    PUBLIC_CV_TOKEN: source.PUBLIC_CV_TOKEN,
+    ANALYTICS_IP_PEPPER: source.ANALYTICS_IP_PEPPER,
   });
 
   if (!parsed.success) {
