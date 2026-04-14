@@ -25,6 +25,10 @@ function stubUser(partial: Partial<AdminUser> & Pick<AdminUser, "role">): AdminU
     avatarUrl: partial.avatarUrl ?? null,
     isActive: partial.isActive ?? true,
     lastLoginAt: partial.lastLoginAt ?? null,
+    totpSecret: partial.totpSecret ?? null,
+    totpEnabled: partial.totpEnabled ?? false,
+    totpVerifiedAt: partial.totpVerifiedAt ?? null,
+    backupCodes: partial.backupCodes ?? [],
     createdAt: partial.createdAt ?? new Date(),
     updatedAt: partial.updatedAt ?? new Date(),
   };
