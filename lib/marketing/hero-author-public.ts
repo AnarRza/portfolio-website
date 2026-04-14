@@ -4,6 +4,8 @@
 // 🔄 ALTERNATIVES: Public API route returning author DTO (rejected: extra hop); hardcoded author (rejected: marketing wants CMS hero).
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { pickLocalizedString } from "@/lib/seo/json-ld";
+
 type L = { az: string; en: string; ru: string };
 
 export type HeroAuthorPublic = {
@@ -61,9 +63,7 @@ export function parseHeroAuthorFromDoc(
   const profile = hero.profile as Record<string, unknown> | undefined;
   const content = hero.content as { bio?: L } | undefined;
   const name =
-    typeof profile?.name === "string" && profile.name.trim()
-      ? profile.name.trim()
-      : "Author";
+    pickLocalizedString(profile?.name, locale).trim() || "Author";
   const bio = loc(content?.bio, locale);
   const avatarUrl =
     (typeof profile?.avatar === "string" && profile.avatar.trim()

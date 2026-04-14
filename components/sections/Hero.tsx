@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 
 import { Link } from "@/i18n/navigation";
+import { pickLocalizedString } from "@/lib/seo/json-ld";
 import { SITE_LINKS } from "@/lib/utils/links";
 
 type L = { az: string; en: string; ru: string };
@@ -272,7 +273,8 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
   const desc =
     loc(content?.bio, locale) || loc(content?.subtitle, locale) || "";
 
-  const displayName = profile?.name?.trim() || "—";
+  const displayName =
+    pickLocalizedString(profile?.name as unknown, locale).trim() || "—";
   const rawAvatar =
     (typeof profile?.avatar === "string" && profile.avatar.trim()) ||
     (typeof profile?.image === "string" && profile.image.trim()) ||

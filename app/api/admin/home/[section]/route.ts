@@ -10,6 +10,7 @@ import type { HomeAdminSection } from "@/lib/admin/home-section-registry";
 import { requireAdmin } from "@/lib/auth/middleware";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
+import { cache } from "@/lib/cache-manager";
 import { configService } from "@/lib/services/config.service";
 
 export const runtime = "nodejs";
@@ -25,10 +26,10 @@ function adminClientIp(request: NextRequest): string | undefined {
 }
 
 function revalidateHomeSurfaces(): void {
-  for (const loc of ["az", "en", "ru"] as const) {
-    revalidatePath(`/${loc}`);
-  }
   revalidatePath("/");
+  revalidatePath("/az");
+  revalidatePath("/en");
+  revalidatePath("/ru");
 }
 
 async function readSection(section: HomeAdminSection): Promise<unknown> {
@@ -226,6 +227,14 @@ async function handlePATCH(request: NextRequest, context: RouteCtx) {
         ip,
         { group: meta.group, label: meta.label, type: "json" },
       );
+    }
+
+    if (section === "hero") {
+      await configService.syncHeroLegacyDocumentFromFlatAdminKeys(
+        session.adminId,
+        ip,
+      );
+      cache.evictKeysContaining("/api/hero");
     }
 
     revalidateHomeSurfaces();

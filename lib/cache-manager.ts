@@ -30,6 +30,13 @@ export const cache = {
     return Math.max(0, Math.ceil((e.expiresAt - Date.now()) / 1000));
   },
   clear(): void { store.clear(); },
+  /** Invalidate API cache entries whose storage key includes `needle` (e.g. `"/api/hero"`). */
+  evictKeysContaining(needle: string): void {
+    evictExpired();
+    for (const k of [...store.keys()]) {
+      if (k.includes(needle)) store.delete(k);
+    }
+  },
   getStats(): { size: number; memory: number } {
     evictExpired();
     return { size: store.size, memory: store.size * 128 };
