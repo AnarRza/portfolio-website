@@ -29,6 +29,8 @@ function stubUser(partial: Partial<AdminUser> & Pick<AdminUser, "role">): AdminU
     totpEnabled: partial.totpEnabled ?? false,
     totpVerifiedAt: partial.totpVerifiedAt ?? null,
     backupCodes: partial.backupCodes ?? [],
+    passwordResetToken: partial.passwordResetToken ?? null,
+    passwordResetExpiry: partial.passwordResetExpiry ?? null,
     createdAt: partial.createdAt ?? new Date(),
     updatedAt: partial.updatedAt ?? new Date(),
   };

@@ -7,22 +7,24 @@ datasource db {
 }
 
 model AdminUser {
-  id               String        @id @default(cuid())
-  username         String        @unique
-  passwordHash     String
-  role             AdminRole     @default(VIEWER)
-  email            String?       @unique
-  displayName      String?
-  avatarUrl        String?
-  isActive         Boolean       @default(true)
-  lastLoginAt      DateTime?
-  totpSecret       String?       @db.Text
-  totpEnabled      Boolean       @default(false)
-  totpVerifiedAt   DateTime?
-  backupCodes      String[]      @default([])
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  invitesSent      InviteToken[] @relation("InviteSender")
+  id                   String        @id @default(cuid())
+  username             String        @unique
+  passwordHash         String
+  role                 AdminRole     @default(VIEWER)
+  email                String?       @unique
+  displayName          String?
+  avatarUrl            String?
+  isActive             Boolean       @default(true)
+  lastLoginAt          DateTime?
+  totpSecret           String?       @db.Text
+  totpEnabled          Boolean       @default(false)
+  totpVerifiedAt       DateTime?
+  backupCodes          String[]      @default([])
+  passwordResetToken   String?       @unique
+  passwordResetExpiry  DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  invitesSent          InviteToken[] @relation("InviteSender")
 }
 
 model InviteToken {

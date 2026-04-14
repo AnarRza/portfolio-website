@@ -86,6 +86,46 @@ async function countByRole(role: AdminRole): Promise<number> {
   return prisma.adminUser.count({ where: { role, isActive: true } });
 }
 
+async function setPasswordResetToken(
+  id: string,
+  token: string,
+  expiresAt: Date,
+): Promise<AdminUser> {
+  return prisma.adminUser.update({
+    where: { id },
+    data: {
+      passwordResetToken: token,
+      passwordResetExpiry: expiresAt,
+    },
+  });
+}
+
+async function findActiveByPasswordResetToken(
+  token: string,
+): Promise<AdminUser | null> {
+  return prisma.adminUser.findFirst({
+    where: {
+      passwordResetToken: token,
+      isActive: true,
+      passwordResetExpiry: { gt: new Date() },
+    },
+  });
+}
+
+async function finalizePasswordReset(
+  id: string,
+  passwordHash: string,
+): Promise<AdminUser> {
+  return prisma.adminUser.update({
+    where: { id },
+    data: {
+      passwordHash,
+      passwordResetToken: null,
+      passwordResetExpiry: null,
+    },
+  });
+}
+
 export const adminUserRepository = {
   findAll,
   findById,
@@ -97,4 +137,7 @@ export const adminUserRepository = {
   setActive,
   updateLastLogin,
   countByRole,
+  setPasswordResetToken,
+  findActiveByPasswordResetToken,
+  finalizePasswordReset,
 };

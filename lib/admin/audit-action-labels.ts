@@ -58,6 +58,8 @@ export function formatAuditActionAz(action: string): { icon: string; text: strin
       return { icon: "🚪", text: "Çıxış" };
     case AuditAction.AUTH_PASSWORD_CHANGE:
       return { icon: "🔒", text: "Şifrə dəyişdirildi" };
+    case AuditAction.AUTH_PASSWORD_RESET:
+      return { icon: "🔑", text: "Şifrə sıfırlama linki ilə yeniləndi" };
     case AuditAction.AUTH_TWO_FACTOR_SETUP:
       return { icon: "🛡", text: "2FA aktivləşdi" };
     case AuditAction.AUTH_TWO_FACTOR_DISABLE:

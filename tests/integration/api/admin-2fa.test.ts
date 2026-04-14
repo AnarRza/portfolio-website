@@ -73,6 +73,8 @@ function user(p: Partial<AdminUser> & Pick<AdminUser, "id">): AdminUser {
     totpEnabled: p.totpEnabled ?? false,
     totpVerifiedAt: p.totpVerifiedAt ?? null,
     backupCodes: p.backupCodes ?? [],
+    passwordResetToken: p.passwordResetToken ?? null,
+    passwordResetExpiry: p.passwordResetExpiry ?? null,
     createdAt: p.createdAt ?? new Date(),
     updatedAt: p.updatedAt ?? new Date(),
   };
