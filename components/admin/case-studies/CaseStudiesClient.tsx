@@ -21,9 +21,14 @@ import {
   type CaseStudyStatFilter,
 } from "@/components/admin/case-studies/CaseStudyStatCards";
 import { CaseStudiesTable } from "@/components/admin/case-studies/CaseStudiesTable";
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useToast } from "@/components/ToastProvider";
 import type { CaseStudyAdminRow } from "@/lib/services/case-study.service";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+} from "@/lib/utils/admin-errors";
 
 type Stats = {
   total: number;
@@ -61,6 +66,10 @@ export default function CaseStudiesClient({
   const [service, setService] = useState("");
   const [industry, setIndustry] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [listFetchError, setListFetchError] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
   const skipFirstFetch = useRef(true);
 
   const listQuery = useMemo(() => {
@@ -100,9 +109,12 @@ export default function CaseStudiesClient({
         error?: string;
       };
       if (!res.ok) {
-        toast(j.error ?? "Siyahı yüklənmədi", "error");
+        const b = mapDataFetchApiError(j.error, res.status);
+        setListFetchError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
+      setListFetchError(null);
       setRows(j.data);
       setTotal(j.total);
       setPage(j.page);
@@ -162,6 +174,20 @@ export default function CaseStudiesClient({
             setPage(1);
           }}
         />
+
+        {listFetchError ? (
+          <AdminErrorState
+            title={listFetchError.title}
+            description={listFetchError.description}
+            action={{
+              label: "Yenidən cəhd et",
+              onClick: () => {
+                setListFetchError(null);
+                void refreshList();
+              },
+            }}
+          />
+        ) : null}
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <CaseStudyFilters

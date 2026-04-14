@@ -3,9 +3,11 @@
 "use client";
 
 import { Reorder } from "framer-motion";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AdminLayout from "@/components/layout/AdminLayout";
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import { TestimonialForm } from "@/components/admin/testimonials/TestimonialForm";
 import { TestimonialFilters } from "@/components/admin/testimonials/TestimonialFilters";
 import {
@@ -15,6 +17,12 @@ import {
 import { TestimonialsTable } from "@/components/admin/testimonials/TestimonialsTable";
 import { useToast } from "@/components/ToastProvider";
 import type { TestimonialAdminRow } from "@/lib/services/testimonial.service";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapFormSaveApiError,
+} from "@/lib/utils/admin-errors";
 
 type SortKey = "createdAt" | "rating" | "status" | "sortOrder";
 type SortDir = "asc" | "desc";
@@ -38,6 +46,8 @@ export default function TestimonialsClient({
   initialTotal: number;
   initialPage: number;
 }) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const [stats, setStats] = useState(initialStats);
   const [rows, setRows] = useState(initialData);
@@ -62,6 +72,10 @@ export default function TestimonialsClient({
     "" | "PENDING" | "APPROVED" | "REJECTED"
   >("");
   const [extraFeatured, setExtraFeatured] = useState<"" | "true" | "false">("");
+  const [listFetchError, setListFetchError] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   const listQuery = useMemo(() => {
     const p = new URLSearchParams();
@@ -102,16 +116,19 @@ export default function TestimonialsClient({
         error?: string;
       };
       if (!res.ok) {
-        toast(j.error ?? "Siyahı yüklənmədi", "error");
+        const b = mapDataFetchApiError(j.error, res.status);
+        setListFetchError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
+      setListFetchError(null);
       setRows(j.data);
       setTotal(j.total);
       setPage(j.page);
     } finally {
       setLoading(false);
     }
-  }, [listQuery, toast]);
+  }, [listQuery, toast, locale]);
 
   const loadApprovedReorder = useCallback(async () => {
     const p = new URLSearchParams({
@@ -187,7 +204,13 @@ export default function TestimonialsClient({
       });
       if (!res.ok) {
         const j = (await res.json()) as { error?: string };
-        toast(j.error ?? "Xəta", "error");
+        toast(
+          adminErrorToastPayloadWithSession(
+            mapFormSaveApiError(j.error ?? "Xəta", { httpStatus: res.status }),
+            { httpStatus: res.status, locale },
+          ),
+          "error",
+        );
         return;
       }
       toast(okMsg, "success");
@@ -331,6 +354,20 @@ export default function TestimonialsClient({
             <option value="grid">Grid (masonry)</option>
           </select>
         </div>
+
+        {listFetchError ? (
+          <AdminErrorState
+            title={listFetchError.title}
+            description={listFetchError.description}
+            action={{
+              label: "Yenidən cəhd et",
+              onClick: () => {
+                setListFetchError(null);
+                void refreshList();
+              },
+            }}
+          />
+        ) : null}
 
         <TestimonialsTable
           rows={rows}

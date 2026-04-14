@@ -19,6 +19,11 @@ import { FaFilePdf } from "react-icons/fa";
 
 import { useToast } from "@/components/ToastProvider";
 import type { MediaFileDTO, MediaFolderDto, MediaUsageLink } from "@/lib/types/media";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapFormSaveApiError,
+} from "@/lib/utils/admin-errors";
 
 const FOLDERS: MediaFolderDto[] = [
   "BLOG",
@@ -65,7 +70,8 @@ export function MediaSlideOver({
         error?: string;
       };
       if (!res.ok || !j.data) {
-        toast(j.error ?? "Yüklənmədi", "error");
+        const b = mapDataFetchApiError(j.error, res.status);
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
       setFile(j.data);
@@ -74,7 +80,7 @@ export function MediaSlideOver({
     } finally {
       setLoading(false);
     }
-  }, [mediaId, toast]);
+  }, [locale, mediaId, toast]);
 
   useEffect(() => {
     if (open && mediaId) void load();
@@ -98,7 +104,8 @@ export function MediaSlideOver({
     });
     const j = (await res.json()) as { data?: MediaFileDTO; error?: string };
     if (!res.ok || !j.data) {
-      toast(j.error ?? "Saxlanılmadı", "error");
+      const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+      toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
       return;
     }
     setFile(j.data);
@@ -116,7 +123,8 @@ export function MediaSlideOver({
     });
     const j = (await res.json()) as { data?: MediaFileDTO; error?: string };
     if (!res.ok || !j.data) {
-      toast(j.error ?? "Yenilənmədi", "error");
+      const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+      toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
       return;
     }
     setFile(j.data);
@@ -144,7 +152,9 @@ export function MediaSlideOver({
       credentials: "include",
     });
     if (!res.ok) {
-      toast("Silinmədi", "error");
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+      toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
       return;
     }
     toast("Silindi", "success");

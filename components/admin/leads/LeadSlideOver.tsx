@@ -14,9 +14,15 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { SubmissionStatus } from "@prisma/client";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { useToast } from "@/components/ToastProvider";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapFormSaveApiError,
+} from "@/lib/utils/admin-errors";
 import type {
   LeadAdminDto,
   LeadAuditEntry,
@@ -37,6 +43,8 @@ export function LeadSlideOver({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -51,13 +59,15 @@ export function LeadSlideOver({
       credentials: "include",
     });
     if (!res.ok) {
-      toast("Failed to load lead", "error");
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      const b = mapDataFetchApiError(j.error, res.status);
+      toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
       return;
     }
     const data = (await res.json()) as Detail;
     setDetail(data);
     setNote(data.lead.adminNote ?? "");
-  }, [leadId, toast]);
+  }, [leadId, locale, toast]);
 
   useEffect(() => {
     void load();
@@ -73,7 +83,9 @@ export function LeadSlideOver({
         body: JSON.stringify(body),
       });
       if (!res.ok) {
-        toast("Update failed", "error");
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
       const j = (await res.json()) as { lead: LeadAdminDto };
@@ -83,7 +95,7 @@ export function LeadSlideOver({
       setNote(j.lead.adminNote ?? "");
       onChanged();
     },
-    [leadId, onChanged, toast],
+    [leadId, locale, onChanged, toast],
   );
 
   async function saveNoteIfDirty() {

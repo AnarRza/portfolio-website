@@ -15,6 +15,13 @@ import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useToast } from "@/components/ToastProvider";
 import { cn } from "@/lib/cn";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapFormSaveApiError,
+  mapMediaUploadApiError,
+  validateClientMediaFile,
+} from "@/lib/utils/admin-errors";
 import type { BlogEditorInitialPayload, LocalizedStrings } from "@/lib/mappers/blog-editor-initial";
 
 type Lang = "az" | "en" | "ru";
@@ -227,7 +234,8 @@ export default function BlogPostEditorClient({
         };
 
         if (!res.ok) {
-          toast(data.error ?? "Saxlanılmadı", "error");
+          const b = mapFormSaveApiError(data.error ?? "Server error", { httpStatus: res.status });
+          toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
           return;
         }
 
@@ -238,7 +246,7 @@ export default function BlogPostEditorClient({
           router.replace(`/${locale}/admin/blog/${newId}/edit`);
         }
       } catch {
-        toast("Şəbəkə xətası", "error");
+        toast(adminErrorToastPayload(mapFormSaveApiError("Network error", {})), "error");
       } finally {
         setSaving(false);
       }
@@ -275,28 +283,45 @@ export default function BlogPostEditorClient({
         toast("Yalnız şəkil faylı buraxın", "warning");
         return;
       }
+      const pre = validateClientMediaFile(file);
+      if (pre) {
+        toast(adminErrorToastPayload(pre), "error");
+        return;
+      }
       const fd = new FormData();
       fd.set("file", file);
       fd.set("folder", "BLOG");
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        body: fd,
-        credentials: "include",
-      });
-      const j = (await res.json()) as {
-        data?: { publicUrl?: string };
-        error?: string;
-        message?: string;
-      };
-      const url = j.data?.publicUrl;
-      if (!res.ok || !url) {
-        toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
-        return;
+      try {
+        const res = await fetch("/api/admin/media", {
+          method: "POST",
+          body: fd,
+          credentials: "include",
+        });
+        const j = (await res.json()) as {
+          data?: { publicUrl?: string };
+          error?: string;
+          message?: string;
+        };
+        const url = j.data?.publicUrl;
+        if (!res.ok || !url) {
+          const raw =
+            typeof j.message === "string"
+              ? j.message
+              : typeof j.error === "string"
+                ? j.error
+                : "Upload failed";
+          const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+          toast(adminErrorToastPayloadWithSession(block, { httpStatus: res.status, locale }), "error");
+          return;
+        }
+        setCoverImage(url);
+        toast("Şəkil yükləndi", "success");
+      } catch {
+        const block = mapMediaUploadApiError("Network error", { file });
+        toast(adminErrorToastPayload(block), "error");
       }
-      setCoverImage(url);
-      toast("Şəkil yükləndi", "success");
     },
-    [toast],
+    [locale, toast],
   );
 
   const onCoverFile = useCallback(
@@ -304,28 +329,45 @@ export default function BlogPostEditorClient({
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
+      const pre = validateClientMediaFile(file);
+      if (pre) {
+        toast(adminErrorToastPayload(pre), "error");
+        return;
+      }
       const fd = new FormData();
       fd.set("file", file);
       fd.set("folder", "BLOG");
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        body: fd,
-        credentials: "include",
-      });
-      const j = (await res.json()) as {
-        data?: { publicUrl?: string };
-        error?: string;
-        message?: string;
-      };
-      const url = j.data?.publicUrl;
-      if (!res.ok || !url) {
-        toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
-        return;
+      try {
+        const res = await fetch("/api/admin/media", {
+          method: "POST",
+          body: fd,
+          credentials: "include",
+        });
+        const j = (await res.json()) as {
+          data?: { publicUrl?: string };
+          error?: string;
+          message?: string;
+        };
+        const url = j.data?.publicUrl;
+        if (!res.ok || !url) {
+          const raw =
+            typeof j.message === "string"
+              ? j.message
+              : typeof j.error === "string"
+                ? j.error
+                : "Upload failed";
+          const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+          toast(adminErrorToastPayloadWithSession(block, { httpStatus: res.status, locale }), "error");
+          return;
+        }
+        setCoverImage(url);
+        toast("Şəkil yükləndi", "success");
+      } catch {
+        const block = mapMediaUploadApiError("Network error", { file });
+        toast(adminErrorToastPayload(block), "error");
       }
-      setCoverImage(url);
-      toast("Şəkil yükləndi", "success");
     },
-    [toast],
+    [locale, toast],
   );
 
   const openPreview = useCallback(() => {

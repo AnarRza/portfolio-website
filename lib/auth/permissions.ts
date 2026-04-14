@@ -121,6 +121,7 @@ export function isNavPathVisibleForRole(
   role: AdminRole,
 ): boolean {
   if (path === "/admin/login") return false;
+  if (path === "/admin/audit-log") return canAccess(role, "audit");
   if (path === "/admin/dashboard") return true;
   if (path === "/admin/settings/team") return role === "SUPER_ADMIN";
 

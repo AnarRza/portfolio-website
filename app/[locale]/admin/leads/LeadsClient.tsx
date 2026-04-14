@@ -2,11 +2,17 @@
 
 "use client";
 
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useToast } from "@/components/ToastProvider";
 import type { LeadAdminDto, LeadStatsDto } from "@/lib/services/contact.service";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapFormSaveApiError,
+} from "@/lib/utils/admin-errors";
 
 import { BulkActionBar } from "@/components/admin/leads/BulkActionBar";
 import { ExportButton } from "@/components/admin/leads/ExportButton";
@@ -20,6 +26,7 @@ import {
 } from "@/components/admin/leads/LeadStatCards";
 import { LeadSlideOver } from "@/components/admin/leads/LeadSlideOver";
 import { LeadsTable } from "@/components/admin/leads/LeadsTable";
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import { TableSkeleton } from "@/components/ui/skeleton";
 
 type SortKey = "createdAt" | "updatedAt" | "name" | "priority";
@@ -49,6 +56,8 @@ export default function LeadsClient({
   initialPage: number;
   initialTotalPages: number;
 }) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const [stats, setStats] = useState(initialStats);
   const [rows, setRows] = useState(initialData);
@@ -69,6 +78,10 @@ export default function LeadsClient({
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [slideId, setSlideId] = useState<string | null>(null);
+  const [listFetchError, setListFetchError] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams();
@@ -106,9 +119,12 @@ export default function LeadsClient({
         error?: string;
       };
       if (!res.ok) {
-        toast(j.error ?? "Failed to load leads", "error");
+        const b = mapDataFetchApiError(j.error, res.status);
+        setListFetchError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
+      setListFetchError(null);
       setRows(j.data);
       setTotal(j.total);
       setPage(j.page);
@@ -117,7 +133,7 @@ export default function LeadsClient({
     } finally {
       setLoading(false);
     }
-  }, [queryString, toast]);
+  }, [queryString, toast, locale]);
 
   const skipFirstFetch = useRef(true);
   useEffect(() => {
@@ -188,7 +204,9 @@ export default function LeadsClient({
       body: JSON.stringify({ ids: Array.from(selected), action }),
     });
     if (!res.ok) {
-      toast("Bulk action failed", "error");
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+      toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
       return;
     }
     toast(
@@ -235,6 +253,20 @@ export default function LeadsClient({
           onMarkRead={() => bulk("markRead")}
           onDelete={() => bulk("delete")}
         />
+
+        {listFetchError ? (
+          <AdminErrorState
+            title={listFetchError.title}
+            description={listFetchError.description}
+            action={{
+              label: "Yenidən cəhd et",
+              onClick: () => {
+                setListFetchError(null);
+                void refreshList();
+              },
+            }}
+          />
+        ) : null}
 
         {loading ? <TableSkeleton rows={8} cols={6} /> : null}
 

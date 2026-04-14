@@ -29,6 +29,18 @@ export default function AdminProfileSettingsPage() {
   const [disableCode, setDisableCode] = useState("");
 
   useEffect(() => {
+    const applyHash = () => {
+      const h = window.location.hash;
+      if (h === "#password") setTab("password");
+      else if (h === "#security") setTab("security");
+      else if (h === "#profile") setTab("profile");
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, []);
+
+  useEffect(() => {
     void fetch("/api/admin/profile", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { data?: { displayName?: string | null; email?: string | null; avatarUrl?: string | null } }) => {

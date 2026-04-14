@@ -13,10 +13,16 @@
 "use client";
 
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import { useToast } from "@/components/ToastProvider";
 import type { MediaFileDTO, MediaFolderDto } from "@/lib/types/media";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+} from "@/lib/utils/admin-errors";
 
 export function MediaLibraryPicker({
   defaultFolder,
@@ -25,6 +31,8 @@ export function MediaLibraryPicker({
   defaultFolder: MediaFolderDto;
   onPick: (url: string, file: MediaFileDTO) => void;
 }) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const [folder, setFolder] = useState<MediaFolderDto | "ALL">(defaultFolder);
   const [search, setSearch] = useState("");
@@ -33,6 +41,9 @@ export function MediaLibraryPicker({
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState<{ title: string; description: string } | null>(
+    null,
+  );
 
   const fetchList = useCallback(
     async (mode: "reset" | "more", cursor?: string | null) => {
@@ -53,9 +64,12 @@ export function MediaLibraryPicker({
           error?: string;
         };
         if (!res.ok) {
-          toast(j.error ?? "Siyahı alınmadı", "error");
+          const b = mapDataFetchApiError(j.error, res.status);
+          setLoadError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+          toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
           return;
         }
+        setLoadError(null);
         const chunk = j.data ?? [];
         if (isMore) {
           setItems((prev) => [...prev, ...chunk]);
@@ -69,7 +83,7 @@ export function MediaLibraryPicker({
         setLoadingMore(false);
       }
     },
-    [folder, search, toast],
+    [folder, search, toast, locale],
   );
 
   useEffect(() => {
@@ -99,6 +113,21 @@ export function MediaLibraryPicker({
         </select>
       </div>
       <div className="grid flex-1 grid-cols-3 gap-2 overflow-y-auto pr-1">
+        {loadError && !loading && items.length === 0 ? (
+          <div className="col-span-3">
+            <AdminErrorState
+              title={loadError.title}
+              description={loadError.description}
+              action={{
+                label: "Yenidən cəhd et",
+                onClick: () => {
+                  setLoadError(null);
+                  void fetchList("reset");
+                },
+              }}
+            />
+          </div>
+        ) : null}
         {items.map((it) => (
           <button
             key={it.id}

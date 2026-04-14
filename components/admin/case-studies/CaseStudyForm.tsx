@@ -29,6 +29,14 @@ import { ServicesInput } from "@/components/admin/case-studies/ServicesInput";
 import { SlugInput } from "@/components/admin/case-studies/SlugInput";
 import { StatusActions } from "@/components/admin/case-studies/StatusActions";
 import { useToast } from "@/components/ToastProvider";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapCaseStudyValidationError,
+  mapFormSaveApiError,
+  mapMediaUploadApiError,
+  validateClientMediaFile,
+} from "@/lib/utils/admin-errors";
 
 type Localized = { az: string; en: string; ru: string };
 
@@ -291,26 +299,43 @@ export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
 
   const onCoverFile = async (file: File | null) => {
     if (!file || !file.type.startsWith("image/")) return;
+    const pre = validateClientMediaFile(file);
+    if (pre) {
+      toast(adminErrorToastPayload(pre), "error");
+      return;
+    }
     const fd = new FormData();
     fd.set("file", file);
     fd.set("folder", "CASE_STUDIES");
-    const res = await fetch("/api/admin/media", {
-      method: "POST",
-      body: fd,
-      credentials: "include",
-    });
-    const j = (await res.json()) as {
-      data?: { publicUrl?: string };
-      error?: string;
-      message?: string;
-    };
-    const url = j.data?.publicUrl;
-    if (!res.ok || !url) {
-      toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
-      return;
+    try {
+      const res = await fetch("/api/admin/media", {
+        method: "POST",
+        body: fd,
+        credentials: "include",
+      });
+      const j = (await res.json()) as {
+        data?: { publicUrl?: string };
+        error?: string;
+        message?: string;
+      };
+      const url = j.data?.publicUrl;
+      if (!res.ok || !url) {
+        const raw =
+          typeof j.message === "string"
+            ? j.message
+            : typeof j.error === "string"
+              ? j.error
+              : "Upload failed";
+        const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+        toast(adminErrorToastPayloadWithSession(block, { httpStatus: res.status, locale }), "error");
+        return;
+      }
+      setCoverImage(url);
+      toast("Cover yeniləndi", "success");
+    } catch {
+      const block = mapMediaUploadApiError("Network error", { file });
+      toast(adminErrorToastPayload(block), "error");
     }
-    setCoverImage(url);
-    toast("Cover yeniləndi", "success");
   };
 
   const save = async () => {
@@ -324,14 +349,31 @@ export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...body, status: "DRAFT" }),
         });
+        const payload = (await res.json()) as {
+          error?: string;
+          issues?: unknown;
+          data?: { id: string };
+        };
         if (!res.ok) {
-          const j = (await res.json()) as { error?: string };
-          toast(j.error ?? "Yaradılmadı", "error");
+          if (res.status === 400 && payload.issues) {
+            toast(adminErrorToastPayload(mapCaseStudyValidationError(payload.issues)), "error");
+          } else {
+            toast(
+              adminErrorToastPayloadWithSession(
+                mapFormSaveApiError(payload.error ?? "Server error", { httpStatus: res.status }),
+                { httpStatus: res.status, locale },
+              ),
+              "error",
+            );
+          }
           return;
         }
-        const j = (await res.json()) as { data: { id: string } };
+        if (!payload.data?.id) {
+          toast(adminErrorToastPayload(mapFormSaveApiError("Server error", { httpStatus: res.status })), "error");
+          return;
+        }
         toast("Yaradıldı", "success");
-        router.replace(`/${locale}/admin/case-studies/${j.data.id}/edit`);
+        router.replace(`/${locale}/admin/case-studies/${payload.data.id}/edit`);
         return;
       }
       if (!id) return;
@@ -618,26 +660,53 @@ export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                const pre = validateClientMediaFile(file);
+                if (pre) {
+                  toast(adminErrorToastPayload(pre), "error");
+                  e.target.value = "";
+                  return;
+                }
                 const fd = new FormData();
                 fd.set("file", file);
                 fd.set("folder", "CASE_STUDIES");
-                const res = await fetch("/api/admin/media", {
-                  method: "POST",
-                  body: fd,
-                  credentials: "include",
-                });
-                const j = (await res.json()) as {
-                  data?: { publicUrl?: string };
-                  error?: string;
-                  message?: string;
-                };
-                const url = j.data?.publicUrl;
-                if (!res.ok || !url) {
-                  toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
-                  return;
+                try {
+                  const res = await fetch("/api/admin/media", {
+                    method: "POST",
+                    body: fd,
+                    credentials: "include",
+                  });
+                  const j = (await res.json()) as {
+                    data?: { publicUrl?: string };
+                    error?: string;
+                    message?: string;
+                  };
+                  const url = j.data?.publicUrl;
+                  if (!res.ok || !url) {
+                    const raw =
+                      typeof j.message === "string"
+                        ? j.message
+                        : typeof j.error === "string"
+                          ? j.error
+                          : "Upload failed";
+                    const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+                    toast(
+                      adminErrorToastPayloadWithSession(block, {
+                        httpStatus: res.status,
+                        locale,
+                      }),
+                      "error",
+                    );
+                    e.target.value = "";
+                    return;
+                  }
+                  setOgImage(url);
+                  toast("OG şəkil yükləndi", "success");
+                } catch {
+                  toast(
+                    adminErrorToastPayload(mapMediaUploadApiError("Network error", { file })),
+                    "error",
+                  );
                 }
-                setOgImage(url);
-                toast("OG şəkil yükləndi", "success");
                 e.target.value = "";
               }}
             />
@@ -701,7 +770,15 @@ export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
             toast("Status yeniləndi", "success");
             router.refresh();
           }}
-          onError={(m) => toast(m, "error")}
+          onError={(m) =>
+            toast(
+              adminErrorToastPayloadWithSession(mapFormSaveApiError(m, {}), {
+                httpStatus: 0,
+                locale,
+              }),
+              "error",
+            )
+          }
         />
       ) : null}
     </div>

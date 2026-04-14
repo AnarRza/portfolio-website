@@ -57,7 +57,8 @@ export function MediaUploadZone({
         {over ? "Buraxın" : "Faylları bura sürüyün və ya seçin"}
       </p>
       <p className="mt-1 text-xs text-gray-500">
-        Şəkil max 10MB · PDF max 50MB · Şəkillər serverdə WebP-yə çevrilir (GIF/SVG istisna)
+        JPG, PNG, WEBP, GIF, SVG, PDF · şəkil max 10MB · PDF max 50MB · GIF/SVG istisna olmaqla çox şəkil
+        WebP-yə çevrilir · iPhone (.heic) əvvəlcə JPG/PNG-ə çevirin
       </p>
       <input
         type="file"

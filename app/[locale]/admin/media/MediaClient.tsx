@@ -30,12 +30,29 @@ import { MediaSlideOver } from "@/components/admin/media/MediaSlideOver";
 import { MediaStatBar } from "@/components/admin/media/MediaStatBar";
 import { MediaUploadZone } from "@/components/admin/media/MediaUploadZone";
 import { UploadProgress } from "@/components/admin/media/UploadProgress";
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import { useToast } from "@/components/ToastProvider";
 import type { MediaFileDTO, MediaFolderDto, MediaStatsPayload } from "@/lib/types/media";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapMediaUploadApiError,
+  validateClientMediaFile,
+} from "@/lib/utils/admin-errors";
 
 const VIEW_KEY = "admin-media-view";
 
 type ViewMode = "grid" | "list";
+
+class MediaUploadClientError extends Error {
+  readonly httpStatus: number;
+  constructor(httpStatus: number, message: string) {
+    super(message);
+    this.httpStatus = httpStatus;
+    this.name = "MediaUploadClientError";
+  }
+}
 
 function uploadXhr(
   file: File,
@@ -63,7 +80,8 @@ function uploadXhr(
       }
       if (status === 409) {
         reject(
-          new Error(
+          new MediaUploadClientError(
+            status,
             typeof body?.message === "string"
               ? body.message
               : "Bu fayl artıq kitabxanada mövcuddur",
@@ -71,9 +89,15 @@ function uploadXhr(
         );
         return;
       }
-      reject(new Error(typeof body?.error === "string" ? body.error : "Upload failed"));
+      const msg =
+        typeof body?.message === "string"
+          ? body.message
+          : typeof body?.error === "string"
+            ? body.error
+            : "Upload failed";
+      reject(new MediaUploadClientError(status, msg));
     };
-    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.onerror = () => reject(new MediaUploadClientError(0, "Network error"));
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", folder);
@@ -115,6 +139,10 @@ export default function MediaClient({
   const [uploads, setUploads] = useState<
     { key: string; name: string; percent: number; error?: string | null }[]
   >([]);
+  const [listFetchError, setListFetchError] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -184,9 +212,17 @@ export default function MediaClient({
           error?: string;
         };
         if (!res.ok) {
-          toast(j.error ?? "Siyahı alınmadı", "error");
+          const b = mapDataFetchApiError(j.error, res.status);
+          setListFetchError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+          if (mode === "reset") {
+            setItems([]);
+            setNextCursor(null);
+            setHasMore(false);
+          }
+          toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
           return;
         }
+        setListFetchError(null);
         const chunk = j.data ?? [];
         if (mode === "more") {
           setItems((prev) => [...prev, ...chunk]);
@@ -235,6 +271,22 @@ export default function MediaClient({
     for (const file of arr) {
       const key = `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
       setUploads((u) => [...u, { key, name: file.name, percent: 0, error: null }]);
+      const pre = validateClientMediaFile(file);
+      if (pre) {
+        setUploads((u) =>
+          u.map((row) =>
+            row.key === key
+              ? {
+                  ...row,
+                  error: `${pre.title}\n${pre.description}`,
+                  percent: 0,
+                }
+              : row,
+          ),
+        );
+        toast(adminErrorToastPayload(pre), "error");
+        continue;
+      }
       try {
         const dto = await uploadXhr(file, uploadFolder, (pct) => {
           setUploads((u) =>
@@ -246,11 +298,17 @@ export default function MediaClient({
         void refreshStats();
         toast(`${file.name} yükləndi`, "success");
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Xəta";
+        const status = e instanceof MediaUploadClientError ? e.httpStatus : 0;
+        const raw = e instanceof Error ? e.message : "Upload failed";
+        const block = mapMediaUploadApiError(raw, { httpStatus: status, file });
         setUploads((u) =>
-          u.map((row) => (row.key === key ? { ...row, error: msg, percent: 0 } : row)),
+          u.map((row) =>
+            row.key === key
+              ? { ...row, error: `${block.title}\n${block.description}`, percent: 0 }
+              : row,
+          ),
         );
-        toast(msg, "error");
+        toast(adminErrorToastPayloadWithSession(block, { httpStatus: status, locale }), "error");
       }
     }
   };
@@ -352,7 +410,19 @@ export default function MediaClient({
               </div>
             ) : null}
 
-            {loading && items.length === 0 ? (
+            {listFetchError && items.length === 0 && !loading ? (
+              <AdminErrorState
+                title={listFetchError.title}
+                description={listFetchError.description}
+                action={{
+                  label: "Yenidən cəhd et",
+                  onClick: () => {
+                    setListFetchError(null);
+                    void fetchPage("reset");
+                  },
+                }}
+              />
+            ) : loading && items.length === 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <div

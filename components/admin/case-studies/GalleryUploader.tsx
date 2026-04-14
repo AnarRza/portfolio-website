@@ -13,11 +13,18 @@
 "use client";
 
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 
 import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import SortableList from "@/components/admin/shared/SortableList";
 import { useToast } from "@/components/ToastProvider";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapMediaUploadApiError,
+  validateClientMediaFile,
+} from "@/lib/utils/admin-errors";
 
 type Props = {
   value: string[];
@@ -26,6 +33,8 @@ type Props = {
 };
 
 export function GalleryUploader({ value, onChange, disabled }: Props) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -39,25 +48,47 @@ export function GalleryUploader({ value, onChange, disabled }: Props) {
         const next = [...value];
         for (const file of Array.from(files)) {
           if (!file.type.startsWith("image/")) continue;
+          const pre = validateClientMediaFile(file);
+          if (pre) {
+            toast(adminErrorToastPayload(pre), "error");
+            continue;
+          }
           const fd = new FormData();
           fd.set("file", file);
           fd.set("folder", "CASE_STUDIES");
-          const res = await fetch("/api/admin/media", {
-            method: "POST",
-            body: fd,
-            credentials: "include",
-          });
-          const j = (await res.json()) as {
-            data?: { publicUrl?: string };
-            error?: string;
-            message?: string;
-          };
-          const url = j.data?.publicUrl;
-          if (!res.ok || !url) {
-            toast(j.message ?? j.error ?? "Yükləmə alınmadı", "error");
-            continue;
+          try {
+            const res = await fetch("/api/admin/media", {
+              method: "POST",
+              body: fd,
+              credentials: "include",
+            });
+            const j = (await res.json()) as {
+              data?: { publicUrl?: string };
+              error?: string;
+              message?: string;
+            };
+            const url = j.data?.publicUrl;
+            if (!res.ok || !url) {
+              const raw =
+                typeof j.message === "string"
+                  ? j.message
+                  : typeof j.error === "string"
+                    ? j.error
+                    : "Upload failed";
+              const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+              toast(
+                adminErrorToastPayloadWithSession(block, { httpStatus: res.status, locale }),
+                "error",
+              );
+              continue;
+            }
+            next.push(url);
+          } catch {
+            toast(
+              adminErrorToastPayload(mapMediaUploadApiError("Network error", { file })),
+              "error",
+            );
           }
-          next.push(url);
         }
         onChange(next);
         toast("Qalereya yeniləndi", "success");
@@ -65,7 +96,7 @@ export function GalleryUploader({ value, onChange, disabled }: Props) {
         setBusy(false);
       }
     },
-    [disabled, onChange, toast, value],
+    [disabled, locale, onChange, toast, value],
   );
 
   return (

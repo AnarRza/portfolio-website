@@ -5,6 +5,7 @@ export const AuditAction = {
   AUTH_LOGIN_RATE_LIMITED: "auth.login_rate_limited",
   AUTH_LOGOUT: "auth.logout",
   AUTH_PASSWORD_CHANGE: "auth.password_change",
+  AUTH_PASSWORD_RESET: "auth.password_reset",
   AUTH_TWO_FACTOR_SETUP: "auth.two_factor_setup",
   AUTH_TWO_FACTOR_DISABLE: "auth.two_factor_disable",
   AUTH_TWO_FACTOR_LOGIN: "auth.two_factor_login",

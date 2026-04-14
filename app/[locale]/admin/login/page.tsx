@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
@@ -145,6 +146,15 @@ export default function AdminLoginPage() {
                 </button>
               </div>
             </div>
+          </div>
+
+          <div className="text-right">
+            <Link
+              href={`/${locale}/admin/forgot-password`}
+              className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
+            >
+              Şifrəni unutmusunuz?
+            </Link>
           </div>
 
           {error && (

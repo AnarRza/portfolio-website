@@ -56,6 +56,8 @@ function admin(role: AdminUser["role"]): AdminUser {
     totpEnabled: false,
     totpVerifiedAt: null,
     backupCodes: [],
+    passwordResetToken: null,
+    passwordResetExpiry: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

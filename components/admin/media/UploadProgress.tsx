@@ -40,7 +40,9 @@ export function UploadProgress({
           }}
         />
       </div>
-      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      {error ? (
+        <p className="mt-1 whitespace-pre-line text-xs text-red-600">{error}</p>
+      ) : null}
     </div>
   );
 }
