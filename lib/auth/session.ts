@@ -22,6 +22,8 @@ export type AdminSessionPayload = {
   role: AdminRole;
   username: string;
   loggedInAt: number;
+  totpPending?: boolean;
+  totpVerified?: boolean;
 };
 
 /**
@@ -43,6 +45,8 @@ export async function getSession(
     role: iron.role,
     username: iron.username,
     loggedInAt: iron.loggedInAt ?? Date.now(),
+    totpPending: iron.totpPending,
+    totpVerified: iron.totpVerified,
   };
 }
 
@@ -58,6 +62,8 @@ export async function createSession(
   session.role = data.role;
   session.username = data.username;
   session.loggedInAt = data.loggedInAt;
+  session.totpPending = data.totpPending ?? false;
+  session.totpVerified = data.totpVerified ?? false;
   await session.save();
 }
 
@@ -81,6 +87,10 @@ export async function getSessionUser(): Promise<AdminUser | null> {
   );
   if (!iron.adminId) return null;
 
+  if (iron.totpPending === true) {
+    return null;
+  }
+
   const user =
     (await prisma.adminUser.findUnique({ where: { id: iron.adminId } })) ??
     (await prisma.adminUser.findUnique({
@@ -88,6 +98,11 @@ export async function getSessionUser(): Promise<AdminUser | null> {
     }));
 
   if (!user || !user.isActive) {
+    await destroySession();
+    return null;
+  }
+
+  if (user.totpEnabled && iron.totpVerified !== true) {
     await destroySession();
     return null;
   }
@@ -103,8 +118,29 @@ export async function getSessionUser(): Promise<AdminUser | null> {
       role: user.role,
       username: user.username,
       loggedInAt: iron.loggedInAt ?? Date.now(),
+      totpPending: false,
+      totpVerified: user.totpEnabled ? iron.totpVerified === true : false,
     });
   }
 
   return user;
+}
+
+/** Session slice for `/api/admin/login/2fa` while `totpPending` is true. */
+export async function getTotpPendingPayload(): Promise<AdminSessionPayload | null> {
+  const iron = await getIronSession<AdminIronSessionData>(
+    await cookies(),
+    getIronSessionOptions(),
+  );
+  if (!iron.adminId || !iron.role || !iron.username || iron.totpPending !== true) {
+    return null;
+  }
+  return {
+    adminId: iron.adminId,
+    role: iron.role,
+    username: iron.username,
+    loggedInAt: iron.loggedInAt ?? Date.now(),
+    totpPending: true,
+    totpVerified: false,
+  };
 }
