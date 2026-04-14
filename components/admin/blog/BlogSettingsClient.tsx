@@ -1,18 +1,30 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
+import { AdminErrorState } from "@/components/admin/shared/AdminErrorState";
 import { useToast } from "@/components/ToastProvider";
+import {
+  adminErrorToastPayloadWithSession,
+  mapDataFetchApiError,
+  mapFormSaveApiError,
+} from "@/lib/utils/admin-errors";
 
 type Localized = { az: string; en: string; ru: string };
 
 const empty = (): Localized => ({ az: "", en: "", ru: "" });
 
 export function BlogSettingsClient() {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<{ title: string; description: string } | null>(
+    null,
+  );
   const [heroOverline, setHeroOverline] = useState(empty);
   const [heroSubtitle, setHeroSubtitle] = useState(empty);
   const [newsletterTitle, setNewsletterTitle] = useState(empty);
@@ -30,9 +42,12 @@ export function BlogSettingsClient() {
         newsletterSubtitle?: Localized;
       };
       if (!res.ok) {
-        toast(j.error ?? "Load failed", "error");
+        const b = mapDataFetchApiError(j.error, res.status);
+        setLoadError({ title: b.title, description: `${b.description}\n\n${b.help}` });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
+      setLoadError(null);
       if (j.heroOverline) setHeroOverline(j.heroOverline);
       if (j.heroSubtitle) setHeroSubtitle(j.heroSubtitle);
       if (j.newsletterTitle) setNewsletterTitle(j.newsletterTitle);
@@ -40,7 +55,7 @@ export function BlogSettingsClient() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [locale, toast]);
 
   useEffect(() => {
     void load();
@@ -62,7 +77,8 @@ export function BlogSettingsClient() {
       });
       const j = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast(j.error ?? "Save failed", "error");
+        const b = mapFormSaveApiError(j.error ?? "Server error", { httpStatus: res.status });
+        toast(adminErrorToastPayloadWithSession(b, { httpStatus: res.status, locale }), "error");
         return;
       }
       toast("Saxlanıldı", "success");
@@ -73,6 +89,22 @@ export function BlogSettingsClient() {
 
   if (loading) {
     return <p className="text-sm text-gray-500 dark:text-gray-400">Yüklənir…</p>;
+  }
+
+  if (loadError) {
+    return (
+      <AdminErrorState
+        title={loadError.title}
+        description={loadError.description}
+        action={{
+          label: "Yenidən cəhd et",
+          onClick: () => {
+            setLoadError(null);
+            void load();
+          },
+        }}
+      />
+    );
   }
 
   return (

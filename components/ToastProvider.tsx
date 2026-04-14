@@ -16,17 +16,29 @@ import { Toast as ToastItem } from "@/components/ui/toast";
 
 type ToastType = "success" | "error" | "info" | "warning";
 
-interface Toast {
+export type ToastRichPayload = {
+  title: string;
+  subtitle?: string;
+  details?: string;
+  actionLink?: { label: string; href: string };
+};
+
+export type ToastInput = string | ToastRichPayload;
+
+interface QueuedToast {
   id: string;
-  message: string;
+  title: string;
+  subtitle?: string;
+  details?: string;
+  actionLink?: { label: string; href: string };
   type: ToastType;
 }
 
 type Action =
-  | { type: "ADD"; toast: Toast }
+  | { type: "ADD"; toast: QueuedToast }
   | { type: "REMOVE"; id: string };
 
-function reducer(state: Toast[], action: Action): Toast[] {
+function reducer(state: QueuedToast[], action: Action): QueuedToast[] {
   switch (action.type) {
     case "ADD":
       return [...state, action.toast];
@@ -38,7 +50,7 @@ function reducer(state: Toast[], action: Action): Toast[] {
 }
 
 interface ToastContextValue {
-  toast: (message: string, type?: ToastType) => void;
+  toast: (message: ToastInput, type?: ToastType) => void;
 }
 
 const ToastContext = createContext<ToastContextValue>({
@@ -49,14 +61,38 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
+function normalizeToast(input: ToastInput, type: ToastType): QueuedToast {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  if (typeof input === "string") {
+    return { id, title: input, type };
+  }
+  return {
+    id,
+    type,
+    title: input.title,
+    subtitle: input.subtitle,
+    details: input.details,
+    actionLink: input.actionLink,
+  };
+}
+
 function ManagedToastRow({
   id,
-  message,
+  title,
+  subtitle,
+  details,
+  actionLink,
   type,
   onDismiss,
 }: {
   id: string;
-  message: string;
+  title: string;
+  subtitle?: string;
+  details?: string;
+  actionLink?: { label: string; href: string };
   type: ToastType;
   onDismiss: () => void;
 }) {
@@ -82,7 +118,7 @@ function ManagedToastRow({
   useEffect(() => {
     endAtRef.current = Date.now() + 4000;
     remainingRef.current = 4000;
-  }, [id, message, type]);
+  }, [id, title, subtitle, details, type]);
 
   useEffect(() => {
     if (hover) {
@@ -91,7 +127,7 @@ function ManagedToastRow({
     }
     arm();
     return () => clearTimer();
-  }, [arm, clearTimer, hover, id, message, type]);
+  }, [arm, clearTimer, hover, id, title, subtitle, details, type]);
 
   const onEnter = useCallback(() => {
     remainingRef.current = Math.max(0, endAtRef.current - Date.now());
@@ -114,7 +150,14 @@ function ManagedToastRow({
       onPointerLeave={onLeave}
       className="pointer-events-auto w-full max-w-sm min-w-[280px]"
     >
-      <ToastItem tone={type} message={message} onDismiss={onDismiss} />
+      <ToastItem
+        tone={type}
+        title={title}
+        subtitle={subtitle}
+        details={details}
+        actionLink={actionLink}
+        onDismiss={onDismiss}
+      />
     </motion.div>
   );
 }
@@ -122,12 +165,8 @@ function ManagedToastRow({
 export default function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, dispatch] = useReducer(reducer, []);
 
-  const toast = useCallback((message: string, type: ToastType = "info") => {
-    const id =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : Math.random().toString(36).slice(2);
-    dispatch({ type: "ADD", toast: { id, message, type } });
+  const toast = useCallback((message: ToastInput, type: ToastType = "info") => {
+    dispatch({ type: "ADD", toast: normalizeToast(message, type) });
   }, []);
 
   return (
@@ -142,7 +181,10 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
             <ManagedToastRow
               key={t.id}
               id={t.id}
-              message={t.message}
+              title={t.title}
+              subtitle={t.subtitle}
+              details={t.details}
+              actionLink={t.actionLink}
               type={t.type}
               onDismiss={() => dispatch({ type: "REMOVE", id: t.id })}
             />

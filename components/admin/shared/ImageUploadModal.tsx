@@ -12,13 +12,21 @@
 
 "use client";
 
+import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { MediaLibraryPicker } from "@/components/admin/media/MediaLibraryPicker";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { useToast } from "@/components/ToastProvider";
 import { cn } from "@/lib/cn";
 import type { MediaFolderDto } from "@/lib/types/media";
+import {
+  adminErrorToastPayload,
+  adminErrorToastPayloadWithSession,
+  mapMediaUploadApiError,
+  validateClientMediaFile,
+} from "@/lib/utils/admin-errors";
 
 type Tab = "upload" | "library";
 
@@ -35,6 +43,9 @@ export function ImageUploadModal({
   folder: MediaFolderDto;
   title?: string;
 }) {
+  const params = useParams();
+  const locale = typeof params?.locale === "string" ? params.locale : "az";
+  const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("upload");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -52,6 +63,13 @@ export function ImageUploadModal({
     if (!file) return;
     setBusy(true);
     setErr(null);
+    const pre = validateClientMediaFile(file);
+    if (pre) {
+      setErr(`${pre.title}\n${pre.description}\n\n${pre.help}`);
+      toast(adminErrorToastPayload(pre), "error");
+      setBusy(false);
+      return;
+    }
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -67,18 +85,23 @@ export function ImageUploadModal({
         message?: string;
       };
       if (!res.ok || !j.data?.publicUrl) {
-        throw new Error(
+        const raw =
           typeof j.message === "string"
             ? j.message
             : typeof j.error === "string"
               ? j.error
-              : "Upload failed",
-        );
+              : "Upload failed";
+        const block = mapMediaUploadApiError(raw, { httpStatus: res.status, file });
+        setErr(`${block.title}\n${block.description}\n\n${block.help}`);
+        toast(adminErrorToastPayloadWithSession(block, { httpStatus: res.status, locale }), "error");
+        return;
       }
       onSelect(j.data.publicUrl);
       onClose();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Xəta");
+    } catch {
+      const block = mapMediaUploadApiError("Network error", { file });
+      setErr(`${block.title}\n${block.description}\n\n${block.help}`);
+      toast(adminErrorToastPayload(block), "error");
     } finally {
       setBusy(false);
     }
@@ -136,7 +159,9 @@ export function ImageUploadModal({
             }}
             className="w-full text-sm"
           />
-          {err ? <p className="text-sm text-red-600">{err}</p> : null}
+          {err ? (
+            <p className="whitespace-pre-line text-sm text-red-600">{err}</p>
+          ) : null}
           {busy ? <p className="text-sm text-muted">Yüklənir…</p> : null}
         </div>
       ) : (
