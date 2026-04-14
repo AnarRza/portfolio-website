@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { FaLock, FaPhotoVideo } from "react-icons/fa";
 
+import AdminPageChrome from "@/components/admin/shared/AdminPageChrome";
+import { AdminChromeProvider } from "@/components/admin/shared/AdminChromeContext";
+import SiteMap from "@/components/admin/shared/SiteMap";
 import type { AdminNavItemDto } from "@/lib/auth/admin-nav";
 
 function localeFromPath(pathname: string): string {
@@ -88,14 +91,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  const dashboardHref = `/${locale}/admin/dashboard`;
+  const adminRootHref = `/${locale}/admin`;
 
   return (
+    <AdminChromeProvider>
     <div className="flex h-screen overflow-hidden bg-gray-100 dark:bg-gray-900">
       <aside className="flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-white shadow-sm dark:bg-gray-800">
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
           <Link
-            href={dashboardHref}
+            href={adminRootHref}
             className="text-lg font-bold text-primary"
           >
             Admin Panel
@@ -154,8 +158,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             Çıxış
           </Link>
         </nav>
+        <SiteMap />
       </aside>
-      <main className="flex-1 h-screen overflow-y-auto p-6">{children}</main>
+      <main className="relative flex-1 h-screen overflow-y-auto p-6">
+        <AdminPageChrome />
+        {children}
+      </main>
     </div>
+    </AdminChromeProvider>
   );
 }

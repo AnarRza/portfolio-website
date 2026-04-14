@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import BlogEditor from "@/components/admin/blog/BlogEditor";
+import { useAdminChromePreview } from "@/components/admin/shared/AdminChromeContext";
 import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import { GalleryUploader } from "@/components/admin/case-studies/GalleryUploader";
@@ -78,6 +79,7 @@ type Props = {
 export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
   const router = useRouter();
   const { toast } = useToast();
+  const { setPreviewOverride } = useAdminChromePreview();
   const [coverLibraryOpen, setCoverLibraryOpen] = useState(false);
   const [ogLibraryOpen, setOgLibraryOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -86,6 +88,15 @@ export function CaseStudyForm({ mode, locale, caseStudyId, initial }: Props) {
   const [contentLang, setContentLang] = useState<"az" | "en" | "ru">("az");
 
   const [slug, setSlug] = useState(initial?.slug ?? "");
+
+  useEffect(() => {
+    const trimmed = slug.trim();
+    const path = trimmed
+      ? `/case-studies/${encodeURIComponent(trimmed)}`
+      : "/case-studies";
+    setPreviewOverride({ path });
+    return () => setPreviewOverride(null);
+  }, [slug, setPreviewOverride]);
   const [status, setStatus] = useState<CaseStudyStatus>(
     initial?.status ?? "DRAFT",
   );

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { FaArrowLeft, FaSave, FaEye } from "react-icons/fa";
 
 import BlogEditor from "@/components/admin/blog/BlogEditor";
+import { useAdminChromePreview } from "@/components/admin/shared/AdminChromeContext";
 import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useToast } from "@/components/ToastProvider";
@@ -80,11 +81,21 @@ export default function BlogPostEditorClient({
 }: Props) {
   const router = useRouter();
   const { toast } = useToast();
+  const { setPreviewOverride } = useAdminChromePreview();
 
   const [lang, setLang] = useState<Lang>("az");
   const [postId, setPostId] = useState<string | null>(initial?.id ?? null);
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugManual, setSlugManual] = useState(!!initial?.slug);
+
+  useEffect(() => {
+    const trimmed = slug.trim();
+    const path = trimmed
+      ? `/blog/${encodeURIComponent(trimmed)}`
+      : "/blog";
+    setPreviewOverride({ path });
+    return () => setPreviewOverride(null);
+  }, [slug, setPreviewOverride]);
   const [title, setTitle] = useState<LocalizedStrings>(
     initial?.title ?? emptyLocalizedStrings(),
   );
