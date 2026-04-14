@@ -58,6 +58,10 @@ function superUser(): AdminUser {
     avatarUrl: null,
     isActive: true,
     lastLoginAt: null,
+    totpSecret: null,
+    totpEnabled: false,
+    totpVerifiedAt: null,
+    backupCodes: [],
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -278,7 +282,7 @@ describe("/api/admin/team/invites", () => {
 
   it("GET invites 403 editor", async () => {
     mockGetSessionUser.mockResolvedValue(editorUser());
-    const res = await invitesList();
+    const res = await invitesList(new NextRequest("http://localhost/api/admin/team/invites"));
     expect(res.status).toBe(403);
   });
 });
