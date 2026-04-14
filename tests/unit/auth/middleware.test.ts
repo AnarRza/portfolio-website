@@ -73,6 +73,21 @@ describe("requireAdmin", () => {
     expect(res.status).toBe(200);
   });
 
+  it("should return 401 when totpPending is true", async () => {
+    mockGetIronSession.mockResolvedValue({
+      adminId: "x",
+      role: "SUPER_ADMIN",
+      username: "root",
+      totpPending: true,
+      ...ironStub,
+    });
+    const handler = requireAdmin(async () =>
+      NextResponse.json({ ok: true }, { status: 200 }),
+    );
+    const res = await handler(new NextRequest("http://localhost/x"));
+    expect(res.status).toBe(401);
+  });
+
   it("should allow VIEWER role through requireAdmin", async () => {
     mockGetIronSession.mockResolvedValue({
       adminId: "x",
