@@ -17,7 +17,6 @@ import ScrollProgress from '@/components/ScrollProgress';
 import BackToTop from '@/components/BackToTop';
 import PageLoader from '@/components/ui/PageLoader';
 import RouteProgress from '@/components/ui/RouteProgress';
-import CustomCursor from '@/components/ui/CustomCursor';
 import ConditionalMarketingTools from '@/components/marketing/ConditionalMarketingTools';
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import CookieBanner from "@/components/gdpr/CookieBanner";
@@ -25,6 +24,7 @@ import ConsentScripts from "@/components/gdpr/ConsentScripts";
 import MobileMetaTags from '@/components/seo/MobileMetaTags';
 import HreflangTags from '@/components/seo/HreflangTags';
 import WebVitals from '@/components/seo/WebVitals';
+import SetDocumentHtmlLang from "@/components/seo/SetDocumentHtmlLang";
 import { absoluteUrl } from '@/lib/seo/site-url';
 import {
   resolveCanonicalUrl,
@@ -32,12 +32,11 @@ import {
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
 import { seoService } from "@/lib/services/seo.service";
+import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import { ConsentProvider } from "@/lib/context/consent.context";
 import { gdprService } from "@/lib/services/gdpr.service";
-import "../globals.css";
-
 function generateBrandCss(colors: Record<string, string> | null): string {
   if (!colors) return "";
   const entries = Object.entries(colors);
@@ -155,35 +154,34 @@ export default async function LocaleLayout({
   ]);
 
   return (
-    <html
-      lang={locale}
-      className={`${GeistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <MobileMetaTags />
-        <HreflangTags locales={locales as unknown as string[]} />
-        <SiteJsonLd locale={locale} />
+    <>
+      <SetDocumentHtmlLang locale={locale} />
+      <MobileMetaTags />
+      <HreflangTags locales={locales as unknown as string[]} />
+      <SiteJsonLd locale={locale} />
 
-        <link rel="manifest" href="/manifest.json" />
+      <link rel="manifest" href="/manifest.json" />
 
-        <link rel="apple-touch-icon" href="/icons/icon.svg" />
+      <link rel="apple-touch-icon" href="/icons/icon.svg" />
 
-        <meta 
-          name="theme-color" 
-          content={(brandColors as Record<string, string> | null)?.primary ?? "#0f172a"} 
+      <meta
+        name="theme-color"
+        content={(brandColors as Record<string, string> | null)?.primary ?? "#0f172a"}
+      />
+
+      {brandColors ? (
+        <style
+          dangerouslySetInnerHTML={{
+            __html: generateBrandCss(brandColors as Record<string, string>),
+          }}
         />
+      ) : null}
 
-        {/* Dynamic brand colors */}
-        {brandColors ? (
-          <style dangerouslySetInnerHTML={{ 
-            __html: generateBrandCss(brandColors as Record<string, string>) 
-          }} />
-        ) : null}
+      <script src="/register-sw.js" defer />
 
-        <script src="/register-sw.js" defer />
-      </head>
-      <body className="font-sans antialiased">
+      <div
+        className={`${GeistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -198,16 +196,14 @@ export default async function LocaleLayout({
                   <ConsentProvider initialPublicConfig={gdprPublic}>
                     <PageLoader />
                     <RouteProgress />
-                    <CustomCursor />
+                    <AnalyticsTracker />
                     <ScrollProgress />
                     <BackToTop />
                     <ConditionalMarketingTools />
                     <WebVitals />
-                    <div className="flex flex-col min-h-screen">
+                    <div className="flex min-h-screen flex-col">
                       <Header navbar={navbar} />
-                      <main className="flex-grow">
-                        {children}
-                      </main>
+                      <main className="flex-grow">{children}</main>
                       <ConditionalFooter />
                     </div>
                     <CookieBanner />
@@ -218,8 +214,8 @@ export default async function LocaleLayout({
             </ConfigProvider>
           </ErrorBoundary>
         </ThemeProvider>
-      </body>
-    </html>
+      </div>
+    </>
   );
 }
 

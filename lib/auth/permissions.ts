@@ -82,7 +82,7 @@ export const PERMISSION_MATRIX: Matrix = {
     team: [],
     audit: [],
     analytics: R,
-    site: [],
+    site: RU,
   },
   VIEWER: {
     blog: R,
@@ -130,6 +130,8 @@ export function isNavPathVisibleForRole(
     "/admin/case-studies",
     "/admin/media",
     "/admin/testimonials",
+    "/admin/home",
+    "/admin/analytics",
   ]);
 
   if (role === "EDITOR") {

@@ -82,6 +82,7 @@ describe("POST /api/admin/login (integration-style)", () => {
       passwordHash: "hashed",
       role: "SUPER_ADMIN",
       isActive: true,
+      totpEnabled: false,
     });
     mockBcryptCompare.mockResolvedValue(true);
 
@@ -94,6 +95,7 @@ describe("POST /api/admin/login (integration-style)", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.success).toBe(true);
+    expect(data.needsTwoFactor).toBe(false);
     expect(hoisted.jar.has(getAdminSessionCookieName())).toBe(true);
     expect(mockUpdateLastLogin).toHaveBeenCalledWith("user-1");
     expect(hoisted.logAction).toHaveBeenCalledWith(
@@ -113,6 +115,7 @@ describe("POST /api/admin/login (integration-style)", () => {
       passwordHash: "hashed",
       role: "SUPER_ADMIN",
       isActive: true,
+      totpEnabled: false,
     });
     mockBcryptCompare.mockResolvedValue(false);
 

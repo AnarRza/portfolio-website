@@ -9,13 +9,17 @@ export type SocialProofClient = {
   logoText?: string;
   brandColor?: string;
   color?: string;
+  /** Alias of `logo` from CMS */
   logo_url?: string;
+  logo?: string;
   url?: string;
 };
 
 export type SocialProofPayload = {
   trustedCount?: number;
   headline?: Partial<L>;
+  /** Preferred heading key from admin home */
+  title?: Partial<L>;
   clients: SocialProofClient[];
 };
 
@@ -25,12 +29,17 @@ export type MetricItem = {
   numeric: number;
   suffix?: string;
   label: Partial<L>;
+  description?: Partial<L>;
+  icon?: string;
 };
 
 export type ProcessStep = {
+  number?: number;
   icon?: string;
   title: Partial<L>;
   description: Partial<L>;
+  enabled?: boolean;
+  order?: number;
 };
 
 export type ProcessDoc = {
@@ -60,6 +69,8 @@ export type PricingDoc = {
   tiers: PricingTier[];
   yearlyDiscount?: number;
   currency?: string;
+  heading?: Partial<L>;
+  guarantee?: Partial<L>;
 };
 
 export type NewsletterPopupConfig = {
@@ -222,7 +233,7 @@ export const DEFAULT_PRICING: PricingDoc = {
         },
       ],
       cta: { az: "Başla", en: "Get started", ru: "Начать" },
-      ctaUrl: "/contact",
+      ctaUrl: "#contact",
       highlighted: false,
     },
     {
@@ -262,7 +273,7 @@ export const DEFAULT_PRICING: PricingDoc = {
         },
       ],
       cta: { az: "Başla", en: "Get started", ru: "Начать" },
-      ctaUrl: "/contact",
+      ctaUrl: "#contact",
       highlighted: true,
       badge: { az: "Ən populyar", en: "Most popular", ru: "Популярный" },
     },
@@ -308,7 +319,7 @@ export const DEFAULT_PRICING: PricingDoc = {
         },
       ],
       cta: { az: "Əlaqə saxla", en: "Contact us", ru: "Связаться" },
-      ctaUrl: "/contact",
+      ctaUrl: "#contact",
       highlighted: false,
     },
   ],

@@ -21,6 +21,8 @@ import {
 } from "@/lib/seo/metadata-utils";
 import { seoService } from "@/lib/services/seo.service";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params: { locale },
 }: {

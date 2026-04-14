@@ -14,6 +14,8 @@ import { absoluteUrl } from "@/lib/seo/site-url";
 import { blogService } from "@/lib/services/blog.service";
 import { seoService } from "@/lib/services/seo.service";
 
+export const dynamic = "force-dynamic";
+
 interface BlogPageProps {
   params: { locale: string };
 }

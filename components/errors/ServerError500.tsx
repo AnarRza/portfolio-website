@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { FaHome, FaRedo } from "react-icons/fa";
 
 type ServerError500Props = {
@@ -45,15 +45,8 @@ export default function ServerError500({ error, reset }: ServerError500Props) {
   const locale = useLocale();
   const t = useTranslations("errors.serverError");
   const reduce = useReducedMotion();
-  const [isPending, startTransition] = useTransition();
   const [detailsOpen, setDetailsOpen] = useState(process.env.NODE_ENV === "development");
   const statusUrl = process.env.NEXT_PUBLIC_STATUS_PAGE_URL;
-
-  const onRetry = () => {
-    startTransition(() => {
-      reset();
-    });
-  };
 
   return (
     <div className="relative isolate flex min-h-full flex-col items-center justify-center overflow-hidden bg-[var(--color-primary)] px-4 py-16 dark:bg-[var(--color-bg)]">
@@ -89,11 +82,10 @@ export default function ServerError500({ error, reset }: ServerError500Props) {
         >
           <button
             type="button"
-            onClick={onRetry}
-            disabled={isPending}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-95 disabled:pointer-events-none disabled:opacity-60"
+            onClick={() => reset()}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-95"
           >
-            <FaRedo className={isPending ? "size-4 animate-spin" : "size-4"} aria-hidden />
+            <FaRedo className="size-4" aria-hidden />
             {t("retry")}
           </button>
           <Link

@@ -11,5 +11,8 @@ export async function FeaturedCaseStudiesAsync({
 }) {
   const loc = (locale === "en" || locale === "ru" ? locale : "az") as LocaleCode;
   const items = await caseStudyService.getFeaturedCaseStudies(loc, 6);
+  if (!items.length) {
+    return null;
+  }
   return <FeaturedCaseStudies items={items} />;
 }

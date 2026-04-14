@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
 import type { PublicFooterDto } from "@/lib/types/nav-footer-public";
 import { useConsent } from "@/lib/context/consent.context";
 
-function resolveHref(href: string, localePrefix: string): string {
+import { Link, usePathname } from "@/i18n/navigation";
+import { SITE_LINKS } from "@/lib/utils/links";
+
+function resolveHref(href: string): string {
   if (/^https?:\/\//i.test(href)) return href;
-  const path = href.startsWith("/") ? href : `/${href}`;
-  return `${localePrefix}${path}`;
+  if (href.startsWith("#")) return href;
+  return href.startsWith("/") ? href : `/${href}`;
 }
 
 function footerShellClass(style: PublicFooterDto["footerStyle"]): string {
@@ -33,9 +34,7 @@ function mutedClass(style: PublicFooterDto["footerStyle"]): string {
 export default function Footer() {
   const locale = useLocale();
   const { triggerBanner } = useConsent();
-  const pathname = usePathname() ?? "/az";
-  const pathWithoutLocale = pathname.replace(/^\/(az|en|ru)(?=\/|$)/, "") || "/";
-  const prefix = `/${locale}`;
+  const pathname = usePathname() ?? "/";
 
   const [data, setData] = useState<PublicFooterDto | null>(null);
   const [loading, setLoading] = useState(true);
@@ -170,7 +169,7 @@ export default function Footer() {
                 {col.links.map((l) => (
                   <Link
                     key={l.id}
-                    href={resolveHref(l.url, prefix)}
+                    href={resolveHref(l.url)}
                     target={l.newTab ? "_blank" : undefined}
                     rel={l.newTab ? "noopener noreferrer" : undefined}
                     className={`block transition hover:opacity-100 ${
@@ -249,7 +248,7 @@ export default function Footer() {
             {data?.bottomLinks?.map((l) => (
               <Link
                 key={l.id}
-                href={resolveHref(l.url, prefix)}
+                href={resolveHref(l.url)}
                 target={l.newTab ? "_blank" : undefined}
                 rel={l.newTab ? "noopener noreferrer" : undefined}
                 className="font-medium hover:underline"
@@ -257,10 +256,10 @@ export default function Footer() {
                 {l.label}
               </Link>
             ))}
-            <Link href={`${prefix}/cookie-policy`} className="font-medium hover:underline">
+            <Link href={SITE_LINKS.cookiePolicy} className="font-medium hover:underline">
               {locale === "en" ? "Cookie policy" : locale === "ru" ? "Политика cookie" : "Cookie siyasəti"}
             </Link>
-            <Link href={`${prefix}/privacy-policy`} className="font-medium hover:underline">
+            <Link href={SITE_LINKS.privacy} className="font-medium hover:underline">
               {locale === "en"
                 ? "Privacy policy"
                 : locale === "ru"
@@ -281,21 +280,24 @@ export default function Footer() {
           </div>
           <div className="flex gap-2 font-medium">
             <Link
-              href={`/az${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
+              href={pathname}
+              locale="az"
               className={locale === "az" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               az
             </Link>
             <span aria-hidden>|</span>
             <Link
-              href={`/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
+              href={pathname}
+              locale="en"
               className={locale === "en" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               en
             </Link>
             <span aria-hidden>|</span>
             <Link
-              href={`/ru${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
+              href={pathname}
+              locale="ru"
               className={locale === "ru" ? "opacity-100" : "opacity-70 hover:opacity-100"}
             >
               ru

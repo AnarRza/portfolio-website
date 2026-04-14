@@ -137,7 +137,7 @@ export default function Skills() {
       </div>
 
       <section
-        id="skills"
+        id="services"
         className="section-padding-x section-padding-y relative z-[2] -mt-px"
         aria-labelledby="skills-heading"
       >

@@ -50,6 +50,9 @@ export function requireAdmin<TArgs extends unknown[]>(
     if (!ok) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (s.totpPending === true) {
+      return NextResponse.json({ error: "Two-factor authentication required" }, { status: 401 });
+    }
     return handler(request, ...rest);
   };
 }

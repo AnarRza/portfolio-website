@@ -20,6 +20,7 @@ import {
   type BlogPostWithRelations,
 } from "@/lib/repositories/blog.repository";
 import { seoRepository } from "@/lib/repositories/seo.repository";
+import { webhookService } from "@/lib/services/webhook.service";
 
 export class DuplicateSlugError extends Error {
   constructor(public readonly slug: string) {
@@ -197,6 +198,14 @@ async function createPost(
     ip,
   );
 
+  if (parsed.published) {
+    const titleRec = created.title as Record<string, string> | null;
+    void webhookService.sendWebhook("blog.published", {
+      slug: created.slug,
+      title: titleRec?.az ?? created.slug,
+    });
+  }
+
   const full = await blogRepository.findById(created.id);
   if (!full) {
     throw new Error("Failed to load created post");
@@ -262,6 +271,14 @@ async function updatePost(
     { slug: parsed.slug, published: parsed.published },
     ip,
   );
+
+  if (!existing.published && parsed.published) {
+    const titleRec = parsed.title as Record<string, string> | null;
+    void webhookService.sendWebhook("blog.published", {
+      slug: parsed.slug,
+      title: titleRec?.az ?? parsed.slug,
+    });
+  }
 
   const full = await blogRepository.findById(id);
   if (!full) {

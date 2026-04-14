@@ -13,6 +13,9 @@ export async function TestimonialsAsync() {
   const m = isRecord(meta) ? meta : {};
   const displayMode = m.displayMode === "grid" ? "grid" : "carousel";
   const testimonials = await testimonialService.getPublicLegacyItems(true);
+  if (!testimonials.length) {
+    return null;
+  }
 
   const data: TestimonialsData = {
     title: m.title as TestimonialsData["title"],

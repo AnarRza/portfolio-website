@@ -6,9 +6,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { SITE_LINKS } from "@/lib/utils/links";
 import { isRemoteHttpSrc } from "@/lib/image/remote-src";
 import type { PublicCaseStudyCard } from "@/lib/services/case-study.service";
 
@@ -25,13 +26,13 @@ function initialsFromTitle(title: string): string {
   return (parts[0]![0]! + parts[1]![0]!).toUpperCase();
 }
 
-export function CaseStudyCard({ locale, card, ctaLabel }: Props) {
+export function CaseStudyCard({ locale: _locale, card, ctaLabel }: Props) {
   const industryShort =
     card.industry.length > 28 ? `${card.industry.slice(0, 26)}…` : card.industry;
 
   return (
     <Link
-      href={`/${locale}/case-studies/${card.slug}`}
+      href={`${SITE_LINKS.caseStudies}/${card.slug}`}
       className={cn(
         "group cs-grid-card flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm transition-[transform,box-shadow] duration-300 ease-out",
         "motion-safe:hover:-translate-y-2 motion-safe:hover:shadow-xl",

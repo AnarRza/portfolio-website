@@ -52,6 +52,10 @@ export function normalizeMetricsHome(raw: unknown): { items: MetricItem[] } {
         suffix: typeof o.suffix === "string" ? o.suffix : "+",
         numeric,
         label: (isRecord(o.label) ? o.label : {}) as MetricItem["label"],
+        description: isRecord(o.description)
+          ? (o.description as MetricItem["description"])
+          : undefined,
+        icon: typeof o.icon === "string" ? o.icon : undefined,
       };
     });
     return { items };
@@ -60,16 +64,25 @@ export function normalizeMetricsHome(raw: unknown): { items: MetricItem[] } {
 }
 
 function mapProcessSteps(arr: unknown[]): ProcessDoc["steps"] {
-  return arr.map((s) => {
+  return arr.map((s, idx) => {
     const o = isRecord(s) ? s : {};
     const desc =
       (isRecord(o.description) ? o.description : null) ??
       (isRecord(o.desc) ? o.desc : {});
     const title = (isRecord(o.title) ? o.title : {}) as ProcessDoc["steps"][0]["title"];
+    const num =
+      typeof o.number === "number"
+        ? o.number
+        : typeof o.order === "number"
+          ? o.order
+          : idx + 1;
     return {
+      number: num,
       icon: typeof o.icon === "string" ? o.icon : undefined,
       title,
       description: desc as ProcessDoc["steps"][0]["description"],
+      enabled: typeof o.enabled === "boolean" ? o.enabled : true,
+      order: typeof o.order === "number" ? o.order : idx,
     };
   });
 }
@@ -81,7 +94,9 @@ export function normalizeProcessDoc(raw: unknown): ProcessDoc {
     return { ...DEFAULT_PROCESS, steps };
   }
   if (isRecord(raw) && Array.isArray(raw.steps)) {
-    const steps = mapProcessSteps(raw.steps as unknown[]);
+    const steps = mapProcessSteps(raw.steps as unknown[]).filter(
+      (s) => s.enabled !== false,
+    );
     return {
       overline: isRecord(raw.overline)
         ? (raw.overline as ProcessDoc["overline"])
@@ -112,27 +127,63 @@ export function normalizePricingDoc(raw: unknown): PricingDoc {
       yearlyDiscount:
         typeof raw.yearlyDiscount === "number" ? raw.yearlyDiscount : 0.2,
       currency: typeof raw.currency === "string" ? raw.currency : "€",
+      heading: isRecord(raw.heading)
+        ? (raw.heading as PricingDoc["heading"])
+        : undefined,
+      guarantee: isRecord(raw.guarantee)
+        ? (raw.guarantee as PricingDoc["guarantee"])
+        : undefined,
     };
   }
   return DEFAULT_PRICING;
 }
 
+function mapSocialClient(
+  row: SocialProofPayload["clients"][0] | Record<string, unknown>,
+): SocialProofPayload["clients"][0] {
+  const o = isRecord(row) ? row : {};
+  const name = typeof o.name === "string" ? o.name : "";
+  const logo =
+    typeof o.logo === "string"
+      ? o.logo
+      : typeof o.logo_url === "string"
+        ? o.logo_url
+        : undefined;
+  return {
+    ...o,
+    name,
+    logo_url: logo ?? o.logo_url,
+  } as SocialProofPayload["clients"][0];
+}
+
 export function normalizeSocialProof(raw: unknown): SocialProofPayload {
   if (!isRecord(raw)) return DEFAULT_SOCIAL_PROOF;
-  const clientsRaw = raw.clients;
+  const itemsRaw = raw.items;
+  const clientsRaw = Array.isArray(itemsRaw) ? itemsRaw : raw.clients;
   const clients = Array.isArray(clientsRaw)
-    ? (clientsRaw as SocialProofPayload["clients"])
+    ? (clientsRaw as unknown[]).map((c) => mapSocialClient(c as Record<string, unknown>))
     : [];
   const mergedClients =
     clients.length > 0 ? clients : DEFAULT_SOCIAL_PROOF.clients;
-  return {
-    trustedCount:
-      typeof raw.trustedCount === "number"
+  const title =
+    isRecord(raw.title) && (raw.title.az || raw.title.en || raw.title.ru)
+      ? (raw.title as SocialProofPayload["title"])
+      : undefined;
+  const count =
+    typeof raw.count === "number"
+      ? raw.count
+      : typeof raw.trustedCount === "number"
         ? raw.trustedCount
-        : DEFAULT_SOCIAL_PROOF.trustedCount,
-    headline: isRecord(raw.headline)
+        : DEFAULT_SOCIAL_PROOF.trustedCount;
+  const headline =
+    title ??
+    (isRecord(raw.headline)
       ? (raw.headline as SocialProofPayload["headline"])
-      : DEFAULT_SOCIAL_PROOF.headline,
+      : DEFAULT_SOCIAL_PROOF.headline);
+  return {
+    trustedCount: count,
+    headline,
+    title,
     clients: mergedClients,
   };
 }
@@ -178,13 +229,44 @@ export async function getMetricsHomeResolved(): Promise<{ items: MetricItem[] }>
 }
 
 export async function getProcessResolved(): Promise<ProcessDoc> {
-  const v = await cfg("process.steps");
-  return normalizeProcessDoc(v);
+  const [stepsVal, headingVal, subtitleVal, overlineVal] = await Promise.all([
+    cfg("process.steps"),
+    cfg("process.heading"),
+    cfg("process.subtitle"),
+    cfg("process.overline"),
+  ]);
+  const doc = normalizeProcessDoc(stepsVal);
+  return {
+    ...doc,
+    overline:
+      isRecord(overlineVal) && (overlineVal.az || overlineVal.en || overlineVal.ru)
+        ? (overlineVal as ProcessDoc["overline"])
+        : doc.overline,
+    title:
+      isRecord(headingVal) && (headingVal.az || headingVal.en || headingVal.ru)
+        ? (headingVal as ProcessDoc["title"])
+        : doc.title,
+    subtitle:
+      isRecord(subtitleVal) && (subtitleVal.az || subtitleVal.en || subtitleVal.ru)
+        ? (subtitleVal as ProcessDoc["subtitle"])
+        : doc.subtitle,
+  };
 }
 
 export async function getPricingResolved(): Promise<PricingDoc> {
-  const v = await cfg("pricing.tiers");
-  return normalizePricingDoc(v);
+  const [tiersVal, headingVal, guaranteeVal] = await Promise.all([
+    cfg("pricing.tiers"),
+    cfg("pricing.heading"),
+    cfg("pricing.guarantee"),
+  ]);
+  const base = normalizePricingDoc(tiersVal);
+  const heading = isRecord(headingVal)
+    ? (headingVal as PricingDoc["heading"])
+    : base.heading;
+  const guarantee = isRecord(guaranteeVal)
+    ? (guaranteeVal as PricingDoc["guarantee"])
+    : base.guarantee;
+  return { ...base, heading, guarantee };
 }
 
 export async function getNewsletterPopupResolved(): Promise<NewsletterPopupConfig> {

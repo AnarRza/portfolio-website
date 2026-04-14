@@ -97,16 +97,32 @@ export async function POST(request: NextRequest) {
 
   clearLoginAttempts(ip);
 
+  if (user.totpEnabled) {
+    await createSession(null, {
+      adminId: user.id,
+      role: user.role,
+      username: user.username,
+      loggedInAt: Date.now(),
+      totpPending: true,
+      totpVerified: false,
+    });
+    await adminUserRepository.updateLastLogin(user.id);
+    logAction(user.id, AuditAction.AUTH_LOGIN, undefined, undefined, { ok: true, totp: "pending" }, ip);
+    return NextResponse.json({ success: true, needsTwoFactor: true });
+  }
+
   await createSession(null, {
     adminId: user.id,
     role: user.role,
     username: user.username,
     loggedInAt: Date.now(),
+    totpPending: false,
+    totpVerified: false,
   });
 
   await adminUserRepository.updateLastLogin(user.id);
 
   logAction(user.id, AuditAction.AUTH_LOGIN, undefined, undefined, { ok: true }, ip);
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, needsTwoFactor: false });
 }

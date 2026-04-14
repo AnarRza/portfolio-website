@@ -45,7 +45,11 @@ describe("lib/auth/session", () => {
     };
     await createSession(null, payload);
     const s = await getSession();
-    expect(s).toEqual(payload);
+    expect(s).toEqual({
+      ...payload,
+      totpPending: false,
+      totpVerified: false,
+    });
   });
 
   it("should clear session after destroySession", async () => {

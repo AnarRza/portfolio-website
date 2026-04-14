@@ -19,6 +19,7 @@ import { sendEmail } from "@/lib/email";
 import { renderNewTestimonialEmailHtml } from "@/lib/email/templates/new-testimonial";
 import { renderTestimonialThankYouEmailHtml } from "@/lib/email/templates/testimonial-thank-you";
 import { testimonialRepository } from "@/lib/repositories/testimonial.repository";
+import { webhookService } from "@/lib/services/webhook.service";
 import {
   testimonialCreateSchema,
   testimonialFilterQuerySchema,
@@ -486,6 +487,10 @@ export async function submitPublicTestimonial(
   );
   void sendAdminNewTestimonialEmail(row);
   void sendTestimonialThankYou(data.email.trim(), data.name.trim());
+  void webhookService.sendWebhook("testimonial.new", {
+    name: row.nameAz,
+    email: row.email ?? "",
+  });
   return { id: row.id };
 }
 

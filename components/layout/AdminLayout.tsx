@@ -91,8 +91,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const dashboardHref = `/${locale}/admin/dashboard`;
 
   return (
-    <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
-      <aside className="w-64 shrink-0 bg-white dark:bg-gray-800 shadow-sm">
+    <div className="flex h-screen overflow-hidden bg-gray-100 dark:bg-gray-900">
+      <aside className="flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-white shadow-sm dark:bg-gray-800">
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
           <Link
             href={dashboardHref}
@@ -155,7 +155,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </Link>
         </nav>
       </aside>
-      <main className="flex-1 overflow-auto p-6">{children}</main>
+      <main className="flex-1 h-screen overflow-y-auto p-6">{children}</main>
     </div>
   );
 }

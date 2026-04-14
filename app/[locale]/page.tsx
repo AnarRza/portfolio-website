@@ -8,7 +8,7 @@ import About from "@/components/sections/About";
 import Timeline from "@/components/sections/Timeline";
 import SocialFeed from "@/components/sections/SocialFeed";
 import Contact from "@/components/sections/Contact";
-import SocialProofBar from "@/components/sections/SocialProofBar";
+import SocialProof from "@/components/sections/SocialProof";
 import { FeaturedCaseStudiesAsync } from "@/components/sections/FeaturedCaseStudiesAsync";
 import {
   FeaturedCaseStudiesSuspenseFallback,
@@ -34,13 +34,42 @@ import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
 import { setRequestLocale } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+function pickLocalizedLine(
+  raw: unknown,
+  locale: string,
+  fallback: string,
+): string {
+  if (!isPlainObject(raw)) return fallback;
+  const o = raw as Record<string, string>;
+  const v =
+    (typeof o[locale] === "string" ? o[locale] : "") ||
+    (typeof o.en === "string" ? o.en : "") ||
+    (typeof o.az === "string" ? o.az : "") ||
+    (typeof o.ru === "string" ? o.ru : "");
+  const t = v.trim();
+  return t.length > 0 ? t : fallback;
 }
 
 export default async function Home({ params }: { params: { locale: string } }) {
   const { locale } = params;
   setRequestLocale(locale);
+
+  const blogPostsLimitRaw = await configService.getConfigValue(
+    "blog_home.postsLimit",
+  );
+  const blogLimit =
+    typeof blogPostsLimitRaw === "number" &&
+    Number.isFinite(blogPostsLimitRaw) &&
+    blogPostsLimitRaw >= 1 &&
+    blogPostsLimitRaw <= 12
+      ? Math.floor(blogPostsLimitRaw)
+      : 3;
 
   const [
     heroRaw,
@@ -48,6 +77,8 @@ export default async function Home({ params }: { params: { locale: string } }) {
     metricsHome,
     processDoc,
     pricingDoc,
+    blogHeadingRaw,
+    blogOverlineRaw,
     blogPosts,
     faqItemsRaw,
     faqTitleRaw,
@@ -58,11 +89,32 @@ export default async function Home({ params }: { params: { locale: string } }) {
     getMetricsHomeResolved(),
     getProcessResolved(),
     getPricingResolved(),
-    blogService.getPublishedPosts(locale, { limit: 3 }),
+    configService.getConfigValue("blog_home.heading"),
+    configService.getConfigValue("blog_home.overline"),
+    blogService.getPublishedPosts(locale, { limit: blogLimit }),
     configService.getConfigValue("faq.items"),
     configService.getConfigValue("faq.title"),
     configService.getConfigValue("faq.subtitle"),
   ]);
+
+  const blogOverlineDefault =
+    locale === "en" ? "BLOG" : locale === "ru" ? "БЛОГ" : "BLOQ";
+  const blogHeadingDefault =
+    locale === "en"
+      ? "Latest insights"
+      : locale === "ru"
+        ? "Свежие материалы"
+        : "Son yazılar";
+  const blogOverlineText = pickLocalizedLine(
+    blogOverlineRaw,
+    locale,
+    blogOverlineDefault,
+  );
+  const blogHeadingText = pickLocalizedLine(
+    blogHeadingRaw,
+    locale,
+    blogHeadingDefault,
+  );
 
   const initialHero: HeroData | null =
     Object.keys(heroRaw).length > 0 ? (heroRaw as HeroData) : null;
@@ -84,7 +136,7 @@ export default async function Home({ params }: { params: { locale: string } }) {
           />
         </svg>
       </div>
-      <SocialProofBar data={socialProof} />
+      <SocialProof data={socialProof} />
       <Suspense fallback={<FeaturedCaseStudiesSuspenseFallback />}>
         <FeaturedCaseStudiesAsync locale={locale} />
       </Suspense>
@@ -104,7 +156,12 @@ export default async function Home({ params }: { params: { locale: string } }) {
           />
         </svg>
       </div>
-      <BlogPreview locale={locale} posts={blogPosts} />
+      <BlogPreview
+        locale={locale}
+        posts={blogPosts}
+        sectionOverline={blogOverlineText}
+        sectionHeading={blogHeadingText}
+      />
       <FAQ
         items={faqItems as FAQItemInput[]}
         title={faqTitle as FAQItemInput["question"]}

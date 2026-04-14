@@ -14,6 +14,9 @@ process.env.ADMIN_PASSWORD = "correct-horse-battery-staple";
 process.env.NEXT_PUBLIC_SITE_URL = "https://example.com";
 process.env.REVALIDATE_SECRET = "1".repeat(32);
 process.env.RESEND_WEBHOOK_SECRET = "whsec_" + "a".repeat(16);
+/** Prisma client is imported by many modules; URL is not required to connect until queries run. */
+process.env.DATABASE_URL =
+  process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
 (process.env as Record<string, string | undefined>).NODE_ENV = "test";
 
 export const mswServer = setupServer();

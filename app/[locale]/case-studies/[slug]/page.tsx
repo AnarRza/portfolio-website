@@ -37,6 +37,8 @@ import {
   type LocaleCode,
 } from "@/lib/services/case-study.service";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   const slugs = await caseStudyService.publishedSlugs();
   const out: { locale: string; slug: string }[] = [];
@@ -67,7 +69,10 @@ export async function generateMetadata({
   ]);
   const title = d.metaTitle || d.title;
   const description = d.metaDescription || d.summary;
-  const ogImageUrl = resolveOgImageUrl(d.ogImage ?? seo.ogImage, "/og-image.jpg");
+  const ogFallback = absoluteUrl(
+    `/api/og?title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(description)}&type=case`,
+  );
+  const ogImageUrl = resolveOgImageUrl(d.ogImage ?? seo.ogImage, ogFallback);
 
   return {
     title,

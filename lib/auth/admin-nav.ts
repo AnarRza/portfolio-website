@@ -23,6 +23,9 @@ export type AdminNavDef = {
 
 export const ADMIN_NAV_DEFS: AdminNavDef[] = [
   { path: "/admin/dashboard", label: "Dashboard" },
+  { path: "/admin/home", label: "Ana Səhifə" },
+  { path: "/admin/analytics", label: "Analitika" },
+  { path: "/admin/cv-builder", label: "CV Builder" },
   { path: "/admin/hero", label: "Hero" },
   { path: "/admin/about", label: "Haqqımda" },
   { path: "/admin/skills", label: "Bacarıqlar" },
@@ -42,6 +45,8 @@ export const ADMIN_NAV_DEFS: AdminNavDef[] = [
   { path: "/admin/marketing", label: "Marketing" },
   { path: "/admin/settings/gdpr", label: "GDPR" },
   { path: "/admin/settings", label: "Ayarlar" },
+  { path: "/admin/settings/profile", label: "Profil" },
+  { path: "/admin/settings/webhooks", label: "Webhooks" },
   { path: "/admin/settings/team", label: "Komanda" },
 ];
 

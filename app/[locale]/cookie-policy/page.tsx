@@ -19,6 +19,8 @@ import { locales } from "@/i18n";
 import { absoluteUrl } from "@/lib/seo/site-url";
 import { gdprService } from "@/lib/services/gdpr.service";
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }

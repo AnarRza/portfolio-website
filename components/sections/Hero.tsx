@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
+
+import { Link } from "@/i18n/navigation";
+import { SITE_LINKS } from "@/lib/utils/links";
 
 type L = { az: string; en: string; ru: string };
 
@@ -243,14 +245,29 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
       ? profile.projectsCompleted
       : 30;
 
+  const secondaryRaw = content?.ctaSecondaryUrl?.trim();
   const secondaryHref =
-    content?.ctaSecondaryUrl?.startsWith("/") === true
-      ? `/${locale}${content.ctaSecondaryUrl}`
-      : content?.ctaSecondaryUrl?.startsWith("http") === true
-        ? content.ctaSecondaryUrl
-        : `/${locale}/contact`;
+    secondaryRaw?.startsWith("http") === true
+      ? secondaryRaw
+      : secondaryRaw?.startsWith("/") === true
+        ? secondaryRaw
+        : secondaryRaw?.startsWith("#") === true
+          ? secondaryRaw
+          : secondaryRaw
+            ? `/${secondaryRaw.replace(/^\/+/, "")}`
+            : SITE_LINKS.anchors.contact;
 
-  const primaryHref = content?.ctaPrimaryUrl || "#projects";
+  const primaryRaw = content?.ctaPrimaryUrl?.trim();
+  const primaryHref =
+    primaryRaw?.startsWith("http") === true
+      ? primaryRaw
+      : primaryRaw?.startsWith("/") === true
+        ? primaryRaw
+        : primaryRaw?.startsWith("#") === true
+          ? primaryRaw
+          : primaryRaw
+            ? `/${primaryRaw.replace(/^\/+/, "")}`
+            : SITE_LINKS.anchors.projects;
 
   const desc =
     loc(content?.bio, locale) || loc(content?.subtitle, locale) || "";
@@ -491,7 +508,7 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
       </div>
 
       <a
-        href="#projects"
+        href={SITE_LINKS.anchors.projects}
         className="hero-split-scroll focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
         aria-label={ui.scroll}
       >

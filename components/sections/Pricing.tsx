@@ -5,8 +5,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useLocale } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
+import { SITE_LINKS } from "@/lib/utils/links";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { cn } from "@/lib/cn";
 
@@ -100,10 +102,14 @@ export default function Pricing({ doc }: { doc: PricingDoc }) {
 
           <div className="grid gap-6 md:grid-cols-3">
             {tiers.map((tier: PricingTier) => {
-              const raw = tier.ctaUrl?.trim() || "/contact";
+              const raw = tier.ctaUrl?.trim() || SITE_LINKS.anchors.contact;
               const href = /^https?:\/\//i.test(raw)
                 ? raw
-                : `/${locale}${raw.startsWith("/") ? raw : `/${raw}`}`;
+                : raw.startsWith("#")
+                  ? raw
+                  : raw.startsWith("/")
+                    ? raw
+                    : `/${raw}`;
               const isCustom =
                 tier.priceMonthly == null && tier.priceYearly == null;
               let priceLabel = "";
