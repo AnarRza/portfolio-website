@@ -2,15 +2,17 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AdminLayout from "@/components/layout/AdminLayout";
+import PreviewLayout from "@/components/admin/shared/PreviewLayout";
 import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import IconPicker from "@/components/admin/shared/IconPicker";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
 import PercentageSlider from "@/components/admin/shared/PercentageSlider";
 import SortableList from "@/components/admin/shared/SortableList";
+import { usePreview } from "@/lib/hooks/usePreview";
 
 type L = { az: string; en: string; ru: string };
 const emptyL = (): L => ({ az: "", en: "", ru: "" });
@@ -36,14 +38,25 @@ type TabKey = (typeof TABS)[number]["key"];
 export default function AdminAboutPage() {
   const [activeTab, setActiveTab] = useState<TabKey>("hero");
   const [data, setData] = useState<Record<string, unknown>>({});
+  const [aboutHeroBaseline, setAboutHeroBaseline] = useState<unknown>(null);
+  const { previewUrl, syncPreview, isSyncing } = usePreview("about", {
+    path: "/about",
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/about")
       .then((r) => (r.ok ? r.json() : {}))
-      .then((d) => setData(d as Record<string, unknown>))
+      .then((d) => {
+        const rec = d as Record<string, unknown>;
+        setData(rec);
+        if ("hero" in rec && rec.hero !== undefined) {
+          setAboutHeroBaseline(structuredClone(rec.hero));
+        }
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -58,6 +71,10 @@ export default function AdminAboutPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ key, value: data[key] }),
         });
+        if (res.ok && key === "hero") {
+          setAboutHeroBaseline(structuredClone(data.hero));
+          setDirty(false);
+        }
         setMsg(res.ok ? "Yadda saxlanıldı ✅" : "Xəta baş verdi ❌");
       } catch {
         setMsg("Xəta baş verdi ❌");
@@ -72,8 +89,25 @@ export default function AdminAboutPage() {
   const update = useCallback(
     (key: TabKey, value: unknown) => {
       setData((prev) => ({ ...prev, [key]: value }));
+      setDirty(true);
     },
     [],
+  );
+
+  const currentHero = data.hero;
+
+  useEffect(() => {
+    if (activeTab !== "hero") return;
+    syncPreview({ hero: currentHero });
+  }, [activeTab, currentHero, syncPreview]);
+
+  const saveHero = useCallback(async () => {
+    await save("hero");
+  }, [save]);
+
+  const heroBaselineForDiff = useMemo(
+    () => aboutHeroBaseline ?? currentHero,
+    [aboutHeroBaseline, currentHero],
   );
 
   if (loading) {
@@ -119,10 +153,31 @@ export default function AdminAboutPage() {
         {/* Tab content */}
         <div className="rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
           {activeTab === "hero" && (
-            <HeroTab
-              value={data.hero as HeroData | undefined}
-              onChange={(v) => update("hero", v)}
-            />
+            <PreviewLayout
+              previewUrl={previewUrl}
+              previewData={currentHero}
+              baselineData={heroBaselineForDiff}
+              onSave={saveHero}
+              onDiscard={() => {
+                if (aboutHeroBaseline !== null) {
+                  setData((prev) => ({
+                    ...prev,
+                    hero: structuredClone(aboutHeroBaseline) as typeof prev.hero,
+                  }));
+                }
+                setDirty(false);
+              }}
+              isDirty={dirty}
+              section="about"
+              isSyncing={isSyncing}
+              saving={saving}
+              canSave
+            >
+              <HeroTab
+                value={data.hero as HeroData | undefined}
+                onChange={(v) => update("hero", v)}
+              />
+            </PreviewLayout>
           )}
           {activeTab === "value_props" && (
             <ValuePropsTab
@@ -197,16 +252,18 @@ export default function AdminAboutPage() {
             />
           )}
 
-          <div className="mt-6 flex justify-end">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => save(activeTab)}
-              className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
-            >
-              {saving ? "Saxlanılır..." : "Yadda saxla"}
-            </button>
-          </div>
+          {activeTab !== "hero" ? (
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void save(activeTab)}
+                className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? "Saxlanılır..." : "Yadda saxla"}
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </AdminLayout>

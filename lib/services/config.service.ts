@@ -4,6 +4,7 @@ import type { Prisma, SiteConfig } from "@prisma/client";
 
 import { AuditAction } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
+import { rebuildHeroProfileContentFromDoc } from "@/lib/marketing/hero-document-from-flat";
 import { configRepository } from "@/lib/repositories/config.repository";
 
 const SITE_DEFAULTS: Record<string, unknown> = {
@@ -80,6 +81,35 @@ async function saveHeroDocumentFromAdmin(
   }
 }
 
+/**
+ * After Ana səhifə → Hero saves flat SiteConfig keys (`hero.name`, `hero.cta`, …),
+ * rebuild `hero.profile` / `hero.content` so `getHeroDocumentJson()` matches `HeroData`
+ * (same shape as `/api/admin/hero` and the public home page).
+ */
+async function syncHeroLegacyDocumentFromFlatAdminKeys(
+  adminId: string,
+  ip?: string,
+): Promise<void> {
+  const doc = await getHeroDocumentJson();
+  const { profile: newProfile, content: newContent } =
+    rebuildHeroProfileContentFromDoc(doc);
+
+  await updateConfig(
+    "hero.profile",
+    newProfile as Prisma.InputJsonValue,
+    adminId,
+    ip,
+    { group: "hero", label: "Hero profile", type: "json" },
+  );
+  await updateConfig(
+    "hero.content",
+    newContent as Prisma.InputJsonValue,
+    adminId,
+    ip,
+    { group: "hero", label: "Hero content", type: "json" },
+  );
+}
+
 export const configService = {
   getSiteConfig,
   getConfigValue,
@@ -87,4 +117,5 @@ export const configService = {
   updateConfig,
   getHeroDocumentJson,
   saveHeroDocumentFromAdmin,
+  syncHeroLegacyDocumentFromFlatAdminKeys,
 };

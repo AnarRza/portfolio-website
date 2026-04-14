@@ -19,6 +19,7 @@ import {
   resolveOgImageUrl,
   robotsDirectivesToMetadata,
 } from "@/lib/seo/metadata-utils";
+import { getPreviewSession } from "@/lib/preview/preview-store";
 import { seoService } from "@/lib/services/seo.service";
 
 export const dynamic = "force-dynamic";
@@ -75,13 +76,37 @@ export async function generateMetadata({
 
 export default async function AboutPage({
   params: { locale },
+  searchParams,
 }: {
   params: { locale: string };
+  searchParams?: { preview?: string | string[] };
 }) {
+  const previewRaw = searchParams?.preview;
+  const previewToken =
+    typeof previewRaw === "string"
+      ? previewRaw
+      : Array.isArray(previewRaw)
+        ? previewRaw[0]
+        : undefined;
+
+  let heroPreview: unknown | null = null;
+  if (previewToken) {
+    const row = getPreviewSession(previewToken);
+    if (
+      row?.section === "about" &&
+      row.data !== null &&
+      typeof row.data === "object" &&
+      !Array.isArray(row.data)
+    ) {
+      const d = row.data as Record<string, unknown>;
+      if ("hero" in d) heroPreview = d.hero;
+    }
+  }
+
   return (
     <div className="w-full">
       <Suspense fallback={<AboutBlockSkeleton className="bg-[var(--color-bg)]" />}>
-        <AboutHeroBlock locale={locale} />
+        <AboutHeroBlock locale={locale} heroPreview={heroPreview} />
       </Suspense>
 
       <Suspense fallback={<AboutBlockSkeleton />}>
