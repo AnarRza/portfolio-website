@@ -13,9 +13,15 @@ import type { BlogPostWithRelations } from "@/lib/repositories/blog.repository";
 export default async function BlogPreview({
   locale,
   posts,
+  sectionOverline,
+  sectionHeading,
 }: {
   locale: string;
   posts: BlogPostWithRelations[];
+  /** CMS `blog_home.overline` — parent supplies resolved string */
+  sectionOverline?: string;
+  /** CMS `blog_home.heading` — parent supplies resolved string */
+  sectionHeading?: string;
 }) {
   const allLabel =
     locale === "en" ? "All articles" : locale === "ru" ? "Все статьи" : "Bütün məqalələr";
@@ -73,17 +79,19 @@ export default async function BlogPreview({
         <div className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="marketing-overline mb-3">
-              {locale === "en" ? "BLOG" : locale === "ru" ? "БЛОГ" : "BLOQ"}
+              {sectionOverline ??
+                (locale === "en" ? "BLOG" : locale === "ru" ? "БЛОГ" : "BLOQ")}
             </p>
             <h2
               id="blog-preview-heading"
               className="marketing-section-h2 text-balance"
             >
-              {locale === "en"
-                ? "Latest insights"
-                : locale === "ru"
-                  ? "Свежие материалы"
-                  : "Son yazılar"}
+              {sectionHeading ??
+                (locale === "en"
+                  ? "Latest insights"
+                  : locale === "ru"
+                    ? "Свежие материалы"
+                    : "Son yazılar")}
             </h2>
           </div>
           <Link
