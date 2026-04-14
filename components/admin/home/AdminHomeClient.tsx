@@ -13,7 +13,7 @@ import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
 import SortableList from "@/components/admin/shared/SortableList";
 import { useToast } from "@/components/ToastProvider";
 import type { HomeAdminSection } from "@/lib/admin/home-section-registry";
-import { usePreview } from "@/lib/hooks/usePreview";
+import { deletePreviewTokenClient } from "@/lib/preview/delete-preview-token";
 import type { MetricItem, PricingTier } from "@/lib/marketing/default-home-data";
 
 type L = { az: string; en: string; ru: string };
@@ -558,7 +558,9 @@ export default function AdminHomeClient({
 
   const [hero, setHero] = useState(() => parseHeroForm({}));
   const [heroBaseline, setHeroBaseline] = useState<HeroFormState | null>(null);
-  const { previewUrl, syncPreview, isSyncing } = usePreview("hero");
+  const [heroDraftPreviewToken, setHeroDraftPreviewToken] = useState<
+    string | null
+  >(null);
   const [social, setSocial] = useState<SocialProofForm>(() =>
     parseSocialProofForm({}),
   );
@@ -705,20 +707,6 @@ export default function AdminHomeClient({
 
   const markDirty = useCallback(() => setDirty(true), []);
 
-  useEffect(() => {
-    if (activeTab !== "hero") return;
-    syncPreview({
-      name: hero.name,
-      roles: hero.roles,
-      bio: hero.bio,
-      photo: hero.photo,
-      stats: hero.stats,
-      availability: hero.availability,
-      cta: hero.cta,
-      floatingCards: hero.floatingCards,
-    });
-  }, [activeTab, hero, syncPreview]);
-
   const saveActive = useCallback(async () => {
     if (!canUpdate) {
       toast("Yalnız oxu rejimi", "error");
@@ -860,6 +848,10 @@ export default function AdminHomeClient({
         } | null;
         throw new Error(j?.error ?? "Saxlama uğursuz");
       }
+      if (activeTab === "hero" && heroDraftPreviewToken) {
+        await deletePreviewTokenClient(heroDraftPreviewToken);
+        setHeroDraftPreviewToken(null);
+      }
       toast("Yadda saxlanıldı", "success");
       setLastSavedAt(Date.now());
       setDirty(false);
@@ -911,6 +903,7 @@ export default function AdminHomeClient({
     activeTab,
     canUpdate,
     hero,
+    heroDraftPreviewToken,
     social,
     metrics,
     skills,
@@ -1004,7 +997,6 @@ export default function AdminHomeClient({
             <>
               {activeTab === "hero" ? (
                 <PreviewLayout
-                  previewUrl={previewUrl}
                   previewData={hero}
                   baselineData={heroBaseline ?? hero}
                   onSave={saveActive}
@@ -1013,10 +1005,23 @@ export default function AdminHomeClient({
                     setDirty(false);
                   }}
                   isDirty={dirty}
-                  section="hero"
-                  isSyncing={isSyncing}
                   saving={saving}
                   canSave={canUpdate}
+                  livePreview={{
+                    section: "hero",
+                    path: "",
+                    getPayload: () => ({
+                      name: hero.name,
+                      roles: hero.roles,
+                      bio: hero.bio,
+                      photo: hero.photo,
+                      stats: hero.stats,
+                      availability: hero.availability,
+                      cta: hero.cta,
+                      floatingCards: hero.floatingCards,
+                    }),
+                    onTokenIssued: setHeroDraftPreviewToken,
+                  }}
                 >
                   <div className="space-y-4">
                   <LocalizedInput

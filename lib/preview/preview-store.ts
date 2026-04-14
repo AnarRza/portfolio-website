@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 
 /** Draft preview lives in server memory (not DB). Multi-instance serverless: not shared across workers. */
-const TTL_MS = 10 * 60 * 1000;
+const TTL_MS = 15 * 60 * 1000;
 const MAX_ENTRIES = 500;
 
 export type PreviewSessionRecord = {
@@ -46,6 +46,11 @@ export function getPreviewSession(token: string): PreviewSessionRecord | null {
     return null;
   }
   return row;
+}
+
+export function deletePreviewSession(token: string): boolean {
+  prune();
+  return store.delete(token);
 }
 
 /** @internal Tests */

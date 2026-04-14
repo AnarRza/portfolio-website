@@ -12,7 +12,7 @@ import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
 import PercentageSlider from "@/components/admin/shared/PercentageSlider";
 import SortableList from "@/components/admin/shared/SortableList";
-import { usePreview } from "@/lib/hooks/usePreview";
+import { deletePreviewTokenClient } from "@/lib/preview/delete-preview-token";
 
 type L = { az: string; en: string; ru: string };
 const emptyL = (): L => ({ az: "", en: "", ru: "" });
@@ -39,9 +39,9 @@ export default function AdminAboutPage() {
   const [activeTab, setActiveTab] = useState<TabKey>("hero");
   const [data, setData] = useState<Record<string, unknown>>({});
   const [aboutHeroBaseline, setAboutHeroBaseline] = useState<unknown>(null);
-  const { previewUrl, syncPreview, isSyncing } = usePreview("about", {
-    path: "/about",
-  });
+  const [aboutDraftPreviewToken, setAboutDraftPreviewToken] = useState<
+    string | null
+  >(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -72,6 +72,10 @@ export default function AdminAboutPage() {
           body: JSON.stringify({ key, value: data[key] }),
         });
         if (res.ok && key === "hero") {
+          if (aboutDraftPreviewToken) {
+            await deletePreviewTokenClient(aboutDraftPreviewToken);
+            setAboutDraftPreviewToken(null);
+          }
           setAboutHeroBaseline(structuredClone(data.hero));
           setDirty(false);
         }
@@ -83,7 +87,7 @@ export default function AdminAboutPage() {
         setTimeout(() => setMsg(""), 3000);
       }
     },
-    [data],
+    [aboutDraftPreviewToken, data],
   );
 
   const update = useCallback(
@@ -95,11 +99,6 @@ export default function AdminAboutPage() {
   );
 
   const currentHero = data.hero;
-
-  useEffect(() => {
-    if (activeTab !== "hero") return;
-    syncPreview({ hero: currentHero });
-  }, [activeTab, currentHero, syncPreview]);
 
   const saveHero = useCallback(async () => {
     await save("hero");
@@ -154,7 +153,6 @@ export default function AdminAboutPage() {
         <div className="rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
           {activeTab === "hero" && (
             <PreviewLayout
-              previewUrl={previewUrl}
               previewData={currentHero}
               baselineData={heroBaselineForDiff}
               onSave={saveHero}
@@ -168,10 +166,14 @@ export default function AdminAboutPage() {
                 setDirty(false);
               }}
               isDirty={dirty}
-              section="about"
-              isSyncing={isSyncing}
               saving={saving}
               canSave
+              livePreview={{
+                section: "about",
+                path: "/about",
+                getPayload: () => ({ hero: currentHero }),
+                onTokenIssued: setAboutDraftPreviewToken,
+              }}
             >
               <HeroTab
                 value={data.hero as HeroData | undefined}

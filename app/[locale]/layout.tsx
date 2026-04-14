@@ -34,6 +34,7 @@ import {
 import { seoService } from "@/lib/services/seo.service";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import PreviewBridge from "@/components/preview/PreviewBridge";
+import PreviewDraftBanner from "@/components/preview/PreviewDraftBanner";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import { ConsentProvider } from "@/lib/context/consent.context";
@@ -210,6 +211,7 @@ export default async function LocaleLayout({
                     <CookieBanner />
                     <ConsentScripts />
                     <Suspense fallback={null}>
+                      <PreviewDraftBanner />
                       <PreviewBridge />
                     </Suspense>
                   </ConsentProvider>
