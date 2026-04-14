@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useLocale } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
 import {
   FaEnvelope,
   FaGithub,
