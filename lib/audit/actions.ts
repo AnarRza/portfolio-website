@@ -4,6 +4,12 @@ export const AuditAction = {
   AUTH_LOGIN_FAILURE: "auth.login_failure",
   AUTH_LOGIN_RATE_LIMITED: "auth.login_rate_limited",
   AUTH_LOGOUT: "auth.logout",
+  AUTH_PASSWORD_CHANGE: "auth.password_change",
+  AUTH_TWO_FACTOR_SETUP: "auth.two_factor_setup",
+  AUTH_TWO_FACTOR_DISABLE: "auth.two_factor_disable",
+  AUTH_TWO_FACTOR_LOGIN: "auth.two_factor_login",
+
+  WEBHOOK_CONFIG_UPDATE: "webhook.config_update",
 
   BLOG_CREATE: "blog.create",
   BLOG_UPDATE: "blog.update",
