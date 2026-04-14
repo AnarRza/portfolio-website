@@ -13,6 +13,10 @@ export type AdminIronSessionData = {
   role?: AdminRole;
   username?: string;
   loggedInAt?: number;
+  /** Password accepted; TOTP still required before admin APIs unlock. */
+  totpPending?: boolean;
+  /** TOTP or backup code verified for this session (required when `totpEnabled` on user). */
+  totpVerified?: boolean;
 };
 
 const COOKIE_NAME = "portfolio_admin_session";
