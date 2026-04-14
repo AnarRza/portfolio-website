@@ -12,8 +12,10 @@
 
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
+import { SITE_LINKS } from "@/lib/utils/links";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 import { CaseStudyGrid } from "@/components/public/case-studies/CaseStudyGrid";
@@ -30,20 +32,7 @@ export default function FeaturedCaseStudies({
   const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({});
 
   if (!items.length) {
-    return (
-      <section
-        id="case-studies"
-        className="section-padding-x section-padding-y bg-white dark:bg-zinc-950"
-        aria-labelledby="case-studies-heading"
-      >
-        <div className="mx-auto max-w-6xl rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-10 text-center dark:border-slate-600 dark:bg-zinc-900">
-          <h2 id="case-studies-heading" className="marketing-section-h2 mb-2">
-            {t("title")}
-          </h2>
-          <p className="text-[var(--color-text-muted)]">{t("emptyHome")}</p>
-        </div>
-      </section>
-    );
+    return null;
   }
 
   return (
@@ -71,7 +60,7 @@ export default function FeaturedCaseStudies({
               </p>
             </div>
             <Link
-              href={`/${locale}/case-studies`}
+              href={SITE_LINKS.caseStudies}
               className="inline-flex justify-center rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:border-primary"
             >
               {t("viewAll")}
