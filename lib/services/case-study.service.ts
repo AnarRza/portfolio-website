@@ -26,6 +26,7 @@ import {
   type CaseStudyMetricCreateWithoutCaseStudyId,
   type CaseStudyWithMetrics,
 } from "@/lib/repositories/case-study.repository";
+import { webhookService } from "@/lib/services/webhook.service";
 import {
   caseStudyCreateSchema,
   caseStudyFilterQuerySchema,
@@ -577,6 +578,12 @@ export async function createCaseStudy(
   const row = await caseStudyRepository.create(data);
   logAction(adminId, AuditAction.CASE_STUDY_CREATE, row.id, undefined, row, ip);
   revalidateCaseStudySurfaces(row.slug);
+  if (row.status === "PUBLISHED") {
+    void webhookService.sendWebhook("case_study.published", {
+      slug: row.slug,
+      title: row.titleAz,
+    });
+  }
   return row;
 }
 
@@ -692,6 +699,12 @@ export async function updateCaseStudy(
   );
   logAction(adminId, AuditAction.CASE_STUDY_UPDATE, id, existing, row, ip);
   revalidateCaseStudySurfaces(row.slug);
+  if (existing.status !== "PUBLISHED" && row.status === "PUBLISHED") {
+    void webhookService.sendWebhook("case_study.published", {
+      slug: row.slug,
+      title: row.titleAz,
+    });
+  }
   return row;
 }
 
@@ -709,6 +722,12 @@ export async function publishCaseStudy(
   );
   logAction(adminId, AuditAction.CASE_STUDY_STATUS, id, before, row, ip);
   revalidateCaseStudySurfaces(row.slug);
+  if (before.status !== "PUBLISHED") {
+    void webhookService.sendWebhook("case_study.published", {
+      slug: row.slug,
+      title: row.titleAz,
+    });
+  }
   return row;
 }
 
