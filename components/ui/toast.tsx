@@ -20,6 +20,13 @@ export interface ToastProps {
   className?: string;
 }
 
+const toneEmoji: Record<ToastTone, string> = {
+  success: "✅",
+  error: "❌",
+  warning: "⚠️",
+  info: "ℹ️",
+};
+
 const toneStyles: Record<ToastTone, string> = {
   success:
     "border-success/30 bg-elevated text-foreground shadow-ds-lg [&_.toast-accent]:bg-success",
@@ -51,16 +58,22 @@ export function Toast({ tone, message, onDismiss, action, className }: ToastProp
         aria-hidden
       />
       <div className="min-w-0 flex-1 text-left text-sm leading-snug">
-        <p className="text-foreground">{message}</p>
+        <p className="text-foreground">
+          <span className="mr-1.5" aria-hidden>
+            {toneEmoji[tone]}
+          </span>
+          {message}
+        </p>
         {action ? <div className="mt-2">{action}</div> : null}
       </div>
       {onDismiss ? (
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 rounded-ds px-2 py-1 text-xs font-medium text-subtle hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Bağla"
+          className="shrink-0 rounded-ds px-2 py-1 text-sm font-semibold text-subtle hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Close
+          ×
         </button>
       ) : null}
     </div>
