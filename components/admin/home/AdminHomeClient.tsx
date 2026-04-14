@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 
 import AdminLayout from "@/components/layout/AdminLayout";
+import PreviewLayout from "@/components/admin/shared/PreviewLayout";
 import { ImageUploadModal } from "@/components/admin/shared/ImageUploadModal";
 import IconPicker from "@/components/admin/shared/IconPicker";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
@@ -12,6 +13,7 @@ import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
 import SortableList from "@/components/admin/shared/SortableList";
 import { useToast } from "@/components/ToastProvider";
 import type { HomeAdminSection } from "@/lib/admin/home-section-registry";
+import { usePreview } from "@/lib/hooks/usePreview";
 import type { MetricItem, PricingTier } from "@/lib/marketing/default-home-data";
 
 type L = { az: string; en: string; ru: string };
@@ -539,6 +541,8 @@ function parseHeroForm(raw: unknown): {
   };
 }
 
+type HeroFormState = ReturnType<typeof parseHeroForm>;
+
 export default function AdminHomeClient({
   canUpdate,
 }: {
@@ -553,6 +557,8 @@ export default function AdminHomeClient({
   const [loadedKey, setLoadedKey] = useState<TabKey | null>(null);
 
   const [hero, setHero] = useState(() => parseHeroForm({}));
+  const [heroBaseline, setHeroBaseline] = useState<HeroFormState | null>(null);
+  const { previewUrl, syncPreview, isSyncing } = usePreview("hero");
   const [social, setSocial] = useState<SocialProofForm>(() =>
     parseSocialProofForm({}),
   );
@@ -634,9 +640,12 @@ export default function AdminHomeClient({
       const json = (await res.json()) as { data?: unknown };
       const data = json.data;
       switch (tab) {
-        case "hero":
-          setHero(parseHeroForm(data));
+        case "hero": {
+          const parsedHero = parseHeroForm(data);
+          setHero(parsedHero);
+          setHeroBaseline(structuredClone(parsedHero));
           break;
+        }
         case "social_proof":
           setSocial(parseSocialProofForm(data));
           break;
@@ -695,6 +704,20 @@ export default function AdminHomeClient({
   }, [activeTab, loadSection]);
 
   const markDirty = useCallback(() => setDirty(true), []);
+
+  useEffect(() => {
+    if (activeTab !== "hero") return;
+    syncPreview({
+      name: hero.name,
+      roles: hero.roles,
+      bio: hero.bio,
+      photo: hero.photo,
+      stats: hero.stats,
+      availability: hero.availability,
+      cta: hero.cta,
+      floatingCards: hero.floatingCards,
+    });
+  }, [activeTab, hero, syncPreview]);
 
   const saveActive = useCallback(async () => {
     if (!canUpdate) {
@@ -843,9 +866,12 @@ export default function AdminHomeClient({
       const json = (await res.json()) as { data?: unknown };
       if (json.data && activeTab !== "testimonials") {
         switch (activeTab) {
-          case "hero":
-            setHero(parseHeroForm(json.data));
+          case "hero": {
+            const savedHero = parseHeroForm(json.data);
+            setHero(savedHero);
+            setHeroBaseline(structuredClone(savedHero));
             break;
+          }
           case "social_proof":
             setSocial(parseSocialProofForm(json.data));
             break;
@@ -977,7 +1003,22 @@ export default function AdminHomeClient({
           {!loading || loadedKey === activeTab ? (
             <>
               {activeTab === "hero" ? (
-                <div className="space-y-4">
+                <PreviewLayout
+                  previewUrl={previewUrl}
+                  previewData={hero}
+                  baselineData={heroBaseline ?? hero}
+                  onSave={saveActive}
+                  onDiscard={() => {
+                    if (heroBaseline) setHero(structuredClone(heroBaseline));
+                    setDirty(false);
+                  }}
+                  isDirty={dirty}
+                  section="hero"
+                  isSyncing={isSyncing}
+                  saving={saving}
+                  canSave={canUpdate}
+                >
+                  <div className="space-y-4">
                   <LocalizedInput
                     label="Ad (localized)"
                     value={hero.name}
@@ -1285,7 +1326,8 @@ export default function AdminHomeClient({
                       </div>
                     )}
                   />
-                </div>
+                  </div>
+                </PreviewLayout>
               ) : null}
 
               {activeTab === "social_proof" ? (
@@ -2077,16 +2119,18 @@ export default function AdminHomeClient({
             </>
           ) : null}
 
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              type="button"
-              disabled={saving || !canUpdate || loading}
-              onClick={() => void saveActive()}
-              className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
-            >
-              {saving ? "Saxlanılır..." : "Saxla"}
-            </button>
-          </div>
+          {activeTab !== "hero" ? (
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={saving || !canUpdate || loading}
+                onClick={() => void saveActive()}
+                className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? "Saxlanılır..." : "Saxla"}
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </AdminLayout>

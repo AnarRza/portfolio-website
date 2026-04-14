@@ -46,10 +46,16 @@ export function AboutBlockSkeleton({ className }: { className?: string }) {
 
 export async function AboutHeroBlock({
   locale,
+  heroPreview,
 }: {
   locale: string;
+  /** Draft from admin preview (`?preview=`), not persisted. */
+  heroPreview?: unknown | null;
 }) {
-  const hero = await configService.getConfigValue("about.hero");
+  const hero =
+    heroPreview !== undefined && heroPreview !== null
+      ? heroPreview
+      : await configService.getConfigValue("about.hero");
   return (
     <>
       <AboutHero data={hero as AboutHeroData | null} locale={locale} />

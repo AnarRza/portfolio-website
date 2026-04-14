@@ -2011,3 +2011,11 @@ body {
   }
 }
 
+/* Admin live preview — section highlight in iframe */
+@layer utilities {
+  .preview-section-live {
+    @apply rounded-lg ring-2 ring-violet-500 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950;
+    box-shadow: 0 0 28px rgba(139, 92, 246, 0.35);
+  }
+}
+

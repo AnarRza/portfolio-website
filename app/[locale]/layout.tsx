@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -33,6 +33,7 @@ import {
 } from "@/lib/seo/metadata-utils";
 import { seoService } from "@/lib/services/seo.service";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
+import PreviewBridge from "@/components/preview/PreviewBridge";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import { ConsentProvider } from "@/lib/context/consent.context";
@@ -208,6 +209,9 @@ export default async function LocaleLayout({
                     </div>
                     <CookieBanner />
                     <ConsentScripts />
+                    <Suspense fallback={null}>
+                      <PreviewBridge />
+                    </Suspense>
                   </ConsentProvider>
                 </NextIntlClientProvider>
               </ToastProvider>

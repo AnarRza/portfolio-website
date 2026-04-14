@@ -30,6 +30,8 @@ import {
   getProcessResolved,
   getSocialProofResolved,
 } from "@/lib/marketing/site-config-marketing";
+import { buildHeroDataForHomePreview } from "@/lib/preview/merge-home-hero-preview";
+import { getPreviewSession } from "@/lib/preview/preview-store";
 import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
 import { setRequestLocale } from "next-intl/server";
@@ -56,9 +58,23 @@ function pickLocalizedLine(
   return t.length > 0 ? t : fallback;
 }
 
-export default async function Home({ params }: { params: { locale: string } }) {
+export default async function Home({
+  params,
+  searchParams,
+}: {
+  params: { locale: string };
+  searchParams?: { preview?: string | string[] };
+}) {
   const { locale } = params;
   setRequestLocale(locale);
+
+  const previewRaw = searchParams?.preview;
+  const previewToken =
+    typeof previewRaw === "string"
+      ? previewRaw
+      : Array.isArray(previewRaw)
+        ? previewRaw[0]
+        : undefined;
 
   const blogPostsLimitRaw = await configService.getConfigValue(
     "blog_home.postsLimit",
@@ -116,8 +132,23 @@ export default async function Home({ params }: { params: { locale: string } }) {
     blogHeadingDefault,
   );
 
-  const initialHero: HeroData | null =
+  let initialHero: HeroData | null =
     Object.keys(heroRaw).length > 0 ? (heroRaw as HeroData) : null;
+
+  if (previewToken) {
+    const session = getPreviewSession(previewToken);
+    if (
+      session?.section === "hero" &&
+      session.data !== null &&
+      typeof session.data === "object" &&
+      !Array.isArray(session.data)
+    ) {
+      initialHero = buildHeroDataForHomePreview(
+        heroRaw,
+        session.data as Record<string, unknown>,
+      );
+    }
+  }
 
   const faqItems = Array.isArray(faqItemsRaw) ? faqItemsRaw : DEFAULT_FAQ_ITEMS;
   const faqTitle = isPlainObject(faqTitleRaw) ? faqTitleRaw : DEFAULT_FAQ_TITLE;
