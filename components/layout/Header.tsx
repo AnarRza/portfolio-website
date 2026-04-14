@@ -2,10 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useLocale } from "next-intl";
-import { usePathname } from "next/navigation";
-import { locales } from "@/i18n";
+
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import type { PublicNavbarDto } from "@/lib/types/nav-footer-public";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -43,19 +42,15 @@ const HEADER_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 const HOME_SCROLL_SOLID = 60;
 const ANNOUNCEMENT_H = 44;
 
-function resolveNavHref(href: string, localePrefix: string): string {
+function resolveNavHref(href: string): string {
   if (/^https?:\/\//i.test(href)) return href;
-  if (href.startsWith("#")) return `${localePrefix}${href}`;
-  const path = href.startsWith("/") ? href : `/${href}`;
-  return `${localePrefix}${path}`;
+  if (href.startsWith("#")) return href;
+  return href.startsWith("/") ? href : `/${href}`;
 }
 
 function isMarketingHome(pathname: string): boolean {
-  const parts = pathname.split("/").filter(Boolean);
-  return (
-    parts.length === 1 &&
-    (locales as readonly string[]).includes(parts[0] ?? "")
-  );
+  const p = (pathname || "/").replace(/\/+$/, "") || "/";
+  return p === "/" || p === "";
 }
 
 function announcementStorageKey(text: string): string {
@@ -107,8 +102,7 @@ export default function Header({
   navbar?: PublicNavbarDto | null;
 }) {
   const locale = useLocale();
-  const pathname = usePathname();
-  const prefix = `/${locale}`;
+  const pathname = usePathname() ?? "/";
 
   const navbar = navbarProp ?? FALLBACK_NAV;
 
@@ -171,9 +165,9 @@ export default function Header({
     () =>
       navbar.links.map((item) => ({
         ...item,
-        resolved: resolveNavHref(item.url, prefix),
+        resolved: resolveNavHref(item.url),
       })),
-    [navbar.links, prefix],
+    [navbar.links],
   );
 
   const showAnnouncement =
@@ -194,8 +188,8 @@ export default function Header({
   );
 
   const ctaHref = navbar.cta.url
-    ? resolveNavHref(navbar.cta.url, prefix)
-    : `${prefix}/contact`;
+    ? resolveNavHref(navbar.cta.url)
+    : "/contact";
 
   const logoClass = cn(
     "text-lg font-semibold tracking-tight transition-colors duration-[400ms]",
@@ -253,9 +247,23 @@ export default function Header({
           style={annStyle}
         >
           {navbar.announcement.url ? (
-            <a href={navbar.announcement.url} className="underline-offset-2 hover:underline">
-              {navbar.announcement.text}
-            </a>
+            /^https?:\/\//i.test(navbar.announcement.url) ? (
+              <a
+                href={navbar.announcement.url}
+                className="underline-offset-2 hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {navbar.announcement.text}
+              </a>
+            ) : (
+              <Link
+                href={resolveNavHref(navbar.announcement.url)}
+                className="underline-offset-2 hover:underline"
+              >
+                {navbar.announcement.text}
+              </Link>
+            )
           ) : (
             <span>{navbar.announcement.text}</span>
           )}
@@ -278,7 +286,7 @@ export default function Header({
         role="banner"
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:py-4">
-          <Link href={prefix} className={cn(logoClass, "flex items-center gap-2")}>
+          <Link href="/" className={cn(logoClass, "flex items-center gap-2")}>
             {navbar.logoType === "image" && navbar.logoImageUrl ? (
               <span className="relative block h-9 w-auto min-w-[2rem]">
                 <Image
@@ -333,7 +341,7 @@ export default function Header({
                           )}
                         >
                           {l.children.map((ch) => {
-                            const chHref = resolveNavHref(ch.url, prefix);
+                            const chHref = resolveNavHref(ch.url);
                             return (
                               <Link
                                 key={ch.id}
@@ -471,7 +479,7 @@ export default function Header({
                   {l.children.map((ch) => (
                     <Link
                       key={ch.id}
-                      href={resolveNavHref(ch.url, prefix)}
+                      href={resolveNavHref(ch.url)}
                       className={cn(overlayLinkClass, "text-lg opacity-90")}
                       onClick={closeMobile}
                       target={ch.newTab ? "_blank" : undefined}
