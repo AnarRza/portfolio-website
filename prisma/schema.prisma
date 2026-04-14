@@ -7,18 +7,22 @@ datasource db {
 }
 
 model AdminUser {
-  id           String        @id @default(cuid())
-  username     String        @unique
-  passwordHash String
-  role         AdminRole     @default(VIEWER)
-  email        String?       @unique
-  displayName  String?
-  avatarUrl    String?
-  isActive     Boolean       @default(true)
-  lastLoginAt  DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  invitesSent  InviteToken[] @relation("InviteSender")
+  id               String        @id @default(cuid())
+  username         String        @unique
+  passwordHash     String
+  role             AdminRole     @default(VIEWER)
+  email            String?       @unique
+  displayName      String?
+  avatarUrl        String?
+  isActive         Boolean       @default(true)
+  lastLoginAt      DateTime?
+  totpSecret       String?       @db.Text
+  totpEnabled      Boolean       @default(false)
+  totpVerifiedAt   DateTime?
+  backupCodes      String[]      @default([])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  invitesSent      InviteToken[] @relation("InviteSender")
 }
 
 model InviteToken {
@@ -407,4 +411,48 @@ model GdprConfig {
   privacyPolicyEn  String?  @db.Text
   privacyPolicyRu  String?  @db.Text
   updatedAt        DateTime @updatedAt
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  locale    String
+  referrer  String?
+  userAgent String?
+  ipHash    String?
+  sessionId String?
+  createdAt DateTime @default(now())
+
+  @@index([path, createdAt])
+}
+
+model DailyStats {
+  id                 String   @id @default(cuid())
+  date               DateTime @unique @db.Date
+  totalViews         Int      @default(0)
+  uniqueVisits       Int      @default(0)
+  blogViews          Int      @default(0)
+  caseStudyViews     Int      @default(0)
+  contactSubmissions Int      @default(0)
+  updatedAt          DateTime @updatedAt
+}
+
+model CvTemplate {
+  id         String   @id @default(cuid())
+  name       String
+  isDefault  Boolean  @default(false)
+  sections   Json
+  customCss  String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// Singleton row `id = "webhooks"`: outbound notification integrations (secrets stored encrypted in JSON).
+model WebhookConfig {
+  id        String   @id @default("webhooks")
+  telegram  Json?
+  slack     Json?
+  discord   Json?
+  events    String[] @default([])
+  updatedAt DateTime @updatedAt
 }
