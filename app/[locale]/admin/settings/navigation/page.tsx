@@ -13,6 +13,8 @@
 import NavigationWorkspace from "./NavigationWorkspace";
 import { navFooterService } from "@/lib/services/nav-footer.service";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminNavigationSettingsPage() {
   const [navbar, footer] = await Promise.all([
     navFooterService.getNavbarConfig(),

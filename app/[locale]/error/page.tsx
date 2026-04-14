@@ -1,8 +1,9 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-export default function ErrorPage() {
+function ErrorPageContent() {
   const searchParams = useSearchParams();
   const status = searchParams.get('status') || '500';
   const message = searchParams.get('message') || 'An unexpected error occurred';
@@ -76,5 +77,19 @@ export default function ErrorPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ErrorPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center p-4 text-gray-600 dark:text-gray-300">
+          Loading…
+        </div>
+      }
+    >
+      <ErrorPageContent />
+    </Suspense>
   );
 }

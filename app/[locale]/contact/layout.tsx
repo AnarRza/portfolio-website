@@ -15,6 +15,8 @@ import {
 import { seoService } from "@/lib/services/seo.service";
 import ContactPageJsonLd from "@/components/seo/ContactPageJsonLd";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params: { locale },
 }: {

@@ -6,6 +6,8 @@ import BlogPostEditorClient from "@/components/admin/blog/BlogPostEditorClient";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function NewBlogPostPage({
   params,
 }: {

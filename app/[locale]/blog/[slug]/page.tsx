@@ -29,6 +29,8 @@ import { configService } from "@/lib/services/config.service";
 import { seoService } from "@/lib/services/seo.service";
 import BlogArticleJsonLd from "@/components/seo/BlogArticleJsonLd";
 
+export const dynamic = "force-dynamic";
+
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
   searchParams?: { preview?: string | string[] };
@@ -148,7 +150,9 @@ export async function generateMetadata({
   const coverFallback =
     typeof post.coverImage === "string" && post.coverImage.trim()
       ? post.coverImage.trim()
-      : "/og-image.jpg";
+      : absoluteUrl(
+          `/api/og?title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(description)}&type=blog`,
+        );
   const ogImageUrl = resolveOgImageUrl(seo.ogImage, coverFallback);
 
   return {

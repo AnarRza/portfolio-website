@@ -3,11 +3,19 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
-import { FaUser, FaLock, FaSignInAlt } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaLock, FaSignInAlt, FaUser } from 'react-icons/fa';
+
+type LoginJson = {
+  success?: boolean;
+  needsTwoFactor?: boolean;
+  error?: string;
+  retryAfterSec?: number;
+};
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -26,15 +34,46 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await res.json();
-
-      if (data.success) {
-        router.push(`/${locale}/admin/dashboard`);
-      } else {
-        setError('İstifadəçi adı və ya şifrə yanlışdır');
+      let data: LoginJson = {};
+      try {
+        data = (await res.json()) as LoginJson;
+      } catch {
+        setError(
+          res.ok
+            ? 'Serverdən gözlənilməz cavab.'
+            : `Server xətası (${res.status}). JSON cavab yoxdur — API log-larına baxın.`,
+        );
+        return;
       }
+
+      if (res.ok && data.success) {
+        if (data.needsTwoFactor) {
+          router.push(`/${locale}/admin/login/2fa`);
+          return;
+        }
+        router.push(`/${locale}/admin/dashboard`);
+        return;
+      }
+
+      if (res.status === 429 && typeof data.retryAfterSec === 'number') {
+        setError(
+          `Çox sayda cəhd. ${data.retryAfterSec} saniyə sonra yenidən yoxlayın.`,
+        );
+        return;
+      }
+
+      if (typeof data.error === 'string' && data.error.length > 0) {
+        if (res.status === 401) {
+          setError('İstifadəçi adı və ya şifrə yanlışdır');
+          return;
+        }
+        setError(data.error);
+        return;
+      }
+
+      setError('İstifadəçi adı və ya şifrə yanlışdır');
     } catch {
-      setError('Xəta baş verdi');
+      setError('Şəbəkə xətası — bağlantını yoxlayın və ya bir az sonra yenidən cəhd edin.');
     } finally {
       setLoading(false);
     }
@@ -84,13 +123,26 @@ export default function AdminLoginPage() {
                 <input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none rounded-lg relative block w-full pl-10 px-3 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 text-gray-900 dark:text-white bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="appearance-none rounded-lg relative block w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-500 text-gray-900 dark:text-white bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="Şifrə"
+                  autoComplete="current-password"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-300"
+                  aria-label={showPassword ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
+                >
+                  {showPassword ? (
+                    <FaEyeSlash className="h-5 w-5" aria-hidden />
+                  ) : (
+                    <FaEye className="h-5 w-5" aria-hidden />
+                  )}
+                </button>
               </div>
             </div>
           </div>
@@ -116,7 +168,8 @@ export default function AdminLoginPage() {
 
           <div className="text-center">
             <p className="text-xs text-gray-600 dark:text-gray-100">
-              İstifadəçi adı və şifrə server mühitində təhlükəsiz saxlanılır (.env).
+              Giriş verilənlər bazasındakı admin hesabı ilə yoxlanılır (bcrypt). İlk
+              hesab üçün: <code className="rounded bg-gray-100 px-1 dark:bg-gray-600">npm run bootstrap:admin</code>
             </p>
           </div>
         </form>
