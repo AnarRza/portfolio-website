@@ -25,6 +25,8 @@ import { renderNewLeadEmailHtml } from "@/lib/email/templates/new-lead";
 import { renderThankYouEmailHtml } from "@/lib/email/templates/thank-you";
 import { sendEmail } from "@/lib/email";
 import { prisma } from "@/lib/db/prisma";
+import { analyticsService } from "@/lib/services/analytics.service";
+import { webhookService } from "@/lib/services/webhook.service";
 import {
   contactRepository,
   type LeadRepoFilter,
@@ -261,6 +263,12 @@ async function submitContact(
 
   void sendNewLeadNotification(submission);
   void sendThankYouEmail(submission);
+  void analyticsService.bumpContactSubmissions();
+  void webhookService.sendWebhook("contact.new", {
+    name: submission.name,
+    email: submission.email,
+    subject: subjectFromMessage(submission.message),
+  });
 
   return submission;
 }
