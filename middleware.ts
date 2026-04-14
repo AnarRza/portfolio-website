@@ -7,13 +7,9 @@ import {
   getIronSessionOptions,
   type AdminIronSessionData,
 } from "@/lib/auth/iron-config";
-import { defaultLocale, locales } from "./i18n/routing";
+import { routing } from "./i18n/navigation";
 
-const intlMiddleware = createMiddleware({
-  locales: [...locales],
-  defaultLocale,
-  localePrefix: "always",
-});
+const intlMiddleware = createMiddleware(routing);
 
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
