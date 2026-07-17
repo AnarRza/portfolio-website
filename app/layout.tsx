@@ -3,14 +3,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Portfolio | Your Name",
-    template: "%s | Your Name",
+    default: "Portfolio | Turgut Hamid",
+    template: "%s | Turgut Hamid",
   },
   description:
     "Professional portfolio showcasing my projects and skills in web development",
   keywords: ["portfolio", "web developer", "Next.js", "React", "TypeScript"],
-  authors: [{ name: "Your Name" }],
-  creator: "Your Name",
+  authors: [{ name: "Turgut Hamid" }],
+  creator: "Turgut Hamid",
 };
 
 export default function RootLayout({
