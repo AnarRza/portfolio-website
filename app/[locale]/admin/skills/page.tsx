@@ -120,7 +120,12 @@ export default function AdminSkillsPage() {
       const res = await fetch('/api/admin/skills');
       if (res.ok) {
         const data = await res.json();
-        setSkillsData(data);
+        setSkillsData({
+          title: data?.title || defaultSkillsConfig.title,
+          skills: Array.isArray(data?.skills) ? data.skills : [],
+          trustedBrands: data?.trustedBrands?.title ? data.trustedBrands : defaultSkillsConfig.trustedBrands,
+          appearance: data?.appearance?.titleFont ? data.appearance : defaultSkillsConfig.appearance,
+        });
       }
     } catch (error) {
       console.error('Failed to fetch skills config:', error);

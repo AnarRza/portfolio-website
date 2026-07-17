@@ -6,6 +6,7 @@ import React from "react";
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { CvDocument } from "@/lib/cv/CvDocument";
 import { cvTemplateRepository } from "@/lib/repositories/cv-template.repository";
 import { buildCvPdfPayload } from "@/lib/services/cv-pdf.service";
@@ -35,4 +36,4 @@ async function handleGET(request: NextRequest) {
   });
 }
 
-export const GET = requireAdmin(handleGET);
+export const GET = requireAdmin(requirePermission("settings", "read")(handleGET));

@@ -7,6 +7,12 @@ import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/layout/AdminLayout";
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";
 import LocalizedTextarea from "@/components/admin/shared/LocalizedTextarea";
+import {
+  HEADING_FONTS,
+  BODY_FONTS,
+  DEFAULT_FONTS,
+  type FontSelection,
+} from "@/lib/design/fonts";
 
 type L = { az: string; en: string; ru: string };
 const emptyL = (): L => ({ az: "", en: "", ru: "" });
@@ -14,6 +20,7 @@ const emptyL = (): L => ({ az: "", en: "", ru: "" });
 const TABS = [
   { key: "colors", label: "Rənglər" },
   { key: "texts", label: "Mətnlər" },
+  { key: "fonts", label: "Şriftlər" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -137,6 +144,12 @@ export default function AdminSettingsPage() {
             <TextsTab
               value={data.texts as TextData | undefined}
               onChange={(v) => update("texts", v)}
+            />
+          )}
+          {activeTab === "fonts" && (
+            <FontsTab
+              value={data.fonts as FontSelection | undefined}
+              onChange={(v) => update("fonts", v)}
             />
           )}
 
@@ -287,6 +300,99 @@ function TextsTab({
         onChange={(v) => set("cta_contact", v)}
         placeholder="Əlaqə, Contact, Контакт"
       />
+    </div>
+  );
+}
+
+/* ──────── Fonts Tab ──────── */
+
+function FontsTab({
+  value,
+  onChange,
+}: {
+  value: FontSelection | undefined;
+  onChange: (v: FontSelection) => void;
+}) {
+  const d: FontSelection = value ?? DEFAULT_FONTS;
+
+  const set = (key: keyof FontSelection, val: string) =>
+    onChange({ ...d, [key]: val });
+
+  return (
+    <div className="space-y-6">
+      <div className="mb-4 rounded-lg bg-yellow-50 p-4 text-sm text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300">
+        ⚠️ Şrift dəyişiklikləri bütün saytda tətbiq olunacaq. Saxladıqdan sonra
+        səhifəni yeniləyin.
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+            Başlıq şrifti (heading)
+          </label>
+          <p className="text-xs text-gray-500">Bölmə başlıqları üçün</p>
+          <select
+            value={d.heading}
+            onChange={(e) => set("heading", e.target.value)}
+            className="w-full rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            {HEADING_FONTS.map((f) => (
+              <option
+                key={f.key}
+                value={f.key}
+                style={{ fontFamily: `var(${f.cssVar}), ${f.fallback}` }}
+              >
+                {f.label}
+              </option>
+            ))}
+          </select>
+          <p
+            className="pt-1 text-2xl"
+            style={{
+              fontFamily: `var(${
+                HEADING_FONTS.find((f) => f.key === d.heading)?.cssVar ??
+                HEADING_FONTS[0].cssVar
+              }), ${
+                HEADING_FONTS.find((f) => f.key === d.heading)?.fallback ?? "serif"
+              }`,
+            }}
+          >
+            Nümunə başlıq mətni
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+            Mətn şrifti (body)
+          </label>
+          <p className="text-xs text-gray-500">Adi mətnlər üçün</p>
+          <select
+            value={d.body}
+            onChange={(e) => set("body", e.target.value)}
+            className="w-full rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            {BODY_FONTS.map((f) => (
+              <option
+                key={f.key}
+                value={f.key}
+                style={{ fontFamily: `var(${f.cssVar}), ${f.fallback}` }}
+              >
+                {f.label}
+              </option>
+            ))}
+          </select>
+          <p
+            className="pt-1 text-base"
+            style={{
+              fontFamily: `var(${
+                BODY_FONTS.find((f) => f.key === d.body)?.cssVar ??
+                BODY_FONTS[0].cssVar
+              }), ${BODY_FONTS.find((f) => f.key === d.body)?.fallback ?? "sans-serif"}`,
+            }}
+          >
+            Bu, seçilmiş mətn şriftinin necə göründüyünə dair nümunədir.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

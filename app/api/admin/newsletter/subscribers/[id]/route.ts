@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { newsletterService } from "@/lib/services/newsletter.service";
 import { SubscriberPatchSchema } from "@/lib/validations/newsletter.schema";
 
@@ -72,4 +73,4 @@ async function handleDELETE(request: NextRequest, context: RouteCtx) {
 }
 
 export const PATCH = requireAdmin(handlePATCH);
-export const DELETE = requireAdmin(handleDELETE);
+export const DELETE = requireAdmin(requirePermission("newsletter", "delete")(handleDELETE));

@@ -29,7 +29,13 @@ import {
   getPricingResolved,
   getProcessResolved,
   getSocialProofResolved,
+  getAboutHomeResolved,
+  getTimelineResolved,
+  getSkillsResolved,
+  getSelectedWorksResolved,
+  getSocialFeedResolved,
 } from "@/lib/marketing/site-config-marketing";
+import { loadContactConfigFromDb } from "@/lib/public/contact-config-db";
 import { buildHeroDataForHomePreview } from "@/lib/preview/merge-home-hero-preview";
 import { getPreviewSession } from "@/lib/preview/preview-store";
 import { blogService } from "@/lib/services/blog.service";
@@ -99,6 +105,12 @@ export default async function Home({
     faqItemsRaw,
     faqTitleRaw,
     faqSubtitleRaw,
+    aboutData,
+    timelineItems,
+    skillsData,
+    selectedWorksData,
+    socialData,
+    contactData,
   ] = await Promise.all([
     configService.getHeroDocumentJson(),
     getSocialProofResolved(),
@@ -111,6 +123,12 @@ export default async function Home({
     configService.getConfigValue("faq.items"),
     configService.getConfigValue("faq.title"),
     configService.getConfigValue("faq.subtitle"),
+    getAboutHomeResolved(),
+    getTimelineResolved(),
+    getSkillsResolved(),
+    getSelectedWorksResolved(),
+    getSocialFeedResolved(),
+    loadContactConfigFromDb(),
   ]);
 
   const blogOverlineDefault =
@@ -172,8 +190,8 @@ export default async function Home({
         <FeaturedCaseStudiesAsync locale={locale} />
       </Suspense>
       <MetricsCounter items={metricsHome.items} />
-      <SelectedWorks />
-      <Skills />
+      <SelectedWorks data={selectedWorksData} />
+      <Skills data={skillsData} />
       <Process doc={processDoc} />
       <Pricing doc={pricingDoc} />
       <Suspense fallback={<TestimonialsSuspenseFallback />}>
@@ -198,9 +216,9 @@ export default async function Home({
         title={faqTitle as FAQItemInput["question"]}
         subtitle={faqSubtitle as FAQItemInput["question"]}
       />
-      <About />
-      <Timeline />
-      <SocialFeed />
+      <About data={aboutData} />
+      <Timeline data={{ items: timelineItems }} />
+      <SocialFeed data={{ links: socialData }} />
       <div className="section-divider-wave-dark" aria-hidden>
         <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
           <path
@@ -209,7 +227,7 @@ export default async function Home({
           />
         </svg>
       </div>
-      <Contact />
+      <Contact data={contactData} />
     </div>
   );
 }

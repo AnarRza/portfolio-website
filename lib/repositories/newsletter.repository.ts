@@ -134,9 +134,13 @@ async function bulkUpdateStatus(
   ids: string[],
   status: SubscriberStatus,
 ): Promise<number> {
+  const data: any = { status };
+  if (status === "UNSUBSCRIBED") {
+    data.unsubscribedAt = new Date();
+  }
   const res = await prisma.newsletterSubscriber.updateMany({
     where: { id: { in: ids } },
-    data: { status },
+    data,
   });
   return res.count;
 }
@@ -226,8 +230,14 @@ async function exportSubscribersCsv(filter: SubscriberRepoFilter): Promise<strin
 }
 
 function csvEscape(s: string): string {
-  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
+  let v = s;
+  if (/^[=+\-@\t\r]/.test(v)) {
+    v = "'" + v;
+  }
+  if (/[",\n\r]/.test(v)) {
+    return `"${v.replace(/"/g, '""')}"`;
+  }
+  return v;
 }
 
 function buildCampaignWhere(

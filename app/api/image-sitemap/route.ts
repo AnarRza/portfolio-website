@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { getSiteUrl } from '@/lib/seo/site-url';
+import { configService } from '@/lib/services/config.service';
+import { prisma } from '@/lib/db/prisma';
 
 export async function GET() {
   try {
@@ -9,51 +9,47 @@ export async function GET() {
     const images: Array<{url: string, title?: string, caption?: string}> = [];
 
     try {
-      const sliderData = await fs.readFile(
-        path.join(process.cwd(), 'data', 'slider.json'),
-        'utf8'
-      );
-      const slider = JSON.parse(sliderData);
-      slider.images?.forEach((img: any) => {
-        if (img.url) {
+      const slider = await configService.getConfigValue("hero.slider") as any[];
+      slider?.forEach((img: any) => {
+        if (img.src) {
           images.push({
-            url: img.url.startsWith('http') ? img.url : `${baseUrl}${img.url}`,
-            title: img.alt || 'Portfolio Image',
-            caption: img.alt
+            url: img.src.startsWith('http') ? img.src : `${baseUrl}${img.src}`,
+            title: img.alt || img.title || 'Portfolio Image',
+            caption: img.description
           });
         }
       });
     } catch {}
 
     try {
-      const projectsData = await fs.readFile(
-        path.join(process.cwd(), 'data', 'projects.json'),
-        'utf8'
-      );
-      const projects = JSON.parse(projectsData);
-      projects.forEach((project: any) => {
-        if (project.image) {
+      const caseStudies = await prisma.caseStudy.findMany({
+        where: { status: 'PUBLISHED' },
+        select: { coverImage: true, titleAz: true, summaryAz: true }
+      });
+      caseStudies.forEach((cs) => {
+        if (cs.coverImage) {
           images.push({
-            url: project.image.startsWith('http') ? project.image : `${baseUrl}${project.image}`,
-            title: project.title?.az || 'Project Image',
-            caption: project.description?.az
+            url: cs.coverImage.startsWith('http') ? cs.coverImage : `${baseUrl}${cs.coverImage}`,
+            title: cs.titleAz || 'Project Image',
+            caption: cs.summaryAz
           });
         }
       });
     } catch {}
 
     try {
-      const blogData = await fs.readFile(
-        path.join(process.cwd(), 'data', 'blog.json'),
-        'utf8'
-      );
-      const blogs = JSON.parse(blogData);
-      blogs.forEach((blog: any) => {
-        if (blog.image) {
+      const blogs = await prisma.blogPost.findMany({
+        where: { published: true },
+        select: { coverImage: true, title: true, excerpt: true }
+      });
+      blogs.forEach((blog) => {
+        if (blog.coverImage) {
+          const titleObj = blog.title as any;
+          const excerptObj = blog.excerpt as any;
           images.push({
-            url: blog.image.startsWith('http') ? blog.image : `${baseUrl}${blog.image}`,
-            title: blog.title?.az || 'Blog Image',
-            caption: blog.excerpt?.az
+            url: blog.coverImage.startsWith('http') ? blog.coverImage : `${baseUrl}${blog.coverImage}`,
+            title: titleObj?.az || 'Blog Image',
+            caption: excerptObj?.az
           });
         }
       });

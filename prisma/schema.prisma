@@ -458,3 +458,20 @@ model WebhookConfig {
   events    String[] @default([])
   updatedAt DateTime @updatedAt
 }
+
+model Project {
+  id           String   @id @default(cuid())
+  titleAz      String
+  titleEn      String?
+  titleRu      String?
+  descriptionAz String?  @db.Text
+  descriptionEn String?  @db.Text
+  descriptionRu String?  @db.Text
+  technologies String[] @default([])
+  status       String   @default("completed") // "completed" or "in-progress"
+  link         String?
+  imageUrl     String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import {
   caseStudyService,
   CaseStudyValidationError,
@@ -141,4 +142,4 @@ async function handleDELETE(
 
 export const GET = requireAdmin(handleGET);
 export const PATCH = requireAdmin(handlePATCH);
-export const DELETE = requireAdmin(handleDELETE);
+export const DELETE = requireAdmin(requirePermission("case-studies", "delete")(handleDELETE));

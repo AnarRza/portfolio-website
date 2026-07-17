@@ -20,13 +20,13 @@ export { requirePermission, requireRole } from "@/lib/auth/require-permission";
 
 export type AdminRouteHandler = (
   request: NextRequest,
-  ...args: unknown[]
-) => Promise<Response>;
+  ...args: any[]
+) => Promise<any>;
 
-type AnyRouteHandler<TArgs extends unknown[]> = (
+type AnyRouteHandler<TArgs extends any[]> = (
   request: NextRequest,
   ...args: TArgs
-) => Promise<Response>;
+) => Promise<any>;
 
 const STAFF_ROLES: AdminRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER"];
 
@@ -34,7 +34,7 @@ const STAFF_ROLES: AdminRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER"];
  * Any authenticated browser session with a sealed staff payload (iron-session).
  * Prefer `requirePermission` for mutations — this does not hit Prisma (tests + cold paths stay fast).
  */
-export function requireAdmin<TArgs extends unknown[]>(
+export function requireAdmin<TArgs extends any[]>(
   handler: AnyRouteHandler<TArgs>,
 ): AnyRouteHandler<TArgs> {
   return async (request, ...rest) => {
@@ -60,7 +60,7 @@ export function requireAdmin<TArgs extends unknown[]>(
 /**
  * @description Allows revalidation when either (a) a valid staff cookie is present OR (b) `x-revalidate-secret` matches.
  */
-export function requireAdminOrRevalidateSecret<TArgs extends unknown[]>(
+export function requireAdminOrRevalidateSecret<TArgs extends any[]>(
   handler: AnyRouteHandler<TArgs>,
 ): AnyRouteHandler<TArgs> {
   return async (request, ...rest) => {

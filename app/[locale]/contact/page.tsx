@@ -5,9 +5,17 @@ import { motion } from 'framer-motion';
 import { useLocale } from 'next-intl';
 import ContactCards from '@/components/ContactCards';
 import ContactForm from '@/components/ContactForm';
-import FAQ from '@/components/FAQ';
+import FAQ, { type FAQItemInput } from '@/components/sections/FAQ';
 import MapLazy from '@/components/MapLazy';
 import { FormSkeleton, Skeleton } from '@/components/ui/skeleton';
+
+type L = { az: string; en: string; ru: string };
+
+interface FaqData {
+  items: FAQItemInput[];
+  title?: Partial<L>;
+  subtitle?: Partial<L>;
+}
 
 const TAGLINE = "Layihəniz üçün 24 saat ərzində geri dönüş";
 const ADDRESS = "Bakı şəhəri, Nizami rayonu, Məhəmməd Hadi küçəsi, 123";
@@ -29,10 +37,12 @@ interface ContactConfig {
 export default function ContactPage() {
   const locale = useLocale();
   const [contactConfig, setContactConfig] = useState<ContactConfig | null>(null);
+  const [faqData, setFaqData] = useState<FaqData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchContactConfig();
+    fetchFaqData();
   }, []);
 
   const fetchContactConfig = async () => {
@@ -46,6 +56,18 @@ export default function ContactPage() {
       console.error('Failed to fetch contact config:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchFaqData = async () => {
+    try {
+      const res = await fetch('/api/faq');
+      if (res.ok) {
+        const data = await res.json();
+        setFaqData(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch FAQ data:', error);
     }
   };
 
@@ -187,20 +209,11 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <section className="section-padding">
-          <div className="container-custom">
-            <div className="max-w-4xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-                viewport={{ once: true }}
-              >
-                <FAQ />
-              </motion.div>
-            </div>
-          </div>
-        </section>
+        <FAQ
+          items={faqData?.items ?? []}
+          title={faqData?.title}
+          subtitle={faqData?.subtitle}
+        />
 
         <section className="section-padding bg-gray-50 dark:bg-gray-800">
           <div className="container-custom">

@@ -21,6 +21,7 @@ import { z, ZodError } from "zod";
 
 import { AuditAction } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
+import { sanitizeHtml } from "@/lib/utils/sanitize-html";
 import {
   caseStudyRepository,
   type CaseStudyMetricCreateWithoutCaseStudyId,
@@ -518,15 +519,15 @@ function mapCreateToPrisma(
     industryAz: body.industry?.az ?? null,
     industryEn: body.industry?.en ?? null,
     industryRu: body.industry?.ru ?? null,
-    challengeAz: body.challenge?.az ?? null,
-    challengeEn: body.challenge?.en ?? null,
-    challengeRu: body.challenge?.ru ?? null,
-    solutionAz: body.solution?.az ?? null,
-    solutionEn: body.solution?.en ?? null,
-    solutionRu: body.solution?.ru ?? null,
-    resultAz: body.result?.az ?? null,
-    resultEn: body.result?.en ?? null,
-    resultRu: body.result?.ru ?? null,
+    challengeAz: body.challenge?.az ? sanitizeHtml(body.challenge.az) : null,
+    challengeEn: body.challenge?.en ? sanitizeHtml(body.challenge.en) : null,
+    challengeRu: body.challenge?.ru ? sanitizeHtml(body.challenge.ru) : null,
+    solutionAz: body.solution?.az ? sanitizeHtml(body.solution.az) : null,
+    solutionEn: body.solution?.en ? sanitizeHtml(body.solution.en) : null,
+    solutionRu: body.solution?.ru ? sanitizeHtml(body.solution.ru) : null,
+    resultAz: body.result?.az ? sanitizeHtml(body.result.az) : null,
+    resultEn: body.result?.en ? sanitizeHtml(body.result.en) : null,
+    resultRu: body.result?.ru ? sanitizeHtml(body.result.ru) : null,
     coverImage: body.coverImage ?? null,
     galleryImages: body.galleryImages ?? [],
     duration: body.duration ?? null,
@@ -642,19 +643,19 @@ export async function updateCaseStudy(
     if (body.industry.ru !== undefined) data.industryRu = body.industry.ru;
   }
   if (body.challenge) {
-    if (body.challenge.az !== undefined) data.challengeAz = body.challenge.az;
-    if (body.challenge.en !== undefined) data.challengeEn = body.challenge.en;
-    if (body.challenge.ru !== undefined) data.challengeRu = body.challenge.ru;
+    if (body.challenge.az !== undefined) data.challengeAz = body.challenge.az ? sanitizeHtml(body.challenge.az) : null;
+    if (body.challenge.en !== undefined) data.challengeEn = body.challenge.en ? sanitizeHtml(body.challenge.en) : null;
+    if (body.challenge.ru !== undefined) data.challengeRu = body.challenge.ru ? sanitizeHtml(body.challenge.ru) : null;
   }
   if (body.solution) {
-    if (body.solution.az !== undefined) data.solutionAz = body.solution.az;
-    if (body.solution.en !== undefined) data.solutionEn = body.solution.en;
-    if (body.solution.ru !== undefined) data.solutionRu = body.solution.ru;
+    if (body.solution.az !== undefined) data.solutionAz = body.solution.az ? sanitizeHtml(body.solution.az) : null;
+    if (body.solution.en !== undefined) data.solutionEn = body.solution.en ? sanitizeHtml(body.solution.en) : null;
+    if (body.solution.ru !== undefined) data.solutionRu = body.solution.ru ? sanitizeHtml(body.solution.ru) : null;
   }
   if (body.result) {
-    if (body.result.az !== undefined) data.resultAz = body.result.az;
-    if (body.result.en !== undefined) data.resultEn = body.result.en;
-    if (body.result.ru !== undefined) data.resultRu = body.result.ru;
+    if (body.result.az !== undefined) data.resultAz = body.result.az ? sanitizeHtml(body.result.az) : null;
+    if (body.result.en !== undefined) data.resultEn = body.result.en ? sanitizeHtml(body.result.en) : null;
+    if (body.result.ru !== undefined) data.resultRu = body.result.ru ? sanitizeHtml(body.result.ru) : null;
   }
   if (body.coverImage !== undefined) data.coverImage = body.coverImage;
   if (body.galleryImages !== undefined) data.galleryImages = body.galleryImages;

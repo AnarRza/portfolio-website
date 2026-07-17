@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { prisma } from "@/lib/db/prisma";
 
 const PAGE_SIZE = 50;
@@ -40,4 +41,4 @@ async function handleGET(request: NextRequest) {
   return NextResponse.json({ rows, total, page, pageSize: PAGE_SIZE });
 }
 
-export const GET = requireAdmin(handleGET);
+export const GET = requireAdmin(requirePermission("audit", "read")(handleGET));

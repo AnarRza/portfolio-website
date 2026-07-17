@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strongPassword } from "./password.schema";
 
 const LOCALE = z.enum(["az", "en", "ru"]);
 
@@ -9,12 +10,6 @@ export const ForgotPasswordSchema = z.object({
 
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
 
-const strongPassword = z
-  .string()
-  .min(8, "Ən azı 8 simvol")
-  .max(128)
-  .regex(/[A-Z]/, "Ən azı bir böyük hərf")
-  .regex(/[0-9]/, "Ən azı bir rəqəm");
 
 export const ResetPasswordSchema = z
   .object({

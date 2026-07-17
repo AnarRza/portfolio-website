@@ -279,6 +279,42 @@ export async function getCaseStudiesResolved(): Promise<CaseStudiesFile> {
   return normalizeCaseStudiesDoc(v);
 }
 
+export async function getAboutHomeResolved(): Promise<{ hero?: any }> {
+  const heroVal = await cfg("about.hero");
+  return { hero: isRecord(heroVal) ? heroVal : undefined };
+}
+
+export async function getTimelineResolved(): Promise<any[]> {
+  const [timelineVal, educationVal] = await Promise.all([
+    cfg("about.timeline"),
+    cfg("about.education")
+  ]);
+  const timeline = Array.isArray(timelineVal) ? timelineVal.map((t, i) => ({ ...t, type: "work", id: `w${i}` })) : [];
+  const education = Array.isArray(educationVal) ? educationVal.map((e, i) => ({
+    ...e,
+    type: "education",
+    id: `e${i}`,
+    title: e.degree || e.title,
+    company: e.school || e.company
+  })) : [];
+  return [...timeline, ...education];
+}
+
+export async function getSkillsResolved(): Promise<any> {
+  const skillsVal = await cfg("skills.items");
+  return isRecord(skillsVal) ? skillsVal : { categories: [] };
+}
+
+export async function getSelectedWorksResolved(): Promise<any> {
+  const worksVal = await cfg("selected_works");
+  return isRecord(worksVal) ? worksVal : { projects: [], filters: [], settings: {} };
+}
+
+export async function getSocialFeedResolved(): Promise<any> {
+  const socialVal = await cfg("social.links");
+  return Array.isArray(socialVal) ? socialVal : [];
+}
+
 export async function getPublicMarketingBundle() {
   const [
     social_proof,

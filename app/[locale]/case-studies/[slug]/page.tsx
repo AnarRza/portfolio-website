@@ -36,6 +36,7 @@ import {
   type CaseStudyDetailPublic,
   type LocaleCode,
 } from "@/lib/services/case-study.service";
+import { sanitizeHtml } from "@/lib/utils/sanitize-html";
 
 export const dynamic = "force-dynamic";
 
@@ -270,14 +271,14 @@ export default async function CaseStudyDetailPage({
             <h2 className="mb-3 text-xl font-bold">{t("challenge")}</h2>
             <div
               className="prose prose-slate max-w-none dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: data.challengeHtml }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.challengeHtml) }}
             />
           </section>
           <section className="mb-12">
             <h2 className="mb-3 text-xl font-bold">{t("solution")}</h2>
             <div
               className="prose prose-slate max-w-none dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: data.solutionHtml }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.solutionHtml) }}
             />
           </section>
 
@@ -292,7 +293,7 @@ export default async function CaseStudyDetailPage({
             <h2 className="mb-3 text-xl font-bold">{t("result")}</h2>
             <div
               className="prose prose-slate max-w-none dark:prose-invert"
-              dangerouslySetInnerHTML={{ __html: data.resultHtml }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.resultHtml) }}
             />
           </section>
 

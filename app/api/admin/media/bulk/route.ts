@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { mediaBulkDeleteBodySchema } from "@/lib/validations/media.schema";
 import { mediaService } from "@/lib/services/media.service";
 
@@ -54,4 +55,4 @@ async function handleDELETE(request: NextRequest) {
   return NextResponse.json({ ok: true, deleted });
 }
 
-export const DELETE = requireAdmin(handleDELETE);
+export const DELETE = requireAdmin(requirePermission("media", "delete")(handleDELETE));

@@ -6,6 +6,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { BlogPost, Prisma } from "@prisma/client";
+import { revalidatePath } from "next/cache";
 
 import { AuditAction } from "@/lib/audit/actions";
 import { logAction } from "@/lib/audit/log";
@@ -26,6 +27,15 @@ export class DuplicateSlugError extends Error {
   constructor(public readonly slug: string) {
     super(`Slug already exists: ${slug}`);
     this.name = "DuplicateSlugError";
+  }
+}
+
+function revalidateBlogSurfaces(slug?: string): void {
+  for (const loc of ["az", "en", "ru"] as const) {
+    revalidatePath(`/${loc}/admin/blog`);
+    revalidatePath(`/${loc}/blog`);
+    if (slug) revalidatePath(`/${loc}/blog/${slug}`);
+    revalidatePath(`/${loc}`);
   }
 }
 
@@ -210,6 +220,7 @@ async function createPost(
   if (!full) {
     throw new Error("Failed to load created post");
   }
+  revalidateBlogSurfaces(created.slug);
   return full;
 }
 
@@ -284,6 +295,7 @@ async function updatePost(
   if (!full) {
     throw new Error("NOT_FOUND");
   }
+  revalidateBlogSurfaces(parsed.slug);
   return full;
 }
 
@@ -302,6 +314,7 @@ async function deletePost(
     undefined,
     ip,
   );
+  revalidateBlogSurfaces(before?.slug);
   return removed;
 }
 
@@ -344,6 +357,7 @@ async function bulkSetPublished(
       ip,
     );
   }
+  revalidateBlogSurfaces();
 }
 
 async function bulkDelete(
@@ -476,6 +490,7 @@ async function togglePublishPost(
   if (!full) {
     throw new Error("NOT_FOUND");
   }
+  revalidateBlogSurfaces(post.slug);
   return full;
 }
 

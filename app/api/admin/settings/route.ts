@@ -8,7 +8,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { getSession } from "@/lib/auth/session";
 import { configService } from "@/lib/services/config.service";
 
-const VALID_SECTIONS = ["colors", "texts"] as const;
+const VALID_SECTIONS = ["colors", "texts", "fonts"] as const;
 
 type BrandSection = (typeof VALID_SECTIONS)[number];
 

@@ -87,10 +87,9 @@ const COPY: Record<
   },
 };
 
-export default function Contact() {
+export default function Contact({ data: cfg }: { data: ContactCfg | null }) {
   const locale = useLocale();
   const t = COPY[locale] ?? COPY.az;
-  const [cfg, setCfg] = useState<ContactCfg | null>(null);
   const [formStart] = useState(() => Date.now().toString());
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,15 +97,6 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
   const [errMsg, setErrMsg] = useState("");
-
-  useEffect(() => {
-    fetch("/api/contact-config")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: ContactCfg | null) => {
-        if (d) setCfg(d);
-      })
-      .catch(() => {});
-  }, []);
 
   const emailVal = cfg?.contactInfo?.email ?? "";
   const phoneVal = cfg?.contactInfo?.phone ?? "";

@@ -93,7 +93,11 @@ export default function AdminFAQPage() {
       const res = await fetch('/api/admin/faq');
       if (res.ok) {
         const data = await res.json();
-        setFaqData(data);
+        setFaqData({
+          title: data?.title?.az ? data.title : defaultFAQConfig.title,
+          items: Array.isArray(data?.items) ? data.items : [],
+          appearance: data?.appearance?.titleFont ? data.appearance : defaultFAQConfig.appearance,
+        });
       }
     } catch (error) {
       console.error('Failed to fetch FAQ config:', error);

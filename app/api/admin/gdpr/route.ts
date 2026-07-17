@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { getSession } from "@/lib/auth/session";
 import { gdprService } from "@/lib/services/gdpr.service";
 import { GdprConfigPatchSchema } from "@/lib/validations/gdpr.schema";
@@ -53,5 +54,5 @@ async function handlePATCH(request: NextRequest) {
   }
 }
 
-export const GET = requireAdmin(handleGET);
+export const GET = requireAdmin(requirePermission("settings", "read")(handleGET));
 export const PATCH = requireAdmin(handlePATCH);

@@ -1,44 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import fs from "fs";
-import path from "path";
 import { verifyAdmin } from "@/lib/admin/auth";
+import { hasPermission } from "@/lib/auth/permissions";
+import { getSession } from "@/lib/auth/session";
 import { configService } from "@/lib/services/config.service";
-
-const heroDataPath = path.join(process.cwd(), "data", "hero-data.json");
-
-function deepMerge(
-  base: Record<string, unknown>,
-  patch: Record<string, unknown>,
-): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...base };
-  for (const key of Object.keys(patch)) {
-    const pv = patch[key];
-    const bv = out[key];
-    if (
-      pv !== null &&
-      typeof pv === "object" &&
-      !Array.isArray(pv) &&
-      bv !== null &&
-      typeof bv === "object" &&
-      !Array.isArray(bv)
-    ) {
-      out[key] = deepMerge(bv as Record<string, unknown>, pv as Record<string, unknown>);
-    } else if (pv !== undefined) {
-      out[key] = pv;
-    }
-  }
-  return out;
-}
-
-function readFileDefaults(): Record<string, unknown> {
-  try {
-    const raw = fs.readFileSync(heroDataPath, "utf8");
-    return JSON.parse(raw) as Record<string, unknown>;
-  } catch {
-    return {};
-  }
-}
 
 function socialToAdminArray(sm: unknown): Record<string, unknown>[] {
   if (Array.isArray(sm)) return sm as Record<string, unknown>[];
@@ -86,8 +51,24 @@ export async function GET(request: NextRequest) {
     }
 
     const fromDb = await configService.getHeroDocumentJson();
-    const fileDefaults = readFileDefaults();
-    const merged = deepMerge(fileDefaults, fromDb) as Record<string, unknown>;
+    
+    // Set default structure if DB is completely empty for Hero
+    const merged = Object.keys(fromDb).length > 0 ? { ...fromDb } : {
+      profile: {
+        name: "Developer Name",
+        title: { az: "Full-Stack Geliştirici", en: "Full-Stack Developer", ru: "Full-Stack Разработчик" },
+        bio: { az: "Qısa məlumat", en: "Short bio", ru: "Краткая биография" },
+        avatar: "",
+        image: ""
+      },
+      content: {
+        location: { az: "Bakı, Azərbaycan", en: "Baku, Azerbaijan", ru: "Баку, Азербайджан" },
+        experience: { years: "5+", label: { az: "İl Təcrübə", en: "Years Experience", ru: "Лет Опыта" } },
+        projects: { count: "50+", label: { az: "Tamamlanmış Layihə", en: "Completed Projects", ru: "Завершенных Проектов" } }
+      },
+      socialMedia: {},
+      appearance: {}
+    };
 
     merged.socialMedia = socialToAdminArray(merged.socialMedia);
 
@@ -115,6 +96,10 @@ export async function POST(request: NextRequest) {
     const isAdmin = await verifyAdmin(request);
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const session = await getSession(request);
+    if (!session?.role || !hasPermission(session.role, "site", "update")) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = (await request.json()) as Record<string, unknown>;
@@ -146,12 +131,6 @@ export async function POST(request: NextRequest) {
     }
 
     await configService.saveHeroDocumentFromAdmin(normalized);
-
-    try {
-      fs.writeFileSync(heroDataPath, JSON.stringify(normalized, null, 2));
-    } catch (e) {
-      console.warn("Could not write hero-data.json backup:", e);
-    }
 
     for (const loc of ["az", "en", "ru"] as const) {
       revalidatePath(`/${loc}`);

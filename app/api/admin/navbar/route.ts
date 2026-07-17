@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { navFooterService } from "@/lib/services/nav-footer.service";
 
 export const runtime = "nodejs";
@@ -48,5 +49,5 @@ async function handlePATCH(request: NextRequest) {
   }
 }
 
-export const GET = requireAdmin(handleGET);
+export const GET = requireAdmin(requirePermission("site", "read")(handleGET));
 export const PATCH = requireAdmin(handlePATCH);

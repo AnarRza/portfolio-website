@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
-
-const CONFIG_PATH = path.join(process.cwd(), 'data', 'site-config.json');
+import { configService } from '@/lib/services/config.service';
 
 export async function GET(req: NextRequest) {
   try {
-    const fileContents = await fs.readFile(CONFIG_PATH, 'utf8');
-    const config = JSON.parse(fileContents);
+    const config = await configService.getSiteConfig();
     
     return NextResponse.json(config.analytics || {
       enabled: true,

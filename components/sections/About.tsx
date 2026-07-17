@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useLocale } from "next-intl";
 
 type Localized = { az: string; en: string; ru: string };
 
-interface AboutPayload {
+export interface AboutPayload {
   hero?: {
     title?: Localized;
     subtitle?: Localized;
@@ -21,22 +21,8 @@ const DESCRIPTION_FALLBACK: Record<string, string> = {
   ru: "Специализируюсь на маркетинговой стратегии, развитии бренда и измеримых результатах.",
 };
 
-export default function About() {
+export default function About({ data }: { data: AboutPayload | null }) {
   const locale = useLocale() as keyof Localized;
-  const [data, setData] = useState<AboutPayload | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/about")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json: AboutPayload | null) => {
-        if (!cancelled && json) setData(json);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const hero = data?.hero;
   const title = hero?.title?.[locale] ?? "";
@@ -59,12 +45,8 @@ export default function About() {
             {description}
           </p>
         ) : null}
-        {!data ? (
-          <p className="text-gray-500 dark:text-gray-400">
-            About content is loading or not configured yet.
-          </p>
-        ) : null}
       </div>
     </section>
   );
 }
+

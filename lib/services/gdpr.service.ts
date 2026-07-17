@@ -24,6 +24,7 @@ import { gdprRepository, type ConsentStatsRow } from "@/lib/repositories/gdpr.re
 import type { PublicGdprBannerDto, GdprBannerPosition } from "@/lib/types/gdpr-public";
 import type { ConsentPostBody, ConsentLogFilterInput, GdprConfigPatchInput } from "@/lib/validations/gdpr.schema";
 import { bannerPositionSchema } from "@/lib/validations/gdpr.schema";
+import { sanitizeHtml } from "@/lib/utils/sanitize-html";
 
 function serializeRow<T extends object>(row: T): unknown {
   return JSON.parse(JSON.stringify(row)) as unknown;
@@ -64,12 +65,12 @@ function toPrismaUpdate(patch: GdprConfigPatchInput): Prisma.GdprConfigUpdateInp
   if (patch.marketingDescAz !== undefined) u.marketingDescAz = patch.marketingDescAz;
   if (patch.marketingDescEn !== undefined) u.marketingDescEn = patch.marketingDescEn;
   if (patch.marketingDescRu !== undefined) u.marketingDescRu = patch.marketingDescRu;
-  if (patch.cookiePolicyAz !== undefined) u.cookiePolicyAz = patch.cookiePolicyAz;
-  if (patch.cookiePolicyEn !== undefined) u.cookiePolicyEn = patch.cookiePolicyEn;
-  if (patch.cookiePolicyRu !== undefined) u.cookiePolicyRu = patch.cookiePolicyRu;
-  if (patch.privacyPolicyAz !== undefined) u.privacyPolicyAz = patch.privacyPolicyAz;
-  if (patch.privacyPolicyEn !== undefined) u.privacyPolicyEn = patch.privacyPolicyEn;
-  if (patch.privacyPolicyRu !== undefined) u.privacyPolicyRu = patch.privacyPolicyRu;
+  if (patch.cookiePolicyAz !== undefined) u.cookiePolicyAz = patch.cookiePolicyAz ? sanitizeHtml(patch.cookiePolicyAz) : "";
+  if (patch.cookiePolicyEn !== undefined) u.cookiePolicyEn = patch.cookiePolicyEn ? sanitizeHtml(patch.cookiePolicyEn) : null;
+  if (patch.cookiePolicyRu !== undefined) u.cookiePolicyRu = patch.cookiePolicyRu ? sanitizeHtml(patch.cookiePolicyRu) : null;
+  if (patch.privacyPolicyAz !== undefined) u.privacyPolicyAz = patch.privacyPolicyAz ? sanitizeHtml(patch.privacyPolicyAz) : "";
+  if (patch.privacyPolicyEn !== undefined) u.privacyPolicyEn = patch.privacyPolicyEn ? sanitizeHtml(patch.privacyPolicyEn) : null;
+  if (patch.privacyPolicyRu !== undefined) u.privacyPolicyRu = patch.privacyPolicyRu ? sanitizeHtml(patch.privacyPolicyRu) : null;
   return u;
 }
 

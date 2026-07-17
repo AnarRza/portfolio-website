@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { newsletterService } from "@/lib/services/newsletter.service";
 import { SubscriberBulkSchema } from "@/lib/validations/newsletter.schema";
 
@@ -52,4 +53,4 @@ async function handlePOST(request: NextRequest) {
   return NextResponse.json({ ok: true, ...result });
 }
 
-export const POST = requireAdmin(handlePOST);
+export const POST = requireAdmin(requirePermission("newsletter", "update")(handlePOST));

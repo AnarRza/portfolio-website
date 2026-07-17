@@ -18,6 +18,7 @@ import type { Locale } from "@/i18n";
 import { locales } from "@/i18n";
 import { absoluteUrl } from "@/lib/seo/site-url";
 import { gdprService } from "@/lib/services/gdpr.service";
+import { sanitizeHtml } from "@/lib/utils/sanitize-html";
 
 export const dynamic = "force-dynamic";
 
@@ -102,7 +103,7 @@ export default async function PrivacyPolicyPage({
       <div
         className="prose prose-slate mt-8 max-w-none dark:prose-invert prose-headings:scroll-mt-24"
         // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: safeHtml }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(safeHtml) }}
       />
     </div>
   );

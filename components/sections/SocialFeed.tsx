@@ -28,16 +28,8 @@ const platformColors: Record<string, string> = {
   facebook: "hover:text-blue-700",
 };
 
-export default function SocialFeed() {
+export default function SocialFeed({ data }: { data: SocialFeedData | null }) {
   const locale = useLocale();
-  const [data, setData] = useState<SocialFeedData | null>(null);
-
-  useEffect(() => {
-    fetch("/api/social")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: SocialFeedData | null) => { if (d) setData(d); })
-      .catch(() => {});
-  }, []);
 
   const links = data?.links?.filter((l) => l.enabled).sort((a, b) => a.order - b.order) ?? [];
 

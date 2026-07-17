@@ -1,16 +1,33 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { NextResponse } from "next/server";
 
-const FAQ_DATA_PATH = path.join(process.cwd(), 'data', 'faq-data.json');
+import {
+  DEFAULT_FAQ_ITEMS,
+  DEFAULT_FAQ_SUBTITLE,
+  DEFAULT_FAQ_TITLE,
+} from "@/lib/marketing/default-home-data";
+import { configService } from "@/lib/services/config.service";
 
-export async function GET(req: NextRequest) {
+export const dynamic = "force-dynamic";
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+export async function GET() {
   try {
-    const fileContents = await fs.readFile(FAQ_DATA_PATH, 'utf8');
-    const faqData = JSON.parse(fileContents);
-    return NextResponse.json(faqData);
+    const [itemsRaw, titleRaw, subtitleRaw] = await Promise.all([
+      configService.getConfigValue("faq.items"),
+      configService.getConfigValue("faq.title"),
+      configService.getConfigValue("faq.subtitle"),
+    ]);
+
+    const items = Array.isArray(itemsRaw) ? itemsRaw : DEFAULT_FAQ_ITEMS;
+    const title = isPlainObject(titleRaw) ? titleRaw : DEFAULT_FAQ_TITLE;
+    const subtitle = isPlainObject(subtitleRaw) ? subtitleRaw : DEFAULT_FAQ_SUBTITLE;
+
+    return NextResponse.json({ items, title, subtitle });
   } catch (error) {
-    console.error('Error reading FAQ data:', error);
-    return NextResponse.json({ message: 'Failed to load FAQ data' }, { status: 500 });
+    console.error("FAQ read error:", error);
+    return NextResponse.json({ message: "Failed to load FAQ" }, { status: 500 });
   }
 }

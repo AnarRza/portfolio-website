@@ -112,13 +112,15 @@ async function incrementViewCount(id: string): Promise<void> {
 }
 
 async function ensureTagNames(names: string[]): Promise<void> {
-  for (const name of names) {
-    await prisma.tag.upsert({
-      where: { name },
-      create: { name },
-      update: {},
-    });
-  }
+  await Promise.all(
+    names.map((name) =>
+      prisma.tag.upsert({
+        where: { name },
+        create: { name },
+        update: {},
+      })
+    )
+  );
 }
 
 export const blogRepository = {

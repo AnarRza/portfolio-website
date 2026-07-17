@@ -639,6 +639,14 @@ export default function AdminMarketingPage() {
                   <label className="block text-sm font-medium mb-2">Measurement ID</label>
                   <input
                     type="text"
+                    value={config.googleAnalytics?.measurementId || ''}
+                    onChange={(e) => setConfig({
+                      ...config,
+                      googleAnalytics: {
+                        ...(config.googleAnalytics || {}),
+                        measurementId: e.target.value
+                      }
+                    })}
                     placeholder="G-XXXXXXXXXX"
                     className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   />

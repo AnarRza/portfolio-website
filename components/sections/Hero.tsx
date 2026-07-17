@@ -294,7 +294,7 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
   return (
     <section
       id="hero"
-      className="hero-split relative isolate flex min-h-[100vh] flex-col overflow-hidden px-4 pb-28 pt-24 md:pb-32 md:pt-28 lg:pt-32"
+      className="hero-split relative isolate flex min-h-[100vh] flex-col overflow-hidden px-4 pb-28 pt-28 md:pb-32 md:pt-32 lg:pt-36"
       aria-labelledby="hero-heading"
     >
       <div className="hero-split__blobs" aria-hidden>

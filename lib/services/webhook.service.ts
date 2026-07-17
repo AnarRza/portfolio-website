@@ -28,7 +28,10 @@ function fieldSecret(): string {
   try {
     return getEnv().SESSION_SECRET;
   } catch {
-    return process.env.SESSION_SECRET ?? "0".repeat(32);
+    if (!process.env.SESSION_SECRET) {
+      throw new Error("SESSION_SECRET is required but missing");
+    }
+    return process.env.SESSION_SECRET;
   }
 }
 

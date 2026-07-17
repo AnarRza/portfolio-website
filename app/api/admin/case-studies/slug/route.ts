@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { caseStudyService } from "@/lib/services/case-study.service";
 
 export const runtime = "nodejs";
@@ -39,4 +40,4 @@ async function handlePOST(request: NextRequest) {
   }
 }
 
-export const POST = requireAdmin(handlePOST);
+export const POST = requireAdmin(requirePermission("case-studies", "create")(handlePOST));

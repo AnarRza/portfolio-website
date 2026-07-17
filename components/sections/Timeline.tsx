@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 
 type L = { az: string; en: string; ru: string };
 
-interface TimelineItem {
-  id: number; year: string; title: L; company: L; description: L;
+export interface TimelineItem {
+  id: string; year: string; title: L; company: L; description?: L; desc?: L;
   type: "work" | "education" | "achievement";
-  enabled: boolean; order: number;
+  enabled?: boolean; order?: number;
 }
 
-interface TimelineData {
+export interface TimelineData {
   title?: L; items?: TimelineItem[];
 }
 
@@ -26,18 +25,10 @@ const typeColors: Record<string, string> = {
   achievement: "bg-purple-500",
 };
 
-export default function Timeline() {
+export default function Timeline({ data }: { data: TimelineData | null }) {
   const locale = useLocale();
-  const [data, setData] = useState<TimelineData | null>(null);
 
-  useEffect(() => {
-    fetch("/api/timeline")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: TimelineData | null) => { if (d) setData(d); })
-      .catch(() => {});
-  }, []);
-
-  const items = data?.items?.filter((i) => i.enabled).sort((a, b) => a.order - b.order) ?? [];
+  const items = data?.items?.filter((i) => i.enabled !== false).sort((a, b) => (a.order || 0) - (b.order || 0)) ?? [];
 
   if (!data || items.length === 0) return null;
 
@@ -63,14 +54,16 @@ export default function Timeline() {
                     </h3>
                     <span className="text-sm text-primary font-medium flex-shrink-0">{item.year}</span>
                   </div>
-                  {item.company && (
+                  {item.company && loc(item.company, locale) && (
                     <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
                       {loc(item.company, locale)}
                     </p>
                   )}
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                    {loc(item.description, locale)}
-                  </p>
+                  {(item.description || item.desc) && (
+                    <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                      {loc(item.description || item.desc, locale)}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

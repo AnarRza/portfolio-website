@@ -4,9 +4,29 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from "next";
-import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Playfair_Display,
+  Merriweather,
+  Space_Grotesk,
+  Poppins,
+  Montserrat,
+  Inter,
+  DM_Sans,
+  Manrope,
+  Work_Sans,
+  Nunito_Sans,
+} from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
+import {
+  HEADING_FONTS,
+  BODY_FONTS,
+  DEFAULT_FONTS,
+  findFontOption,
+  type FontSelection,
+} from "@/lib/design/fonts";
 import Header from "@/components/layout/Header";
 import { configService } from "@/lib/services/config.service";
 import { navFooterService } from "@/lib/services/nav-footer.service";
@@ -39,22 +59,35 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import ToastProvider from '@/components/ToastProvider';
 import { ConsentProvider } from "@/lib/context/consent.context";
 import { gdprService } from "@/lib/services/gdpr.service";
-function generateBrandCss(colors: Record<string, string> | null): string {
-  if (!colors) return "";
-  const entries = Object.entries(colors);
-  if (entries.length === 0) return "";
-  
-  const light = entries
+function generateBrandCss(
+  colors: Record<string, string> | null,
+  fonts: FontSelection | null,
+): string {
+  const colorEntries = colors ? Object.entries(colors) : [];
+  const light = colorEntries
     .map(([key, value]) => `--color-${key.replace(/_/g, "-")}: ${value};`)
     .join("\n    ");
-  
+
+  const selection = fonts ?? DEFAULT_FONTS;
+  const heading = findFontOption(HEADING_FONTS, selection.heading);
+  const body = findFontOption(BODY_FONTS, selection.body);
+  const fontVars = [
+    `--font-heading: var(${heading.cssVar}), ${heading.fallback};`,
+    `--font-body: var(${body.cssVar}), ${body.fallback};`,
+  ].join("\n    ");
+
+  if (!light && !fontVars) return "";
+
   return `
     :root {
       ${light}
+      ${fontVars}
     }
   `;
 }
 
+// Instrument Serif is also the "instrument-serif" heading option; kept as its own
+// const since --font-display feeds other legacy CSS beyond the heading/body swap.
 const instrumentSerif = Instrument_Serif({
   weight: "400",
   subsets: ["latin"],
@@ -66,6 +99,84 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 });
+
+// Admin-selectable heading/body fonts (app/[locale]/admin/settings "Şriftlər" tab).
+// Every catalogue entry is preloaded here so switching the DB selection never
+// requires a rebuild — see HEADING_FONTS/BODY_FONTS in lib/design/fonts.ts.
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair-display",
+  display: "swap",
+});
+
+const merriweather = Merriweather({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-merriweather",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  weight: ["400", "600"],
+  subsets: ["latin"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const workSans = Work_Sans({
+  subsets: ["latin"],
+  variable: "--font-work-sans",
+  display: "swap",
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ["latin"],
+  variable: "--font-nunito-sans",
+  display: "swap",
+});
+
+const selectableFontVariables = [
+  playfairDisplay.variable,
+  merriweather.variable,
+  spaceGrotesk.variable,
+  poppins.variable,
+  montserrat.variable,
+  inter.variable,
+  dmSans.variable,
+  manrope.variable,
+  workSans.variable,
+  nunitoSans.variable,
+].join(" ");
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -148,10 +259,11 @@ export default async function LocaleLayout({
   // Required with generateStaticParams so requestLocale / getMessages don't stall (next-intl)
   setRequestLocale(locale);
 
-  const [messages, navbar, brandColors, gdprPublic] = await Promise.all([
+  const [messages, navbar, brandColors, brandFonts, gdprPublic] = await Promise.all([
     getMessages(),
     navFooterService.getNavbarForPublicAsync(locale),
     configService.getConfigValue("brand.colors"),
+    configService.getConfigValue("brand.fonts"),
     gdprService.getGdprConfigForPublic(locale),
   ]);
 
@@ -171,18 +283,19 @@ export default async function LocaleLayout({
         content={(brandColors as Record<string, string> | null)?.primary ?? "#0f172a"}
       />
 
-      {brandColors ? (
-        <style
-          dangerouslySetInnerHTML={{
-            __html: generateBrandCss(brandColors as Record<string, string>),
-          }}
-        />
-      ) : null}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: generateBrandCss(
+            brandColors as Record<string, string> | null,
+            brandFonts as FontSelection | null,
+          ),
+        }}
+      />
 
       <script src="/register-sw.js" defer />
 
       <div
-        className={`${GeistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${GeistSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${selectableFontVariables} font-sans antialiased`}
       >
         <ThemeProvider
           attribute="class"

@@ -44,7 +44,7 @@ const ANNOUNCEMENT_H = 44;
 
 function resolveNavHref(href: string): string {
   if (/^https?:\/\//i.test(href)) return href;
-  if (href.startsWith("#")) return href;
+  if (href.startsWith("#")) return `/${href}`;
   return href.startsWith("/") ? href : `/${href}`;
 }
 
@@ -92,7 +92,7 @@ function CtaClasses(opts: {
   }
   return cn(
     base,
-    "border border-white/40 bg-transparent text-white hover:bg-white hover:text-slate-900",
+    "border-transparent bg-[var(--ds-color-accent)] text-[var(--ds-color-accent-fg)] hover:opacity-90 shadow-lg shadow-[var(--ds-color-accent)]/20"
   );
 }
 
@@ -198,7 +198,7 @@ export default function Header({
 
   const headerSurfaceClass = cn(
     "left-0 right-0 z-50 w-full border-b transition-[background-color,border-color,backdrop-filter,box-shadow] duration-[400ms]",
-    navbar.isSticky ? "fixed" : "relative",
+    navbar.isSticky ? "fixed" : allowTransparentHome ? "absolute" : "relative",
     innerPage &&
       "border-[#E2E8F0] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950",
     homeTop && "border-transparent bg-transparent shadow-none",
@@ -427,7 +427,7 @@ export default function Header({
         </div>
       </header>
 
-      {navbar.isSticky ? (
+      {navbar.isSticky && !allowTransparentHome ? (
         <div
           className="shrink-0"
           style={{
@@ -435,8 +435,6 @@ export default function Header({
           }}
           aria-hidden
         />
-      ) : showAnnouncement ? (
-        <div className="h-0" aria-hidden />
       ) : null}
 
       <div

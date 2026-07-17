@@ -77,22 +77,12 @@ function clampChars(s: string, max: number): string {
   return `${t.slice(0, max - 1).trim()}…`;
 }
 
-export default function Skills() {
+export default function Skills({ data }: { data: SkillsData | null }) {
   const locale = useLocale();
-  const [data, setData] = useState<SkillsData | null>(null);
   const { ref: revealRef, isVisible: revealVisible } = useScrollReveal<HTMLDivElement>({
     threshold: 0.12,
     rootMargin: "0px 0px -8% 0px",
   });
-
-  useEffect(() => {
-    fetch("/api/skills")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: SkillsData | null) => {
-        if (d) setData(d);
-      })
-      .catch(() => {});
-  }, []);
 
   const skills =
     data?.skills?.filter((s) => s.enabled).sort((a, b) => a.order - b.order) ??

@@ -20,16 +20,8 @@ function loc(obj: L | undefined, locale: string): string {
   return obj[locale as keyof L] ?? obj.az ?? "";
 }
 
-export default function SelectedWorks() {
+export default function SelectedWorks({ data }: { data: SelectedWorksData | null }) {
   const locale = useLocale();
-  const [data, setData] = useState<SelectedWorksData | null>(null);
-
-  useEffect(() => {
-    fetch("/api/selected-works")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: SelectedWorksData | null) => { if (d) setData(d); })
-      .catch(() => {});
-  }, []);
 
   const projects = data?.projects?.filter((p) => p.enabled).sort((a, b) => a.order - b.order) ?? [];
 

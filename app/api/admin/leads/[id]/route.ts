@@ -15,6 +15,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { contactService } from "@/lib/services/contact.service";
 import { leadPatchBodySchema } from "@/lib/validations/lead.schema";
 
@@ -113,6 +114,6 @@ async function handleDELETE(request: NextRequest, context: RouteCtx) {
   return NextResponse.json({ ok: true });
 }
 
-export const GET = requireAdmin(handleGET);
-export const PATCH = requireAdmin(handlePATCH);
-export const DELETE = requireAdmin(handleDELETE);
+export const GET = requireAdmin(requirePermission("leads", "read")(handleGET));
+export const PATCH = requireAdmin(requirePermission("leads", "update")(handlePATCH));
+export const DELETE = requireAdmin(requirePermission("leads", "delete")(handleDELETE));

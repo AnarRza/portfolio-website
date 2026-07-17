@@ -1,36 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
-
-const CONSULTATIONS_PATH = path.join(process.cwd(), 'data', 'consultations.json');
-
-interface Consultation {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  company?: string;
-  projectType: string;
-  budget: string;
-  message: string;
-  preferredDate?: string;
-  preferredTime?: string;
-  submittedAt: string;
-  status: 'pending' | 'contacted' | 'scheduled' | 'completed';
-}
-
-async function readConsultations(): Promise<Consultation[]> {
-  try {
-    const fileContents = await fs.readFile(CONSULTATIONS_PATH, 'utf8');
-    return JSON.parse(fileContents);
-  } catch (error) {
-    return [];
-  }
-}
-
-async function writeConsultations(consultations: Consultation[]): Promise<void> {
-  await fs.writeFile(CONSULTATIONS_PATH, JSON.stringify(consultations, null, 2), 'utf8');
-}
+import { prisma } from '@/lib/db/prisma';
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,27 +21,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const consultations = await readConsultations();
+    const enhancedMessage = `
+Consultation Request:
+Company: ${company || 'N/A'}
+Project Type: ${projectType}
+Budget: ${budget}
+Preferred Date: ${preferredDate || 'N/A'}
+Preferred Time: ${preferredTime || 'N/A'}
 
-    const newConsultation: Consultation = {
-      id: Date.now().toString(),
-      name,
-      email,
-      phone,
-      company: company || '',
-      projectType,
-      budget,
-      message: message || '',
-      preferredDate: preferredDate || '',
-      preferredTime: preferredTime || '',
-      submittedAt: new Date().toISOString(),
-      status: 'pending'
-    };
+Message:
+${message || 'No additional message'}
+    `.trim();
 
-    consultations.push(newConsultation);
-    await writeConsultations(consultations);
-
-    console.log('📅 New consultation request:', newConsultation);
+    await prisma.contactSubmission.create({
+      data: {
+        name,
+        email,
+        phone: phone || '',
+        message: enhancedMessage,
+        source: 'Consultation Form',
+        status: 'NEW',
+        priority: 'high'
+      }
+    });
 
     return NextResponse.json({
       message: 'Consultation request submitted successfully',

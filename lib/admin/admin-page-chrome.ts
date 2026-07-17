@@ -371,13 +371,6 @@ export function resolveAdminChrome(
     };
   }
 
-  if (a === "slider") {
-    return {
-      breadcrumbs: [base, { label: "Slider", href: href(["slider"]) }],
-      preview: { path: "/" },
-    };
-  }
-
   if (a === "login" && b === "2fa") {
     return null;
   }

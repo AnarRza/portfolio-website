@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { notifySubscribers } from "@/lib/email";
 import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import { getSiteUrl } from "@/lib/seo/site-url";
@@ -147,5 +148,5 @@ async function handlePATCH(request: NextRequest) {
 }
 
 export const GET = requireAdmin(handleGET);
-export const POST = requireAdmin(handlePOST);
+export const POST = requireAdmin(requirePermission("blog", "create")(handlePOST));
 export const PATCH = requireAdmin(handlePATCH);

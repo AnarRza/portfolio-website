@@ -30,19 +30,4 @@ export async function GET(request: NextRequest) {
   );
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
 
-    const filePath = path.join(process.cwd(), 'data', 'hero-data.json');
-    await fs.writeFile(filePath, JSON.stringify(body, null, 2));
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Failed to save hero data:', error);
-    return NextResponse.json(
-      { error: 'Failed to save hero data' },
-      { status: 500 }
-    );
-  }
-}

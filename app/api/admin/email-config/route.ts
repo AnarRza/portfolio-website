@@ -1,22 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
 import { verifyAdmin } from '@/lib/admin/auth';
+import { configService } from '@/lib/services/config.service';
+import { getSession } from '@/lib/auth/session';
 
-const EMAIL_CONFIG_PATH = path.join(process.cwd(), 'data', 'email-config.json');
-
-async function readEmailConfig() {
-  try {
-    const fileContents = await fs.readFile(EMAIL_CONFIG_PATH, 'utf8');
-    return JSON.parse(fileContents);
-  } catch (error) {
-    console.error('Error reading email config:', error);
-    return null;
-  }
-}
-
-async function writeEmailConfig(config: any) {
-  await fs.writeFile(EMAIL_CONFIG_PATH, JSON.stringify(config, null, 2), 'utf8');
+function adminClientIp(req: NextRequest): string | undefined {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
 }
 
 export async function GET(req: NextRequest) {
@@ -25,7 +13,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const config = await readEmailConfig();
+    const config = await configService.getConfigValue("email.config") as any || {};
 
     if (config && config.smtp) {
       config.smtp.password = config.smtp.password ? '********' : '';
@@ -45,11 +33,11 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { action, ...configData } = body;
+    const session = await getSession(req);
 
     if (action === 'test') {
-      
       const { sendEmail } = require('@/lib/email');
-      const config = await readEmailConfig();
+      const config = await configService.getConfigValue("email.config") as any || {};
       
       const testResult = await sendEmail({
         to: config.testEmail || 'test@example.com',
@@ -63,13 +51,18 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const currentConfig = await readEmailConfig();
+    const currentConfig = await configService.getConfigValue("email.config") as any || {};
     if (configData.smtp && configData.smtp.password === '********') {
-      
-      configData.smtp.password = currentConfig.smtp.password;
+      configData.smtp.password = currentConfig?.smtp?.password || '';
     }
 
-    await writeEmailConfig(configData);
+    await configService.updateConfig(
+      "email.config", 
+      configData, 
+      session?.adminId || "unknown", 
+      adminClientIp(req),
+      { group: "settings", label: "Email Config", type: "json" }
+    );
     return NextResponse.json({ message: 'Email config updated successfully' });
 
   } catch (error) {

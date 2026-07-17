@@ -21,14 +21,14 @@ import {
 } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
 
-type AnyRouteHandler<TArgs extends unknown[]> = (
+type AnyRouteHandler<TArgs extends any[]> = (
   request: NextRequest,
   ...args: TArgs
-) => Promise<Response>;
+) => Promise<any>;
 
 export { getSessionUser } from "@/lib/auth/session";
 
-export function requirePermission<TArgs extends unknown[]>(
+export function requirePermission<TArgs extends any[]>(
   resource: Resource,
   action: Action,
 ): (handler: AnyRouteHandler<TArgs>) => AnyRouteHandler<TArgs> {
@@ -46,7 +46,7 @@ export function requirePermission<TArgs extends unknown[]>(
   };
 }
 
-export function requireRole<TArgs extends unknown[]>(
+export function requireRole<TArgs extends any[]>(
   ...allowed: AdminRole[]
 ): (handler: AnyRouteHandler<TArgs>) => AnyRouteHandler<TArgs> {
   const set = new Set<AdminRole>(allowed);

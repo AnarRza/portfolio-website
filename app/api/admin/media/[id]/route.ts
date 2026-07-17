@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import {
   mediaService,
   MediaValidationError,
@@ -96,6 +97,6 @@ async function handleDELETE(
   }
 }
 
-export const GET = requireAdmin(handleGET);
+export const GET = requireAdmin(requirePermission("media", "read")(handleGET));
 export const PATCH = requireAdmin(handlePATCH);
-export const DELETE = requireAdmin(handleDELETE);
+export const DELETE = requireAdmin(requirePermission("media", "delete")(handleDELETE));

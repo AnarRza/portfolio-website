@@ -110,7 +110,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const res = await fetch(`/api/admin/nav-context?locale=${locale}`, {
         credentials: "include",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/${locale}/admin/login`;
+        }
+        return;
+      }
       const j = (await res.json()) as {
         data?: {
           items?: AdminNavItemDto[];
@@ -138,7 +143,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const res = await fetch("/api/admin/testimonials/stats", {
         credentials: "include",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/${locale}/admin/login`;
+        }
+        return;
+      }
       const j = (await res.json()) as { pending?: number };
       if (!cancelled && typeof j.pending === "number") {
         setPendingTestimonials(j.pending);
@@ -155,7 +165,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const res = await fetch("/api/admin/case-studies/stats", {
         credentials: "include",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/${locale}/admin/login`;
+        }
+        return;
+      }
       const j = (await res.json()) as { draft?: number };
       if (!cancelled && typeof j.draft === "number") {
         setDraftCaseStudies(j.draft);
@@ -172,7 +187,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const res = await fetch("/api/admin/newsletter/subscribers/stats", {
         credentials: "include",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/${locale}/admin/login`;
+        }
+        return;
+      }
       const j = (await res.json()) as { pending?: number };
       if (!cancelled && typeof j.pending === "number") {
         setPendingNewsletter(j.pending);

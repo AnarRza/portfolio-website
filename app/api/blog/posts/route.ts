@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import { blogService, DuplicateSlugError } from "@/lib/services/blog.service";
 
@@ -180,7 +181,7 @@ async function handleDELETE(request: NextRequest) {
   }
 }
 
-export const POST = requireAdmin(handlePOST);
-export const PUT = requireAdmin(handlePUT);
-export const PATCH = requireAdmin(handlePATCH);
-export const DELETE = requireAdmin(handleDELETE);
+export const POST = requireAdmin(requirePermission("blog", "update")(handlePOST));
+export const PUT = requireAdmin(requirePermission("blog", "update")(handlePUT));
+export const PATCH = requireAdmin(requirePermission("blog", "update")(handlePATCH));
+export const DELETE = requireAdmin(requirePermission("blog", "update")(handleDELETE));

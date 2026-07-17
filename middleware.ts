@@ -21,22 +21,43 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const teamMatch = pathname.match(/^\/(az|en|ru)\/admin\/settings\/team\/?$/);
-  if (teamMatch) {
-    const res = NextResponse.next();
-    const session = await getIronSession<AdminIronSessionData>(
-      request,
-      res,
-      getIronSessionOptions(),
-    );
-    const ok =
-      !!session.adminId &&
-      !!session.username &&
-      session.role === "SUPER_ADMIN";
-    if (!ok) {
-      const url = request.nextUrl.clone();
-      url.pathname = `/${teamMatch[1]}/admin/unauthorized`;
-      return NextResponse.redirect(url);
+  const adminMatch = pathname.match(/^\/(az|en|ru)\/admin(?:\/(.*))?$/);
+  if (adminMatch) {
+    const locale = adminMatch[1];
+    const subpath = adminMatch[2] || "";
+
+    const isPublicAdmin =
+      subpath.startsWith("login") ||
+      subpath.startsWith("forgot-password") ||
+      subpath.startsWith("reset-password") ||
+      subpath.startsWith("unauthorized");
+
+    if (!isPublicAdmin) {
+      const res = NextResponse.next();
+      const session = await getIronSession<AdminIronSessionData>(
+        request,
+        res,
+        getIronSessionOptions(),
+      );
+
+      const isAuthenticated =
+        !!session.adminId && !!session.username && !!session.role;
+      const isPending2fa = session.totpPending === true;
+
+      if (!isAuthenticated || isPending2fa) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${locale}/admin/login`;
+        return NextResponse.redirect(url);
+      }
+
+      if (
+        subpath.startsWith("settings/team") &&
+        session.role !== "SUPER_ADMIN"
+      ) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${locale}/admin/unauthorized`;
+        return NextResponse.redirect(url);
+      }
     }
   }
 

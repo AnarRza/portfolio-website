@@ -63,6 +63,8 @@ export const ADMIN_NAV_DEFS: AdminNavDef[] = [
   { path: "/admin/projects", label: "Layihələr", group: "content" },
   { path: "/admin/selected-works", label: "Seçilmiş İşlər", group: "content" },
   { path: "/admin/faq", label: "FAQ", group: "content" },
+  { path: "/admin/pricing", label: "Qiymətləndirmə", group: "content" },
+  { path: "/admin/process", label: "Xidmət Prosesi", group: "content" },
   { path: "/admin/blog-settings", label: "Blog səhifəsi", group: "content" },
   { path: "/admin/leads", label: "Müraciətlər", group: "customers" },
   { path: "/admin/newsletter", label: "Newsletter", group: "customers" },

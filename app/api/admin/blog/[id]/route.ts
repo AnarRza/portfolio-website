@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/middleware";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { blogPostToLegacyApi } from "@/lib/mappers/blog-api";
 import { blogService, DuplicateSlugError } from "@/lib/services/blog.service";
 
@@ -95,5 +96,5 @@ async function handleDELETE(
   }
 }
 
-export const PUT = requireAdmin(handlePUT);
-export const DELETE = requireAdmin(handleDELETE);
+export const PUT = requireAdmin(requirePermission("blog", "update")(handlePUT));
+export const DELETE = requireAdmin(requirePermission("blog", "delete")(handleDELETE));
