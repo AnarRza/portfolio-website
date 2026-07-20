@@ -117,15 +117,18 @@ const UI = {
   },
 } as const;
 
-function useTypewriterPhrases(locale: string, titleFromDb: string): string[] {
+function useTypewriterPhrases(locale: string, roleLines: string[], titleFromDb: string): string[] {
   return useMemo(() => {
+    if (roleLines && roleLines.length > 0) {
+      return roleLines.map((s) => s.trim()).filter((s) => s.length > 0);
+    }
     const base = ROLE_CYCLE[locale] ?? ROLE_CYCLE.az;
     const t = titleFromDb.trim();
     const merged = !t
       ? [...base]
       : [t, ...base.filter((x) => x.toLowerCase() !== t.toLowerCase())];
     return merged.map((s) => s.trim()).filter((s) => s.length > 0);
-  }, [locale, titleFromDb]);
+  }, [locale, roleLines, titleFromDb]);
 }
 
 const TYPE_MS = 78;
@@ -218,7 +221,7 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
     loc(content?.title as L | string | undefined, locale) ||
     roleLines[0] ||
     "";
-  const phrases = useTypewriterPhrases(locale, titleFromDb);
+  const phrases = useTypewriterPhrases(locale, roleLines, titleFromDb);
   const typed = useTypewriter(phrases, !reduceMotion);
   const roleDisplay = reduceMotion ? titleFromDb || phrases[0] || "" : typed;
   const particles = useHeroParticles();
