@@ -593,6 +593,7 @@ export default function AdminHomeClient({
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [ogModalOpen, setOgModalOpen] = useState(false);
   const [socialUploadIndex, setSocialUploadIndex] = useState<number | null>(null);
+  const [skillUploadIndex, setSkillUploadIndex] = useState<number | null>(null);
   const [roleDraft, setRoleDraft] = useState("");
   const [rolesTab, setRolesTab] = useState<"az" | "en" | "ru">("az");
 
@@ -1621,16 +1622,28 @@ export default function AdminHomeClient({
                     renderItem={(sk, i) => (
                       <div className="space-y-2 border-b border-gray-100 pb-4 dark:border-gray-700">
                         <div className="flex flex-wrap items-center gap-3">
-                          <IconPicker
-                            value={sk.icon}
-                            onChange={(ic) => {
-                              const next = [...skills.skills];
-                              next[i] = { ...sk, icon: ic };
-                              setSkills((s) => ({ ...s, skills: next }));
-                              markDirty();
-                            }}
-                          />
-                          <label className="flex items-center gap-2 text-sm">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">İkon (Emoji və ya Şəkil)</label>
+                            <div className="flex items-center gap-2">
+                              <IconPicker
+                                value={sk.icon}
+                                onChange={(ic) => {
+                                  const next = [...skills.skills];
+                                  next[i] = { ...sk, icon: ic };
+                                  setSkills((s) => ({ ...s, skills: next }));
+                                  markDirty();
+                                }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setSkillUploadIndex(i)}
+                                className="rounded bg-gray-200 px-3 py-1 h-10 text-sm dark:bg-gray-700 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                              >
+                                Yüklə
+                              </button>
+                            </div>
+                          </div>
+                          <label className="flex items-center gap-2 text-sm ml-4">
                             <input
                               type="checkbox"
                               checked={sk.enabled}
@@ -2206,6 +2219,23 @@ export default function AdminHomeClient({
           }}
           folder="GENERAL"
           title="Şirkət loqosu seçin"
+        />
+      )}
+      {skillUploadIndex !== null && (
+        <ImageUploadModal
+          open={true}
+          onClose={() => setSkillUploadIndex(null)}
+          onSelect={(url) => {
+            const next = [...skills.skills];
+            next[skillUploadIndex] = {
+              ...next[skillUploadIndex],
+              icon: url,
+            };
+            setSkills((s) => ({ ...s, skills: next }));
+            markDirty();
+          }}
+          folder="GENERAL"
+          title="Xidmət üçün ikon (şəkil) seçin"
         />
       )}
     </AdminLayout>

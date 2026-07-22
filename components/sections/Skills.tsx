@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
+import Image from "next/image";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { cn } from "@/lib/cn";
 
@@ -74,7 +75,25 @@ function loc(obj: L | undefined, locale: string): string {
 function clampChars(s: string, max: number): string {
   const t = s.trim();
   if (t.length <= max) return t;
-  return `${t.slice(0, max - 1).trim()}…`;
+  return `${t.slice(0, max - 2).trim()}…`;
+}
+
+function renderIcon(icon: string | undefined) {
+  if (!icon) return null;
+  const isUrl = icon.startsWith("/") || icon.startsWith("http");
+  if (isUrl) {
+    return (
+      <Image
+        src={icon}
+        alt=""
+        width={48}
+        height={48}
+        className="h-3/4 w-3/4 object-contain"
+        unoptimized={icon.startsWith("http")}
+      />
+    );
+  }
+  return icon;
 }
 
 export default function Skills({ data }: { data: SkillsData | null }) {
@@ -175,7 +194,7 @@ export default function Skills({ data }: { data: SkillsData | null }) {
                       }}
                       aria-hidden
                     >
-                      {featured.icon}
+                      {renderIcon(featured.icon)}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col text-center md:text-left">
                       <h3 className="font-display text-[clamp(1.35rem,2.5vw,1.75rem)] font-bold leading-tight tracking-tight text-[var(--color-primary)] dark:text-white">
@@ -214,7 +233,7 @@ export default function Skills({ data }: { data: SkillsData | null }) {
                       }}
                       aria-hidden
                     >
-                      {skill.icon}
+                      {renderIcon(skill.icon)}
                     </div>
                     <h3 className="text-base font-bold text-[var(--color-primary)] dark:text-white md:text-lg">
                       {loc(skill.title, locale)}
