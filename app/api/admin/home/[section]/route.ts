@@ -45,19 +45,9 @@ async function readSection(section: HomeAdminSection): Promise<unknown> {
       );
       return { document: doc, ...Object.fromEntries(entries) };
     }
-    case "social_proof":
-      return (await configService.getConfigValue("social_proof")) ?? null;
     case "metrics":
       return (await configService.getConfigValue("metrics.counters")) ?? null;
-    case "skills": {
-      const [heading, subtitle, overline, items] = await Promise.all([
-        configService.getConfigValue("skills.heading"),
-        configService.getConfigValue("skills.subtitle"),
-        configService.getConfigValue("skills.overline"),
-        configService.getConfigValue("skills.items"),
-      ]);
-      return { heading, subtitle, overline, items };
-    }
+
     case "process": {
       const [steps, heading, subtitle, overline] = await Promise.all([
         configService.getConfigValue("process.steps"),
@@ -155,7 +145,6 @@ function resolveConfigKey(
     faq: "faq",
     contact: "contact",
     blog: "blog_home",
-    skills: "skills",
     process: "process",
     pricing: "pricing",
   };

@@ -2,173 +2,256 @@
 
 import Image from "next/image";
 import { useLocale } from "next-intl";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 
 import { Link } from "@/i18n/navigation";
+import type { TrustedSectionPublicPayload } from "@/lib/services/trusted-company.service";
 
-import type {
-  SocialProofClient,
-  SocialProofPayload,
-} from "@/lib/marketing/default-home-data";
+type Locale = "az" | "en" | "ru";
+type TriLang = { az: string; en: string; ru: string };
+type Company = TrustedSectionPublicPayload["companies"][number];
 
-type L = { az?: string; en?: string; ru?: string };
-
-function loc(h: L | undefined, locale: string): string {
-  if (!h) return "";
-  return h[locale as keyof L] ?? h.az ?? h.en ?? h.ru ?? "";
+function pick(v: TriLang, locale: Locale): string {
+  return v[locale] || v.az;
 }
 
-function companyLabel(c: SocialProofClient, locale: string): string {
-  const n = typeof c.name === "string" ? c.name : loc(c.name as L | undefined, locale);
-  const lt = typeof c.logoText === "string" ? c.logoText : loc(c.logoText as L | undefined, locale);
-  return (n ?? lt ?? "").trim() || "Partner";
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
 }
 
-function initialLetter(c: SocialProofClient, locale: string): string {
-  const t = companyLabel(c, locale);
-  const ch = t.charAt(0);
-  return ch ? ch.toUpperCase() : "?";
-}
+function CompanyLogo({
+  company,
+  locale,
+  grayscale,
+}: {
+  company: Company;
+  locale: Locale;
+  grayscale: boolean;
+}) {
+  const [broken, setBroken] = useState(false);
+  const name = pick(company.name, locale);
+  const alt = pick(company.altText, locale);
+  const src = company.logoLight;
+  const remote = /^https?:\/\//i.test(src);
 
-function logoSrc(c: SocialProofClient): string | null {
-  const u = c.logo_url ?? c.logo;
-  return typeof u === "string" && u.trim().length > 0 ? u.trim() : null;
-}
-
-function MarqueeClientItem({ c, suffix, locale }: { c: SocialProofClient; suffix: string; locale: string }) {
-  const url = typeof c.url === "string" ? c.url.trim() : "";
-  const src = logoSrc(c);
-  const label = companyLabel(c, locale);
-  const remote = src ? /^https?:\/\//i.test(src) : false;
+  const img = broken ? (
+    <span className="text-sm font-semibold text-[var(--color-text-muted)]">
+      {name}
+    </span>
+  ) : (
+    <>
+      <Image
+        src={company.logoLight}
+        alt={alt}
+        width={140}
+        height={32}
+        unoptimized={remote}
+        onError={() => setBroken(true)}
+        className={`h-6 w-auto max-w-[7.5rem] object-contain transition duration-200 ease-out md:h-8 md:max-w-[8.5rem] dark:hidden ${
+          grayscale ? "grayscale opacity-55 group-hover:grayscale-0 group-hover:opacity-100" : ""
+        }`}
+      />
+      {company.logoDark ? (
+        <Image
+          src={company.logoDark}
+          alt={alt}
+          width={140}
+          height={32}
+          unoptimized={/^https?:\/\//i.test(company.logoDark)}
+          onError={() => setBroken(true)}
+          className={`hidden h-6 w-auto max-w-[7.5rem] object-contain transition duration-200 ease-out dark:block md:h-8 md:max-w-[8.5rem] ${
+            grayscale ? "grayscale opacity-55 group-hover:grayscale-0 group-hover:opacity-100" : ""
+          }`}
+        />
+      ) : null}
+    </>
+  );
 
   const inner = (
-    <div className="flex w-[7.5rem] shrink-0 flex-col items-center gap-2 md:w-[8.5rem]">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full md:h-16 md:w-16">
-        {src ? (
-          <Image
-            src={src}
-            alt=""
-            width={64}
-            height={64}
-            className="h-full w-full object-contain p-1"
-            unoptimized={remote}
-          />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--color-accent)] text-lg font-bold text-white md:text-xl">
-            {initialLetter(c, locale)}
-          </span>
-        )}
-      </div>
-      <span className="max-w-full truncate text-center text-xs font-semibold text-[var(--color-text-muted)] dark:text-slate-400">
-        {label}
-      </span>
+    <div className="group flex h-8 shrink-0 items-center justify-center md:h-10">
+      {img}
     </div>
   );
 
-  const key = `${label}-${suffix}`;
-  if (url) {
-    const external = /^https?:\/\//i.test(url);
-    const href = external ? url : url.startsWith("/") ? url : `/${url}`;
+  if (company.websiteUrl) {
+    const external = /^https?:\/\//i.test(company.websiteUrl);
     return (
       <Link
-        key={key}
-        href={href}
+        href={company.websiteUrl}
         target={external ? "_blank" : undefined}
-        rel={external ? "noopener noreferrer" : undefined}
+        rel={external ? "noopener noreferrer nofollow" : undefined}
         className="shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
       >
-        <span className="sr-only">{label}</span>
+        <span className="sr-only">{name}</span>
         {inner}
       </Link>
     );
   }
+
   return (
-    <div key={key} className="shrink-0" title={label}>
+    <div className="shrink-0" title={name}>
       {inner}
     </div>
   );
 }
 
-function MarqueeRow({
-  clients,
-  reverse,
+function TrustedGrid({
+  companies,
   locale,
+  grayscale,
+  perRowDesktop,
+  perRowTablet,
+  perRowMobile,
 }: {
-  clients: SocialProofClient[];
-  reverse: boolean;
-  locale: string;
+  companies: Company[];
+  locale: Locale;
+  grayscale: boolean;
+  perRowDesktop: number;
+  perRowTablet: number;
+  perRowMobile: number;
 }) {
-  const doubled = [...clients, ...clients];
+  const styleId = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <div className="relative overflow-hidden py-2">
+    <>
+      <style>{`
+        .trusted-grid-${styleId} {
+          display: grid;
+          grid-template-columns: repeat(${perRowMobile}, minmax(0, 1fr));
+          justify-items: center;
+        }
+        @media (min-width: 640px) {
+          .trusted-grid-${styleId} {
+            grid-template-columns: repeat(${perRowTablet}, minmax(0, 1fr));
+          }
+        }
+        @media (min-width: 1024px) {
+          .trusted-grid-${styleId} {
+            grid-template-columns: repeat(${perRowDesktop}, minmax(0, 1fr));
+          }
+        }
+      `}</style>
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[var(--color-bg)] to-transparent dark:from-zinc-950"
-        aria-hidden
-      />
+        className={`trusted-grid-${styleId} gap-x-8 gap-y-8 md:gap-x-14 md:gap-y-10`}
+      >
+        {companies.map((c) => (
+          <CompanyLogo key={c.id} company={c} locale={locale} grayscale={grayscale} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function TrustedMarquee({
+  companies,
+  locale,
+  grayscale,
+  speedSeconds,
+  direction,
+  pauseOnHover,
+}: {
+  companies: Company[];
+  locale: Locale;
+  grayscale: boolean;
+  speedSeconds: number;
+  direction: "LEFT" | "RIGHT";
+  pauseOnHover: boolean;
+}) {
+  const doubled = [...companies, ...companies];
+  return (
+    <div
+      className={`trusted-marquee-clip ${pauseOnHover ? "trusted-marquee-clip--pausable" : ""}`}
+    >
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[var(--color-bg)] to-transparent dark:from-zinc-950"
-        aria-hidden
-      />
-      <div className="marquee-pause overflow-hidden">
-        <div
-          className={`marquee-track items-center ${reverse ? "marquee-track--reverse" : ""}`}
-        >
-          {doubled.map((c, i) => (
-            <MarqueeClientItem
-              key={`${companyLabel(c, locale)}-${reverse ? "r" : "f"}-${i}`}
-              c={c}
-              suffix={`${reverse ? "r" : "f"}-${i}`}
-              locale={locale}
-            />
-          ))}
-        </div>
+        className={`trusted-marquee-track ${direction === "RIGHT" ? "trusted-marquee-track--right" : ""}`}
+        style={{ "--trusted-marquee-duration": `${speedSeconds}s` } as CSSProperties}
+      >
+        {doubled.map((c, i) => {
+          const isDuplicate = i >= companies.length;
+          return (
+            <div key={`${c.id}-${isDuplicate ? "b" : "a"}`} aria-hidden={isDuplicate || undefined}>
+              <CompanyLogo company={c} locale={locale} grayscale={grayscale} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-export default function SocialProof({ data }: { data: SocialProofPayload }) {
-  const locale = useLocale();
-  const clients = (data.clients ?? []).filter((c) => {
-    const n = typeof c.name === "string" ? c.name : loc(c.name as L | undefined, locale);
-    const lt = typeof c.logoText === "string" ? c.logoText : loc(c.logoText as L | undefined, locale);
-    return (n ?? lt ?? "").trim();
-  });
+const HEADLINE_FALLBACK: Record<Locale, (count: number) => string> = {
+  az: (n) => `${n}+ şirkət etibar edir`,
+  en: (n) => `Trusted by ${n}+ companies`,
+  ru: (n) => `Нам доверяют ${n}+ компаний`,
+};
 
-  if (clients.length === 0) {
+export default function SocialProof({ data }: { data: TrustedSectionPublicPayload }) {
+  const locale = useLocale() as Locale;
+  const prefersReducedMotion = useReducedMotion();
+  const { settings, companies } = data;
+
+  if (!settings.isSectionVisible || companies.length === 0) {
     return null;
   }
 
-  const count =
-    typeof data.trustedCount === "number"
-      ? data.trustedCount
-      : Math.max(clients.length, 1);
-  const titleFromDb = loc(data.title as L | undefined, locale);
-  const headlineFromDb = loc(data.headline as L | undefined, locale);
-  const headline =
-    titleFromDb ||
-    headlineFromDb ||
-    (locale === "en"
-      ? `Trusted by ${count}+ companies`
-      : locale === "ru"
-        ? `Нам доверяют ${count}+ компаний`
-        : `${count}+ şirkət etibar edir`);
+  const titleRaw = pick(
+    { az: settings.titleAz, en: settings.titleEn ?? "", ru: settings.titleRu ?? "" },
+    locale,
+  );
+  const headline = titleRaw || HEADLINE_FALLBACK[locale](companies.length);
+  const subtitle = pick(
+    {
+      az: settings.subtitleAz ?? "",
+      en: settings.subtitleEn ?? "",
+      ru: settings.subtitleRu ?? "",
+    },
+    locale,
+  );
 
-  const mid = Math.ceil(clients.length / 2);
-  const rowA = clients.slice(0, mid);
-  const rowB = clients.slice(mid);
-  const listB = rowB.length > 0 ? rowB : rowA;
+  const useGrid =
+    settings.displayMode === "GRID" || companies.length < 8 || prefersReducedMotion;
 
   return (
     <section
-      className="border-y border-[#E2E8F0] bg-[var(--color-bg)] py-8 dark:border-slate-800 dark:bg-zinc-950"
+      className="border-y border-[#E2E8F0] bg-[var(--color-bg)] py-10 md:py-12 dark:border-slate-800 dark:bg-zinc-950"
       aria-label={headline}
     >
       <div className="mx-auto max-w-6xl px-4 text-center">
-        <p className="marketing-overline mb-6">{headline}</p>
-        <div className="flex flex-col gap-6">
-          <MarqueeRow clients={rowA} reverse={false} locale={locale} />
-          <MarqueeRow clients={listB} reverse locale={locale} />
-        </div>
+        <p className="mb-10 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)] md:mb-12">
+          {headline}
+        </p>
+        {subtitle ? (
+          <p className="-mt-8 mb-10 text-sm text-[var(--color-text-muted)] md:mb-12">
+            {subtitle}
+          </p>
+        ) : null}
+
+        {useGrid ? (
+          <TrustedGrid
+            companies={companies}
+            locale={locale}
+            grayscale={settings.grayscale}
+            perRowDesktop={settings.logosPerRowDesktop}
+            perRowTablet={settings.logosPerRowTablet}
+            perRowMobile={settings.logosPerRowMobile}
+          />
+        ) : (
+          <TrustedMarquee
+            companies={companies}
+            locale={locale}
+            grayscale={settings.grayscale}
+            speedSeconds={settings.marqueeSpeed}
+            direction={settings.marqueeDirection}
+            pauseOnHover={settings.pauseOnHover}
+          />
+        )}
       </div>
     </section>
   );

@@ -208,6 +208,7 @@ async function getStats(): Promise<MediaStatsRow> {
       case_studies: bigint;
       about: bigint;
       general: bigint;
+      trusted_companies: bigint;
     }>
   >`
     SELECT
@@ -218,7 +219,8 @@ async function getStats(): Promise<MediaStatsRow> {
       COUNT(*) FILTER (WHERE folder = 'TESTIMONIALS') AS testimonials,
       COUNT(*) FILTER (WHERE folder = 'CASE_STUDIES') AS case_studies,
       COUNT(*) FILTER (WHERE folder = 'ABOUT') AS about,
-      COUNT(*) FILTER (WHERE folder = 'GENERAL') AS general
+      COUNT(*) FILTER (WHERE folder = 'GENERAL') AS general,
+      COUNT(*) FILTER (WHERE folder = 'TRUSTED_COMPANIES') AS trusted_companies
     FROM "MediaFile"
   `;
   const row = rows[0];
@@ -229,6 +231,7 @@ async function getStats(): Promise<MediaStatsRow> {
     CASE_STUDIES: Number(row?.case_studies ?? 0),
     ABOUT: Number(row?.about ?? 0),
     GENERAL: Number(row?.general ?? 0),
+    TRUSTED_COMPANIES: Number(row?.trusted_companies ?? 0),
   };
 
   return {

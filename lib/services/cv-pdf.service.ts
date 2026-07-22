@@ -3,6 +3,7 @@
  */
 
 import { configService } from "@/lib/services/config.service";
+import { serviceRepository } from "@/lib/repositories/service.repository";
 
 function loc(v: unknown, locale: string): string {
   if (v && typeof v === "object" && !Array.isArray(v)) {
@@ -25,7 +26,7 @@ export async function buildCvPdfPayload(locale: "az" | "en" | "ru"): Promise<{
 
   const timeline = (await configService.getConfigValue("about.timeline")) as unknown;
   const education = (await configService.getConfigValue("about.education")) as unknown;
-  const skills = (await configService.getConfigValue("skills.items")) as unknown;
+  const skills = await serviceRepository.getServices(true);
   const certs = (await configService.getConfigValue("about.certifications")) as unknown;
   const langs = (await configService.getConfigValue("about.languages")) as unknown;
   const projects = (await configService.getConfigValue("projects.items")) as unknown;
@@ -57,7 +58,7 @@ export async function buildCvPdfPayload(locale: "az" | "en" | "ru"): Promise<{
 
   if (Array.isArray(skills)) {
     const lines = skills
-      .map((s: { name?: string }) => s.name)
+      .map((s) => s[`title${locale.charAt(0).toUpperCase() + locale.slice(1)}`] || s.titleAz)
       .filter(Boolean)
       .join(", ");
     if (lines) sections.push({ heading: "Skills", body: lines });

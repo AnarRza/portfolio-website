@@ -8,14 +8,13 @@ import {
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
   DEFAULT_PROCESS,
-  DEFAULT_SOCIAL_PROOF,
   type MetricItem,
   type NewsletterPopupConfig,
   type PricingDoc,
   type ProcessDoc,
-  type SocialProofPayload,
 } from "@/lib/marketing/default-home-data";
 import { configService } from "@/lib/services/config.service";
+import { trustedCompanyService } from "@/lib/services/trusted-company.service";
 import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
 async function cfg(key: string): Promise<unknown | null> {
@@ -138,56 +137,6 @@ export function normalizePricingDoc(raw: unknown): PricingDoc {
   return DEFAULT_PRICING;
 }
 
-function mapSocialClient(
-  row: SocialProofPayload["clients"][0] | Record<string, unknown>,
-): SocialProofPayload["clients"][0] {
-  const o = isRecord(row) ? row : {};
-  const name = typeof o.name === "string" ? o.name : "";
-  const logo =
-    typeof o.logo === "string"
-      ? o.logo
-      : typeof o.logo_url === "string"
-        ? o.logo_url
-        : undefined;
-  return {
-    ...o,
-    name,
-    logo_url: logo ?? o.logo_url,
-  } as SocialProofPayload["clients"][0];
-}
-
-export function normalizeSocialProof(raw: unknown): SocialProofPayload {
-  if (!isRecord(raw)) return DEFAULT_SOCIAL_PROOF;
-  const itemsRaw = raw.items;
-  const clientsRaw = Array.isArray(itemsRaw) ? itemsRaw : raw.clients;
-  const clients = Array.isArray(clientsRaw)
-    ? (clientsRaw as unknown[]).map((c) => mapSocialClient(c as Record<string, unknown>))
-    : [];
-  const mergedClients =
-    clients.length > 0 ? clients : DEFAULT_SOCIAL_PROOF.clients;
-  const title =
-    isRecord(raw.title) && (raw.title.az || raw.title.en || raw.title.ru)
-      ? (raw.title as SocialProofPayload["title"])
-      : undefined;
-  const count =
-    typeof raw.count === "number"
-      ? raw.count
-      : typeof raw.trustedCount === "number"
-        ? raw.trustedCount
-        : DEFAULT_SOCIAL_PROOF.trustedCount;
-  const headline =
-    title ??
-    (isRecord(raw.headline)
-      ? (raw.headline as SocialProofPayload["headline"])
-      : DEFAULT_SOCIAL_PROOF.headline);
-  return {
-    trustedCount: count,
-    headline,
-    title,
-    clients: mergedClients,
-  };
-}
-
 export function normalizeNewsletterPopup(raw: unknown): NewsletterPopupConfig {
   const d = DEFAULT_NEWSLETTER_POPUP;
   if (!isRecord(raw)) return d;
@@ -216,11 +165,6 @@ export function normalizeCaseStudiesDoc(raw: unknown): CaseStudiesFile {
     return raw as CaseStudiesFile;
   }
   return DEFAULT_CASE_STUDIES;
-}
-
-export async function getSocialProofResolved(): Promise<SocialProofPayload> {
-  const v = await cfg("social_proof");
-  return normalizeSocialProof(v);
 }
 
 export async function getMetricsHomeResolved(): Promise<{ items: MetricItem[] }> {
@@ -300,11 +244,6 @@ export async function getTimelineResolved(): Promise<any[]> {
   return [...timeline, ...education];
 }
 
-export async function getSkillsResolved(): Promise<any> {
-  const skillsVal = await cfg("skills.items");
-  return isRecord(skillsVal) ? skillsVal : { categories: [] };
-}
-
 export async function getSelectedWorksResolved(): Promise<any> {
   const worksVal = await cfg("selected_works");
   return isRecord(worksVal) ? worksVal : { projects: [], filters: [], settings: {} };
@@ -317,13 +256,13 @@ export async function getSocialFeedResolved(): Promise<any> {
 
 export async function getPublicMarketingBundle() {
   const [
-    social_proof,
+    trusted_companies,
     metrics_home,
     process_steps,
     pricing_tiers,
     newsletter_popup,
   ] = await Promise.all([
-    getSocialProofResolved(),
+    trustedCompanyService.getTrustedSectionForPublic(),
     getMetricsHomeResolved(),
     getProcessResolved(),
     getPricingResolved(),
@@ -331,7 +270,7 @@ export async function getPublicMarketingBundle() {
   ]);
 
   return {
-    social_proof,
+    trusted_companies,
     metrics_home,
     process_steps,
     pricing_tiers,

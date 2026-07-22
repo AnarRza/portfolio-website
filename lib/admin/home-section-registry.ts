@@ -2,7 +2,6 @@
 
 export const HOME_ADMIN_SECTIONS = [
   "hero",
-  "social_proof",
   "metrics",
   "skills",
   "process",
@@ -41,18 +40,9 @@ export function listWriteTargetsForSection(
         { key: "hero.cta", group: "hero", label: "Hero CTAs" },
         { key: "hero.floatingCards", group: "hero", label: "Hero floating cards" },
       ];
-    case "social_proof":
-      return [{ key: "social_proof", group: "marketing", label: "Social proof" }];
     case "metrics":
       return [
         { key: "metrics.counters", group: "marketing", label: "Home metrics" },
-      ];
-    case "skills":
-      return [
-        { key: "skills.heading", group: "skills", label: "Skills heading" },
-        { key: "skills.subtitle", group: "skills", label: "Skills subtitle" },
-        { key: "skills.overline", group: "skills", label: "Skills overline" },
-        { key: "skills.items", group: "skills", label: "Skills items" },
       ];
     case "process":
       return [

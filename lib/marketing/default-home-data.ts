@@ -4,25 +4,6 @@ import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
 type L = { az: string; en: string; ru: string };
 
-export type SocialProofClient = {
-  name: string | Partial<L>;
-  logoText?: string | Partial<L>;
-  brandColor?: string;
-  color?: string;
-  /** Alias of `logo` from CMS */
-  logo_url?: string;
-  logo?: string;
-  url?: string;
-};
-
-export type SocialProofPayload = {
-  trustedCount?: number;
-  headline?: Partial<L>;
-  /** Preferred heading key from admin home */
-  title?: Partial<L>;
-  clients: SocialProofClient[];
-};
-
 export type MetricItem = {
   id: string;
   prefix?: string;
@@ -81,23 +62,6 @@ export type NewsletterPopupConfig = {
   button?: Partial<L>;
   dismiss?: Partial<L>;
   delayMs?: number;
-};
-
-export const DEFAULT_SOCIAL_PROOF: SocialProofPayload = {
-  trustedCount: 24,
-  headline: {
-    az: "24+ şirkət etibar edir",
-    en: "Trusted by 24+ companies",
-    ru: "Нам доверяют 24+ компаний",
-  },
-  clients: [
-    { name: "Google", logoText: "Google", brandColor: "#4285F4" },
-    { name: "Meta", logoText: "Meta", brandColor: "#0668E1" },
-    { name: "Spotify", logoText: "Spotify", brandColor: "#1DB954" },
-    { name: "Airbnb", logoText: "airbnb", brandColor: "#FF5A5F" },
-    { name: "Stripe", logoText: "stripe", brandColor: "#635BFF" },
-    { name: "Notion", logoText: "Notion", brandColor: "#000000" },
-  ],
 };
 
 export const DEFAULT_METRICS_HOME: { items: MetricItem[] } = {

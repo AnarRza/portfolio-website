@@ -21,6 +21,7 @@ const ROWS: { id: MediaFolderDto | "ALL"; label: string }[] = [
   { id: "TESTIMONIALS", label: "Rəylər" },
   { id: "CASE_STUDIES", label: "Case Studies" },
   { id: "ABOUT", label: "Haqqımda" },
+  { id: "TRUSTED_COMPANIES", label: "Etibar edən şirkətlər" },
   { id: "GENERAL", label: "Ümumi" },
 ];
 

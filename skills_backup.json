@@ -1,0 +1,211 @@
+{
+  "id": "cmntfu5s1000daowzc3ekqqcv",
+  "key": "skills.items",
+  "value": {
+    "skills": [
+      {
+        "id": "1",
+        "icon": "🚀",
+        "badge": {
+          "az": "Marketinq Strategiyası",
+          "en": "Marketing Strategy",
+          "ru": "Маркетинговая стратегия"
+        },
+        "order": 1,
+        "title": {
+          "az": "Marketinq strategiyasının hazırlanması",
+          "en": "Marketing Strategy Development",
+          "ru": "Разработка маркетинговой стратегии"
+        },
+        "enabled": true,
+        "cardColor": "#faf5ff",
+        "iconColor": "#7C3AED",
+        "description": {
+          "az": "Şirkətin məqsədlərinə uyğun marketinq strategiyası, fəaliyyət planı və inkişaf yol xəritəsinin hazırlanması.",
+          "en": "Development of marketing strategies, action plans, and growth roadmaps aligned with business objectives",
+          "ru": "Разработка маркетинговой стратегии, плана действий и дорожной карты развития в соответствии с целями компании"
+        }
+      },
+      {
+        "id": "2",
+        "icon": "📊",
+        "badge": {
+          "az": "Marketinq Auditi",
+          "en": "Marketing Audit",
+          "ru": "Маркетинговый аудит"
+        },
+        "order": 2,
+        "title": {
+          "az": "Marketinq Audit və Konsaltinq",
+          "en": "Marketing Audit & Consulting",
+          "ru": "Маркетинговый аудит и консалтинг"
+        },
+        "enabled": true,
+        "cardColor": "#eff6ff",
+        "iconColor": "#2563EB",
+        "description": {
+          "az": "Mövcud marketinq fəaliyyətlərinin təhlili, problemlərin müəyyənləşdirilməsi və inkişaf istiqamətlərinin hazırlanması",
+          "en": "Analysis of existing marketing activities, identification of challenges, and recommendations for improvement",
+          "ru": "Анализ текущей маркетинговой деятельности, выявление проблем и разработка рекомендаций по развитию"
+        }
+      },
+      {
+        "id": "3",
+        "icon": "📱",
+        "badge": {
+          "az": "Brend Strategiyası",
+          "en": "Brand Strategy",
+          "ru": "Бренд-стратегия"
+        },
+        "order": 3,
+        "title": {
+          "az": "Brend Strategiyası və Mövqeləndirmə",
+          "en": "Brand Strategy & Positioning",
+          "ru": "Стратегия и позиционирование бренда"
+        },
+        "enabled": true,
+        "cardColor": "#ecfeff",
+        "iconColor": "#06B6D4",
+        "description": {
+          "az": "Brendin bazarda fərqləndirilməsi, dəyər təklifinin formalaşdırılması və gücləndirilməsi",
+          "en": "Brand positioning, value proposition development, and strengthening market differentiation",
+          "ru": "Позиционирование бренда, формирование ценностного предложения и усиление конкурентных преимуществ"
+        }
+      },
+      {
+        "id": "4",
+        "icon": "✉️",
+        "badge": {
+          "az": "Komanda quruculuğu",
+          "en": "Team Building",
+          "ru": "Формирование команды"
+        },
+        "order": 4,
+        "title": {
+          "az": "Marketinq komandasının qurulması",
+          "en": "Marketing Team Development",
+          "ru": "Формирование маркетинговой команды"
+        },
+        "enabled": true,
+        "cardColor": "#ecfdf5",
+        "iconColor": "#059669",
+        "description": {
+          "az": "Marketinq strukturunun yaradılması, vəzifə bölgüsü, KPI sistemi və komanda inkişafı",
+          "en": "Building marketing structures, defining roles, establishing KPIs, and developing team capabilities",
+          "ru": "Формирование маркетинговой структуры, распределение обязанностей, внедрение KPI и развитие команды"
+        }
+      },
+      {
+        "id": "5",
+        "icon": "📈",
+        "badge": {
+          "az": "PR və Kommunikasiya",
+          "en": "PR & Communications",
+          "ru": "PR и коммуникации"
+        },
+        "order": 5,
+        "title": {
+          "az": "Korporativ Kommunikasiya və PR Dəstəyi",
+          "en": "Corporate Communications & PR",
+          "ru": "Корпоративные коммуникации и PR"
+        },
+        "enabled": true,
+        "cardColor": "#fef2f2",
+        "iconColor": "#DC2626",
+        "description": {
+          "az": "Korporativ kommunikasiya strategiyası, media əlaqələri və reputasiya idarəetməsi",
+          "en": "Corporate communication strategy, media relations, and reputation management support",
+          "ru": "Стратегия корпоративных коммуникаций, взаимодействие со СМИ и управление репутацией"
+        }
+      },
+      {
+        "id": "id_6xqcwqx83",
+        "icon": "🟠",
+        "badge": {
+          "az": "Bazar Araşdırması",
+          "en": "Market Research",
+          "ru": "Исследование рынка"
+        },
+        "order": 6,
+        "title": {
+          "az": "Bazar araşdırması və Yeni bazar strategiyaları",
+          "en": "Market Research & Market Entry Strategy",
+          "ru": "Исследование рынка и стратегия выхода на рынок"
+        },
+        "enabled": true,
+        "cardColor": "#f9fafb",
+        "iconColor": "#6366f1",
+        "description": {
+          "az": "Yeni məhsul, xidmət və ya bazara giriş üçün araşdırma və strateji tövsiyələr",
+          "en": "Market research and strategic recommendations for new products, services, and market entry initiatives",
+          "ru": "Исследование рынка и стратегические рекомендации для вывода новых продуктов, услуг и выхода на новые рынки"
+        }
+      },
+      {
+        "id": "id_lmt5ipzpm",
+        "icon": "💡",
+        "badge": {
+          "az": "Rəqəmsal Strategiya",
+          "en": "Digital Strategy",
+          "ru": "Цифровая стратегия"
+        },
+        "order": 7,
+        "title": {
+          "az": "Rəqəmsal marketinq strategiyası",
+          "en": "Digital Marketing Strategy",
+          "ru": "Стратегия цифрового маркетинга"
+        },
+        "enabled": true,
+        "cardColor": "#f9fafb",
+        "iconColor": "#6366f1",
+        "description": {
+          "az": "Meta, Google, SEO və digər rəqəmsal kanallar üzrə inkişaf planlarının hazırlanması",
+          "en": "Development of digital marketing strategies across Meta, Google, SEO, and other digital channels",
+          "ru": "Разработка стратегий цифрового маркетинга для Meta, Google, SEO и других онлайн-каналов"
+        }
+      },
+      {
+        "id": "id_599xozmax",
+        "icon": "👥",
+        "badge": {
+          "az": "Təlim və Seminarlar",
+          "en": "Training & Workshops",
+          "ru": "Тренинги и семинары"
+        },
+        "order": 8,
+        "title": {
+          "az": "Təlim və korporativ seminarlar",
+          "en": "Corporate Training & Workshops",
+          "ru": "Корпоративные тренинги и семинары"
+        },
+        "enabled": true,
+        "cardColor": "#f9fafb",
+        "iconColor": "#6366f1",
+        "description": {
+          "az": "Marketinq, kommunikasiya, brend idarəçiliyi və rəqəmsal marketinq mövzularında təlimlər",
+          "en": "Corporate training and workshops on marketing, communications, brand management, and digital marketing.\n",
+          "ru": "Корпоративные тренинги и семинары по маркетингу, коммуникациям, управлению брендом и цифровому маркетингу"
+        }
+      }
+    ],
+    "heading": {
+      "az": "Nə edə bilərəm?",
+      "en": "What I do?",
+      "ru": "Что я делаю?"
+    },
+    "overline": {
+      "az": "XİDMƏTLƏR",
+      "en": "SERVICES",
+      "ru": "УСЛУГИ"
+    },
+    "subtitle": {
+      "az": "Strategiya, texnologiya və ölçülən nəticələr bir yerdə.",
+      "en": "Strategy, technology and measurable results in one place.",
+      "ru": "Стратегия, технологии и измеримые результаты в одном месте."
+    }
+  },
+  "group": "skills",
+  "label": "Skill items",
+  "type": "json",
+  "updatedAt": "2026-07-22T08:02:29.311Z"
+}

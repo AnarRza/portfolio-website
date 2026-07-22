@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import Hero, { type HeroData } from "@/components/sections/Hero";
 import SelectedWorks from "@/components/sections/SelectedWorks";
-import Skills from "@/components/sections/Skills";
+import Services from "@/components/sections/Services";
 import FAQ, { type FAQItemInput } from "@/components/sections/FAQ";
 import About from "@/components/sections/About";
 import Timeline from "@/components/sections/Timeline";
@@ -28,18 +28,18 @@ import {
   getMetricsHomeResolved,
   getPricingResolved,
   getProcessResolved,
-  getSocialProofResolved,
   getAboutHomeResolved,
   getTimelineResolved,
-  getSkillsResolved,
   getSelectedWorksResolved,
   getSocialFeedResolved,
 } from "@/lib/marketing/site-config-marketing";
+import { serviceRepository } from "@/lib/repositories/service.repository";
 import { loadContactConfigFromDb } from "@/lib/public/contact-config-db";
 import { buildHeroDataForHomePreview } from "@/lib/preview/merge-home-hero-preview";
 import { getPreviewSession } from "@/lib/preview/preview-store";
 import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
+import { trustedCompanyService } from "@/lib/services/trusted-company.service";
 import { setRequestLocale } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -95,7 +95,7 @@ export default async function Home({
 
   const [
     heroRaw,
-    socialProof,
+    trustedSection,
     metricsHome,
     processDoc,
     pricingDoc,
@@ -107,13 +107,14 @@ export default async function Home({
     faqSubtitleRaw,
     aboutData,
     timelineItems,
-    skillsData,
+    servicesData,
+    servicesSettings,
     selectedWorksData,
     socialData,
     contactData,
   ] = await Promise.all([
     configService.getHeroDocumentJson(),
-    getSocialProofResolved(),
+    trustedCompanyService.getTrustedSectionForPublic(),
     getMetricsHomeResolved(),
     getProcessResolved(),
     getPricingResolved(),
@@ -125,7 +126,8 @@ export default async function Home({
     configService.getConfigValue("faq.subtitle"),
     getAboutHomeResolved(),
     getTimelineResolved(),
-    getSkillsResolved(),
+    serviceRepository.getServices(true),
+    serviceRepository.getSettings(),
     getSelectedWorksResolved(),
     getSocialFeedResolved(),
     loadContactConfigFromDb(),
@@ -185,13 +187,13 @@ export default async function Home({
           />
         </svg>
       </div>
-      <SocialProof data={socialProof} />
+      <SocialProof data={trustedSection} />
       <Suspense fallback={<FeaturedCaseStudiesSuspenseFallback />}>
         <FeaturedCaseStudiesAsync locale={locale} />
       </Suspense>
       <MetricsCounter items={metricsHome.items} />
       <SelectedWorks data={selectedWorksData} />
-      <Skills data={skillsData} />
+      <Services services={servicesData} settings={servicesSettings} locale={locale} />
       <Process doc={processDoc} />
       <Pricing doc={pricingDoc} />
       <Suspense fallback={<TestimonialsSuspenseFallback />}>

@@ -16,7 +16,6 @@ import {
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
   DEFAULT_PROCESS,
-  DEFAULT_SOCIAL_PROOF,
 } from "../lib/marketing/default-home-data";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -91,12 +90,6 @@ async function ensureSiteConfigIfMissing(
 }
 
 async function migrateDefaultMarketingSiteConfig() {
-  await ensureSiteConfigIfMissing(
-    "social_proof",
-    DEFAULT_SOCIAL_PROOF as unknown as Prisma.InputJsonValue,
-    "social_proof",
-    "Social proof bar",
-  );
   await ensureSiteConfigIfMissing(
     "metrics.counters",
     {

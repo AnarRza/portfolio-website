@@ -16,6 +16,8 @@ type Props = {
   /** Multi-line textarea instead of single-line input (e.g. testimonial body). */
   multiline?: boolean;
   rows?: number;
+  /** Show a red dot on tabs whose value is still empty (e.g. missing translation). */
+  showEmptyIndicator?: boolean;
 };
 
 export default function LocalizedInput({
@@ -25,6 +27,7 @@ export default function LocalizedInput({
   placeholder,
   multiline = false,
   rows = 5,
+  showEmptyIndicator = false,
 }: Props) {
   const [tab, setTab] = useState<Locale>("az");
 
@@ -42,13 +45,20 @@ export default function LocalizedInput({
             key={loc}
             type="button"
             onClick={() => setTab(loc)}
-            className={`px-3 py-1 text-xs font-semibold uppercase transition-colors ${
+            className={`relative px-3 py-1 text-xs font-semibold uppercase transition-colors ${
               tab === loc
                 ? "border-b-2 border-primary text-primary"
                 : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             }`}
           >
             {loc}
+            {showEmptyIndicator && !value[loc]?.trim() ? (
+              <span
+                className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-red-500"
+                aria-hidden
+                title="Tərcümə yoxdur"
+              />
+            ) : null}
           </button>
         ))}
       </div>

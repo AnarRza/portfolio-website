@@ -35,7 +35,6 @@ function asL(v: unknown): L {
 
 const TABS = [
   { key: "hero", label: "Hero" },
-  { key: "social_proof", label: "Social Proof" },
   { key: "metrics", label: "Statistika" },
   { key: "skills", label: "Xidmətlər" },
   { key: "process", label: "Proses" },
@@ -61,19 +60,6 @@ type HeroCtaRow = {
   style: "primary" | "secondary" | "ghost";
 };
 type HeroFloatRow = { icon: string; value: L; label: L };
-
-type SocialProofClientRow = {
-  name: L;
-  logo?: string;
-  logo_url?: string;
-  url?: string;
-};
-
-type SocialProofForm = {
-  title: L;
-  count: number;
-  items: SocialProofClientRow[];
-};
 
 type SkillRow = {
   id: string;
@@ -151,7 +137,6 @@ type TestimonialsForm = {
 
 const API_SECTIONS = new Set<HomeAdminSection>([
   "hero",
-  "social_proof",
   "metrics",
   "skills",
   "process",
@@ -200,41 +185,6 @@ function normalizeMetricsItems(raw: unknown): MetricItem[] {
 
 function metricsToPayload(items: MetricItem[]): Record<string, unknown> {
   return { items };
-}
-
-function parseSocialProofForm(raw: unknown): SocialProofForm {
-  if (!isRecord(raw)) {
-    return { title: emptyL(), count: 0, items: [] };
-  }
-  const count =
-    typeof raw.count === "number"
-      ? raw.count
-      : typeof raw.trustedCount === "number"
-        ? raw.trustedCount
-        : 0;
-  const title = asL(raw.title ?? raw.headline);
-  const itemsRaw = Array.isArray(raw.items)
-    ? raw.items
-    : Array.isArray(raw.clients)
-      ? raw.clients
-      : [];
-  const items: SocialProofClientRow[] = itemsRaw.map((row) => {
-    const o = isRecord(row) ? row : {};
-    const name = asL(o.name);
-    const logo =
-      typeof o.logo === "string"
-        ? o.logo
-        : typeof o.logo_url === "string"
-          ? o.logo_url
-          : "";
-    return {
-      name,
-      logo,
-      logo_url: logo,
-      url: typeof o.url === "string" ? o.url : "",
-    };
-  });
-  return { title, count, items };
 }
 
 function mapSkillFromUnknown(row: unknown, index: number): SkillRow {
@@ -569,9 +519,6 @@ export default function AdminHomeClient({
   const [heroDraftPreviewToken, setHeroDraftPreviewToken] = useState<
     string | null
   >(null);
-  const [social, setSocial] = useState<SocialProofForm>(() =>
-    parseSocialProofForm({}),
-  );
   const [metrics, setMetrics] = useState<MetricItem[]>([]);
   const [skills, setSkills] = useState<SkillsForm>(() => parseSkillsForm({}));
   const [process, setProcess] = useState<ProcessForm>(() => parseProcessForm({}));
@@ -592,7 +539,6 @@ export default function AdminHomeClient({
   }));
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [ogModalOpen, setOgModalOpen] = useState(false);
-  const [socialUploadIndex, setSocialUploadIndex] = useState<number | null>(null);
   const [skillUploadIndex, setSkillUploadIndex] = useState<number | null>(null);
   const [roleDraft, setRoleDraft] = useState("");
   const [rolesTab, setRolesTab] = useState<"az" | "en" | "ru">("az");
@@ -659,9 +605,6 @@ export default function AdminHomeClient({
           setHeroBaseline(structuredClone(parsedHero));
           break;
         }
-        case "social_proof":
-          setSocial(parseSocialProofForm(data));
-          break;
         case "metrics":
           setMetrics(normalizeMetricsItems(data));
           break;
@@ -767,19 +710,6 @@ export default function AdminHomeClient({
             floatingCards: hero.floatingCards,
           };
           break;
-        case "social_proof":
-          updates = {
-            social_proof: {
-              title: social.title,
-              count: social.count,
-              items: social.items.map((c) => ({
-                name: c.name,
-                logo: c.logo || c.logo_url,
-                url: c.url,
-              })),
-            },
-          };
-          break;
         case "metrics":
           updates = { "metrics.counters": metricsToPayload(metrics) };
           break;
@@ -873,9 +803,6 @@ export default function AdminHomeClient({
             setHeroBaseline(structuredClone(savedHero));
             break;
           }
-          case "social_proof":
-            setSocial(parseSocialProofForm(json.data));
-            break;
           case "metrics":
             setMetrics(normalizeMetricsItems(json.data));
             break;
@@ -913,7 +840,6 @@ export default function AdminHomeClient({
     canUpdate,
     hero,
     heroDraftPreviewToken,
-    social,
     metrics,
     skills,
     process,
@@ -1373,108 +1299,6 @@ export default function AdminHomeClient({
                   />
                   </div>
                 </PreviewLayout>
-              ) : null}
-
-              {activeTab === "social_proof" ? (
-                <div className="space-y-4">
-                  <LocalizedInput
-                    label="Başlıq"
-                    value={social.title}
-                    onChange={(v) => {
-                      setSocial((s) => ({ ...s, title: v }));
-                      markDirty();
-                    }}
-                  />
-                  <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                      Say
-                    </label>
-                    <input
-                      type="number"
-                      value={social.count}
-                      onChange={(e) => {
-                        const n = Number.parseInt(e.target.value, 10);
-                        setSocial((s) => ({
-                          ...s,
-                          count: Number.isNaN(n) ? 0 : n,
-                        }));
-                        markDirty();
-                      }}
-                      className="w-40 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                  </div>
-                  <SortableList
-                    items={social.items}
-                    onChange={(items) => {
-                      setSocial((s) => ({ ...s, items }));
-                      markDirty();
-                    }}
-                    createItem={() => ({
-                      name: emptyL(),
-                      logo: "",
-                      url: "",
-                    })}
-                    keyExtractor={(_, i) => `sp-${i}`}
-                    addLabel="Şirkət əlavə et"
-                    renderItem={(item, i) => (
-                      <div className="grid gap-2 sm:grid-cols-1 md:grid-cols-2">
-                        <LocalizedInput
-                          label="Ad"
-                          value={item.name}
-                          onChange={(v) => {
-                            const next = [...social.items];
-                            next[i] = { ...item, name: v };
-                            setSocial((s) => ({ ...s, items: next }));
-                            markDirty();
-                          }}
-                        />
-                        <div className="flex flex-col gap-2">
-                          <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Logo URL</label>
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={item.logo ?? item.logo_url ?? ""}
-                              onChange={(e) => {
-                                const next = [...social.items];
-                                next[i] = {
-                                  ...item,
-                                  logo: e.target.value,
-                                  logo_url: e.target.value,
-                                };
-                                setSocial((s) => ({ ...s, items: next }));
-                                markDirty();
-                              }}
-                              placeholder="Logo URL"
-                              className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setSocialUploadIndex(i)}
-                              className="rounded bg-gray-200 px-3 py-1 text-sm dark:bg-gray-700 dark:text-white"
-                            >
-                              Yüklə
-                            </button>
-                          </div>
-                        </div>
-                        <div className="md:col-span-2">
-                          <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Sayt Linki (URL)</label>
-                          <input
-                            type="url"
-                            value={item.url ?? ""}
-                            onChange={(e) => {
-                              const next = [...social.items];
-                              next[i] = { ...item, url: e.target.value };
-                              setSocial((s) => ({ ...s, items: next }));
-                              markDirty();
-                            }}
-                            placeholder="Link (https://...)"
-                            className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  />
-                </div>
               ) : null}
 
               {activeTab === "metrics" ? (
@@ -2203,24 +2027,6 @@ export default function AdminHomeClient({
           ) : null}
         </div>
       </div>
-      {socialUploadIndex !== null && (
-        <ImageUploadModal
-          open={true}
-          onClose={() => setSocialUploadIndex(null)}
-          onSelect={(url) => {
-            const next = [...social.items];
-            next[socialUploadIndex] = {
-              ...next[socialUploadIndex],
-              logo: url,
-              logo_url: url,
-            };
-            setSocial((s) => ({ ...s, items: next }));
-            markDirty();
-          }}
-          folder="GENERAL"
-          title="Şirkət loqosu seçin"
-        />
-      )}
       {skillUploadIndex !== null && (
         <ImageUploadModal
           open={true}

@@ -41,6 +41,12 @@ export const AuditAction = {
   CASE_STUDY_STATUS: "case_study.status",
   CASE_STUDY_REORDER: "case_study.reorder",
 
+  TRUSTED_COMPANY_CREATE: "trusted_company.create",
+  TRUSTED_COMPANY_UPDATE: "trusted_company.update",
+  TRUSTED_COMPANY_DELETE: "trusted_company.delete",
+  TRUSTED_COMPANY_REORDER: "trusted_company.reorder",
+  TRUSTED_SECTION_SETTINGS_UPDATE: "trusted_section_settings.update",
+
   MEDIA_UPLOAD: "media.upload",
   MEDIA_UPDATE: "media.update",
   MEDIA_DELETE: "media.delete",

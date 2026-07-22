@@ -24,6 +24,7 @@ import { blogRepository } from "@/lib/repositories/blog.repository";
 import { caseStudyRepository } from "@/lib/repositories/case-study.repository";
 import { mediaRepository } from "@/lib/repositories/media.repository";
 import { testimonialRepository } from "@/lib/repositories/testimonial.repository";
+import { sanitizeSvg } from "@/lib/utils/sanitize-html";
 import {
   deleteFromStorage,
   getPublicUrl,
@@ -120,6 +121,8 @@ function folderToSlug(folder: MediaFolder): string {
       return "case-studies";
     case "ABOUT":
       return "about";
+    case "TRUSTED_COMPANIES":
+      return "trusted-companies";
     default:
       return "general";
   }
@@ -190,18 +193,31 @@ async function pipelineBuffer(
       height: null,
     };
   }
-  if (mime === "image/svg+xml" || mime === "image/gif") {
-    const ext = mime === "image/svg+xml" ? ".svg" : ".gif";
+  if (mime === "image/svg+xml") {
+    const cleaned = sanitizeSvg(buffer.toString("utf-8"));
+    const outBuffer = Buffer.from(cleaned, "utf-8");
     let width: number | null = null;
     let height: number | null = null;
     try {
-      const meta = await sharp(buffer, { animated: mime === "image/gif" }).metadata();
+      const meta = await sharp(outBuffer).metadata();
       width = meta.width ?? null;
       height = meta.height ?? null;
     } catch {
       /* ignore — SVG may not rasterize for metadata */
     }
-    return { outBuffer: buffer, outMime: mime, ext, width, height };
+    return { outBuffer, outMime: mime, ext: ".svg", width, height };
+  }
+  if (mime === "image/gif") {
+    let width: number | null = null;
+    let height: number | null = null;
+    try {
+      const meta = await sharp(buffer, { animated: true }).metadata();
+      width = meta.width ?? null;
+      height = meta.height ?? null;
+    } catch {
+      /* ignore */
+    }
+    return { outBuffer: buffer, outMime: mime, ext: ".gif", width, height };
   }
 
   const img = sharp(buffer);

@@ -17,6 +17,7 @@ export type Resource =
   | "case-studies"
   | "media"
   | "testimonials"
+  | "trusted-companies"
   | "leads"
   | "newsletter"
   | "about"
@@ -47,6 +48,7 @@ export const PERMISSION_MATRIX: Matrix = {
     "case-studies": CRUD,
     media: CRUD,
     testimonials: CRUD,
+    "trusted-companies": CRUD,
     leads: CRUD,
     newsletter: CRUD,
     about: CRUD,
@@ -61,6 +63,7 @@ export const PERMISSION_MATRIX: Matrix = {
     "case-studies": CRUD,
     media: CRUD,
     testimonials: CRUD,
+    "trusted-companies": CRUD,
     leads: CRUD,
     newsletter: CRUD,
     about: CRUD,
@@ -75,6 +78,7 @@ export const PERMISSION_MATRIX: Matrix = {
     "case-studies": CRUD,
     media: CRUD,
     testimonials: RU,
+    "trusted-companies": CRUD,
     leads: R,
     newsletter: R,
     about: R,
@@ -89,6 +93,7 @@ export const PERMISSION_MATRIX: Matrix = {
     "case-studies": R,
     media: R,
     testimonials: R,
+    "trusted-companies": R,
     leads: R,
     newsletter: R,
     about: R,
@@ -131,6 +136,7 @@ export function isNavPathVisibleForRole(
     "/admin/case-studies",
     "/admin/media",
     "/admin/testimonials",
+    "/admin/trusted-companies",
     "/admin/home",
     "/admin/analytics",
   ]);

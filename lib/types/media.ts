@@ -4,7 +4,8 @@ export type MediaFolderDto =
   | "TESTIMONIALS"
   | "CASE_STUDIES"
   | "ABOUT"
-  | "GENERAL";
+  | "GENERAL"
+  | "TRUSTED_COMPANIES";
 
 export type MediaFileDTO = {
   id: string;
