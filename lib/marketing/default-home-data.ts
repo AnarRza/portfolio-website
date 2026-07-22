@@ -5,8 +5,8 @@ import type { CaseStudiesFile } from "@/lib/case-studies/types";
 type L = { az: string; en: string; ru: string };
 
 export type SocialProofClient = {
-  name: string;
-  logoText?: string;
+  name: string | Partial<L>;
+  logoText?: string | Partial<L>;
   brandColor?: string;
   color?: string;
   /** Alias of `logo` from CMS */

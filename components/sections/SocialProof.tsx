@@ -17,12 +17,14 @@ function loc(h: L | undefined, locale: string): string {
   return h[locale as keyof L] ?? h.az ?? h.en ?? h.ru ?? "";
 }
 
-function companyLabel(c: SocialProofClient): string {
-  return (c.name ?? c.logoText ?? "").trim() || "Partner";
+function companyLabel(c: SocialProofClient, locale: string): string {
+  const n = typeof c.name === "string" ? c.name : loc(c.name as L | undefined, locale);
+  const lt = typeof c.logoText === "string" ? c.logoText : loc(c.logoText as L | undefined, locale);
+  return (n ?? lt ?? "").trim() || "Partner";
 }
 
-function initialLetter(c: SocialProofClient): string {
-  const t = companyLabel(c);
+function initialLetter(c: SocialProofClient, locale: string): string {
+  const t = companyLabel(c, locale);
   const ch = t.charAt(0);
   return ch ? ch.toUpperCase() : "?";
 }
@@ -32,10 +34,10 @@ function logoSrc(c: SocialProofClient): string | null {
   return typeof u === "string" && u.trim().length > 0 ? u.trim() : null;
 }
 
-function MarqueeClientItem({ c, suffix }: { c: SocialProofClient; suffix: string }) {
+function MarqueeClientItem({ c, suffix, locale }: { c: SocialProofClient; suffix: string; locale: string }) {
   const url = typeof c.url === "string" ? c.url.trim() : "";
   const src = logoSrc(c);
-  const label = companyLabel(c);
+  const label = companyLabel(c, locale);
   const remote = src ? /^https?:\/\//i.test(src) : false;
 
   const inner = (
@@ -52,7 +54,7 @@ function MarqueeClientItem({ c, suffix }: { c: SocialProofClient; suffix: string
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--color-accent)] text-lg font-bold text-white md:text-xl">
-            {initialLetter(c)}
+            {initialLetter(c, locale)}
           </span>
         )}
       </div>
@@ -89,9 +91,11 @@ function MarqueeClientItem({ c, suffix }: { c: SocialProofClient; suffix: string
 function MarqueeRow({
   clients,
   reverse,
+  locale,
 }: {
   clients: SocialProofClient[];
   reverse: boolean;
+  locale: string;
 }) {
   const doubled = [...clients, ...clients];
   return (
@@ -110,9 +114,10 @@ function MarqueeRow({
         >
           {doubled.map((c, i) => (
             <MarqueeClientItem
-              key={`${companyLabel(c)}-${reverse ? "r" : "f"}-${i}`}
+              key={`${companyLabel(c, locale)}-${reverse ? "r" : "f"}-${i}`}
               c={c}
               suffix={`${reverse ? "r" : "f"}-${i}`}
+              locale={locale}
             />
           ))}
         </div>
@@ -123,9 +128,11 @@ function MarqueeRow({
 
 export default function SocialProof({ data }: { data: SocialProofPayload }) {
   const locale = useLocale();
-  const clients = (data.clients ?? []).filter((c) =>
-    (c.name ?? c.logoText ?? "").trim(),
-  );
+  const clients = (data.clients ?? []).filter((c) => {
+    const n = typeof c.name === "string" ? c.name : loc(c.name as L | undefined, locale);
+    const lt = typeof c.logoText === "string" ? c.logoText : loc(c.logoText as L | undefined, locale);
+    return (n ?? lt ?? "").trim();
+  });
 
   if (clients.length === 0) {
     return null;
@@ -159,8 +166,8 @@ export default function SocialProof({ data }: { data: SocialProofPayload }) {
       <div className="mx-auto max-w-6xl px-4 text-center">
         <p className="marketing-overline mb-6">{headline}</p>
         <div className="flex flex-col gap-6">
-          <MarqueeRow clients={rowA} reverse={false} />
-          <MarqueeRow clients={listB} reverse />
+          <MarqueeRow clients={rowA} reverse={false} locale={locale} />
+          <MarqueeRow clients={listB} reverse locale={locale} />
         </div>
       </div>
     </section>

@@ -63,7 +63,7 @@ type HeroCtaRow = {
 type HeroFloatRow = { icon: string; value: L; label: L };
 
 type SocialProofClientRow = {
-  name: string;
+  name: L;
   logo?: string;
   logo_url?: string;
   url?: string;
@@ -220,7 +220,7 @@ function parseSocialProofForm(raw: unknown): SocialProofForm {
       : [];
   const items: SocialProofClientRow[] = itemsRaw.map((row) => {
     const o = isRecord(row) ? row : {};
-    const name = typeof o.name === "string" ? o.name : "";
+    const name = asL(o.name);
     const logo =
       typeof o.logo === "string"
         ? o.logo
@@ -592,6 +592,7 @@ export default function AdminHomeClient({
   }));
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [ogModalOpen, setOgModalOpen] = useState(false);
+  const [socialUploadIndex, setSocialUploadIndex] = useState<number | null>(null);
   const [roleDraft, setRoleDraft] = useState("");
   const [rolesTab, setRolesTab] = useState<"az" | "en" | "ru">("az");
 
@@ -1408,54 +1409,67 @@ export default function AdminHomeClient({
                       markDirty();
                     }}
                     createItem={() => ({
-                      name: "",
+                      name: emptyL(),
                       logo: "",
                       url: "",
                     })}
                     keyExtractor={(_, i) => `sp-${i}`}
-                    addLabel="Müştəri əlavə et"
+                    addLabel="Şirkət əlavə et"
                     renderItem={(item, i) => (
-                      <div className="grid gap-2 sm:grid-cols-3">
-                        <input
-                          type="text"
+                      <div className="grid gap-2 sm:grid-cols-1 md:grid-cols-2">
+                        <LocalizedInput
+                          label="Ad"
                           value={item.name}
-                          onChange={(e) => {
+                          onChange={(v) => {
                             const next = [...social.items];
-                            next[i] = { ...item, name: e.target.value };
+                            next[i] = { ...item, name: v };
                             setSocial((s) => ({ ...s, items: next }));
                             markDirty();
                           }}
-                          placeholder="Ad"
-                          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                         />
-                        <input
-                          type="text"
-                          value={item.logo ?? item.logo_url ?? ""}
-                          onChange={(e) => {
-                            const next = [...social.items];
-                            next[i] = {
-                              ...item,
-                              logo: e.target.value,
-                              logo_url: e.target.value,
-                            };
-                            setSocial((s) => ({ ...s, items: next }));
-                            markDirty();
-                          }}
-                          placeholder="Logo URL"
-                          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
-                        <input
-                          type="url"
-                          value={item.url ?? ""}
-                          onChange={(e) => {
-                            const next = [...social.items];
-                            next[i] = { ...item, url: e.target.value };
-                            setSocial((s) => ({ ...s, items: next }));
-                            markDirty();
-                          }}
-                          placeholder="Link"
-                          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
+                        <div className="flex flex-col gap-2">
+                          <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Logo URL</label>
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={item.logo ?? item.logo_url ?? ""}
+                              onChange={(e) => {
+                                const next = [...social.items];
+                                next[i] = {
+                                  ...item,
+                                  logo: e.target.value,
+                                  logo_url: e.target.value,
+                                };
+                                setSocial((s) => ({ ...s, items: next }));
+                                markDirty();
+                              }}
+                              placeholder="Logo URL"
+                              className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setSocialUploadIndex(i)}
+                              className="rounded bg-gray-200 px-3 py-1 text-sm dark:bg-gray-700 dark:text-white"
+                            >
+                              Yüklə
+                            </button>
+                          </div>
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Sayt Linki (URL)</label>
+                          <input
+                            type="url"
+                            value={item.url ?? ""}
+                            onChange={(e) => {
+                              const next = [...social.items];
+                              next[i] = { ...item, url: e.target.value };
+                              setSocial((s) => ({ ...s, items: next }));
+                              markDirty();
+                            }}
+                            placeholder="Link (https://...)"
+                            className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                          />
+                        </div>
                       </div>
                     )}
                   />
@@ -2176,6 +2190,24 @@ export default function AdminHomeClient({
           ) : null}
         </div>
       </div>
+      {socialUploadIndex !== null && (
+        <ImageUploadModal
+          open={true}
+          onClose={() => setSocialUploadIndex(null)}
+          onSelect={(url) => {
+            const next = [...social.items];
+            next[socialUploadIndex] = {
+              ...next[socialUploadIndex],
+              logo: url,
+              logo_url: url,
+            };
+            setSocial((s) => ({ ...s, items: next }));
+            markDirty();
+          }}
+          folder="hero"
+          title="Şirkət loqosu seçin"
+        />
+      )}
     </AdminLayout>
   );
 }
