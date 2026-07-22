@@ -2204,7 +2204,7 @@ export default function AdminHomeClient({
             setSocial((s) => ({ ...s, items: next }));
             markDirty();
           }}
-          folder="hero"
+          folder="GENERAL"
           title="Şirkət loqosu seçin"
         />
       )}
