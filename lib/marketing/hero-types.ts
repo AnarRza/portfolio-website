@@ -1,7 +1,6 @@
 export type HeroLocalized = { az: string; en: string; ru: string };
 
 export type HeroData = {
-  /** Flat list or per-locale arrays from `hero.roles` (optional on merged hero doc). */
   roles?: string[] | Partial<Record<"az" | "en" | "ru", string[]>>;
   profile?: {
     name: string | HeroLocalized;
@@ -27,4 +26,9 @@ export type HeroData = {
         instagram?: string;
       }
     | Record<string, unknown>[];
+  floatingCards?: {
+    icon: string;
+    value: string | HeroLocalized;
+    label: string | HeroLocalized;
+  }[];
 };

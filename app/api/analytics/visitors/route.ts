@@ -5,7 +5,7 @@ export async function GET(req: NextRequest) {
   try {
     const config = await configService.getSiteConfig();
     
-    return NextResponse.json(config.analytics || {
+    return NextResponse.json(config.liveVisitors || {
       enabled: true,
       currentVisitors: Math.floor(Math.random() * 20) + 5,
       totalVisitors: 5847,

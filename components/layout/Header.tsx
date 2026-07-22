@@ -8,6 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import type { PublicNavbarDto } from "@/lib/types/nav-footer-public";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
 const FALLBACK_NAV: PublicNavbarDto = {
   logoType: "text",
@@ -388,6 +389,7 @@ export default function Header({
               ) : null}
             </nav>
 
+            <LanguageSwitcher variant={innerPage ? "inner" : "home"} />
             <ThemeToggle variant={innerPage ? "inner" : "home"} />
 
             <button

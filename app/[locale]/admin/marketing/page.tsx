@@ -47,7 +47,11 @@ export default function AdminMarketingPage() {
           },
           liveVisitors: {
             enabled: true,
-            showOnPages: ['home']
+            showOnPages: ['home'],
+            currentVisitors: 0,
+            todayVisitors: 0,
+            totalVisitors: 0,
+            position: 'top-right'
           },
           googleAnalytics: {
             enabled: false,
@@ -87,9 +91,13 @@ export default function AdminMarketingPage() {
           textColor: '#FFFFFF'
         },
         liveVisitors: {
-          enabled: true,
-          showOnPages: ['home']
-        },
+            enabled: true,
+            showOnPages: ['home'],
+            currentVisitors: 0,
+            todayVisitors: 0,
+            totalVisitors: 0,
+            position: 'top-right'
+          },
         googleAnalytics: {
           enabled: false,
           measurementId: ''
@@ -190,7 +198,7 @@ export default function AdminMarketingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-90">Canlı Ziyarətçi</p>
-                <p className="text-4xl font-bold">{config.analytics?.currentVisitors || 0}</p>
+                <p className="text-4xl font-bold">{config.liveVisitors?.currentVisitors || 0}</p>
               </div>
               <FaEye className="text-4xl opacity-50" />
             </div>
@@ -200,7 +208,7 @@ export default function AdminMarketingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-90">Bu Gün</p>
-                <p className="text-4xl font-bold">{config.analytics?.todayVisitors || 0}</p>
+                <p className="text-4xl font-bold">{config.liveVisitors?.todayVisitors || 0}</p>
               </div>
               <FaChartLine className="text-4xl opacity-50" />
             </div>
@@ -210,7 +218,7 @@ export default function AdminMarketingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm opacity-90">Ümumi</p>
-                <p className="text-4xl font-bold">{config.analytics?.totalVisitors || 0}</p>
+                <p className="text-4xl font-bold">{config.liveVisitors?.totalVisitors || 0}</p>
               </div>
               <FaChartLine className="text-4xl opacity-50" />
             </div>
@@ -487,17 +495,17 @@ export default function AdminMarketingPage() {
             </div>
           )}
 
-          {activeTab === 'analytics' && config.analytics && (
+          {activeTab === 'analytics' && config.liveVisitors && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold">Live Visitor Counter</h2>
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
-                    checked={config.analytics.enabled}
+                    checked={config.liveVisitors.enabled}
                     onChange={(e) => setConfig({
                       ...config,
-                      analytics: { ...config.analytics, enabled: e.target.checked }
+                      analytics: { ...config.liveVisitors, enabled: e.target.checked }
                     })}
                     className="rounded"
                   />
@@ -510,10 +518,10 @@ export default function AdminMarketingPage() {
                   <label className="block text-sm font-medium mb-2">Canlı Ziyarətçi</label>
                   <input
                     type="number"
-                    value={config.analytics.currentVisitors}
+                    value={config.liveVisitors.currentVisitors}
                     onChange={(e) => setConfig({
                       ...config,
-                      analytics: { ...config.analytics, currentVisitors: parseInt(e.target.value) }
+                      analytics: { ...config.liveVisitors, currentVisitors: parseInt(e.target.value) }
                     })}
                     className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   />
@@ -522,10 +530,10 @@ export default function AdminMarketingPage() {
                   <label className="block text-sm font-medium mb-2">Bu Gün</label>
                   <input
                     type="number"
-                    value={config.analytics.todayVisitors}
+                    value={config.liveVisitors.todayVisitors}
                     onChange={(e) => setConfig({
                       ...config,
-                      analytics: { ...config.analytics, todayVisitors: parseInt(e.target.value) }
+                      analytics: { ...config.liveVisitors, todayVisitors: parseInt(e.target.value) }
                     })}
                     className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   />
@@ -534,10 +542,10 @@ export default function AdminMarketingPage() {
                   <label className="block text-sm font-medium mb-2">Ümumi</label>
                   <input
                     type="number"
-                    value={config.analytics.totalVisitors}
+                    value={config.liveVisitors.totalVisitors}
                     onChange={(e) => setConfig({
                       ...config,
-                      analytics: { ...config.analytics, totalVisitors: parseInt(e.target.value) }
+                      analytics: { ...config.liveVisitors, totalVisitors: parseInt(e.target.value) }
                     })}
                     className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   />
@@ -547,10 +555,10 @@ export default function AdminMarketingPage() {
               <div>
                 <label className="block text-sm font-medium mb-2">Mövqe</label>
                 <select
-                  value={config.analytics.position}
+                  value={config.liveVisitors.position}
                   onChange={(e) => setConfig({
                     ...config,
-                    analytics: { ...config.analytics, position: e.target.value }
+                    analytics: { ...config.liveVisitors, position: e.target.value }
                   })}
                   className="w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 >

@@ -198,33 +198,43 @@ async function getStats(): Promise<MediaStatsRow> {
   const now = new Date();
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [totalCount, agg, thisMonth, groups] = await Promise.all([
-    prisma.mediaFile.count(),
-    prisma.mediaFile.aggregate({ _sum: { size: true } }),
-    prisma.mediaFile.count({
-      where: { createdAt: { gte: startMonth } },
-    }),
-    prisma.mediaFile.groupBy({
-      by: ["folder"],
-      _count: { _all: true },
-    }),
-  ]);
+  const rows = await prisma.$queryRaw<
+    Array<{
+      totalcount: bigint;
+      totalsize: bigint | null;
+      thismonth: bigint;
+      blog: bigint;
+      testimonials: bigint;
+      case_studies: bigint;
+      about: bigint;
+      general: bigint;
+    }>
+  >`
+    SELECT
+      COUNT(*) AS totalcount,
+      COALESCE(SUM(size), 0) AS totalsize,
+      COUNT(*) FILTER (WHERE "createdAt" >= ${startMonth}) AS thismonth,
+      COUNT(*) FILTER (WHERE folder = 'BLOG') AS blog,
+      COUNT(*) FILTER (WHERE folder = 'TESTIMONIALS') AS testimonials,
+      COUNT(*) FILTER (WHERE folder = 'CASE_STUDIES') AS case_studies,
+      COUNT(*) FILTER (WHERE folder = 'ABOUT') AS about,
+      COUNT(*) FILTER (WHERE folder = 'GENERAL') AS general
+    FROM "MediaFile"
+  `;
+  const row = rows[0];
 
   const folderCounts: MediaFolderCounts = {
-    BLOG: 0,
-    TESTIMONIALS: 0,
-    CASE_STUDIES: 0,
-    ABOUT: 0,
-    GENERAL: 0,
+    BLOG: Number(row?.blog ?? 0),
+    TESTIMONIALS: Number(row?.testimonials ?? 0),
+    CASE_STUDIES: Number(row?.case_studies ?? 0),
+    ABOUT: Number(row?.about ?? 0),
+    GENERAL: Number(row?.general ?? 0),
   };
-  for (const g of groups) {
-    folderCounts[g.folder] = g._count._all;
-  }
 
   return {
-    totalCount,
-    totalSize: agg._sum.size ?? 0,
-    thisMonth,
+    totalCount: Number(row?.totalcount ?? 0),
+    totalSize: Number(row?.totalsize ?? 0),
+    thisMonth: Number(row?.thismonth ?? 0),
     folderCounts,
   };
 }

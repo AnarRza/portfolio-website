@@ -470,13 +470,15 @@ export default function BlogAdminListTab({ locale }: Props) {
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const rawSlug = slugFor(post);
+                            const cleanSlug = rawSlug.replace(/^\/+/, "");
                             window.open(
-                              `/${locale}/blog/${encodeURIComponent(slugFor(post))}?preview=true`,
+                              `/${locale}/blog/${encodeURIComponent(cleanSlug)}?preview=true`,
                               "_blank",
                               "noopener,noreferrer",
-                            )
-                          }
+                            );
+                          }}
                           className="mr-2 inline-flex rounded p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
                           title="Önizləmə"
                         >

@@ -120,6 +120,22 @@ async function localeBreakdown(params: {
   return rows.map((r) => ({ locale: r.locale, count: r._count.locale }));
 }
 
+async function createAnalyticsEvent(data: Prisma.AnalyticsEventCreateInput) {
+  return prisma.analyticsEvent.create({ data });
+}
+
+async function listPageViewsRange(from: Date, to: Date): Promise<PageView[]> {
+  return prisma.pageView.findMany({
+    where: { createdAt: { gte: from, lte: to } },
+  });
+}
+
+async function listAnalyticsEventsRange(from: Date, to: Date) {
+  return prisma.analyticsEvent.findMany({
+    where: { createdAt: { gte: from, lte: to } },
+  });
+}
+
 export const analyticsRepository = {
   createPageView,
   countSessionViewsOnDay,
@@ -129,4 +145,7 @@ export const analyticsRepository = {
   topPaths,
   topReferrers,
   localeBreakdown,
+  createAnalyticsEvent,
+  listPageViewsRange,
+  listAnalyticsEventsRange,
 };

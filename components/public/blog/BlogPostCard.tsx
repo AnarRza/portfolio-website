@@ -47,7 +47,9 @@ export function BlogPostCard({
   index,
 }: Props) {
   const loc = pickLocale(locale);
-  const href = `/${locale}/blog/${post.slug[loc] || post.slug.az}`;
+  const rawSlug = post.slug[loc] || post.slug.az;
+  const cleanSlug = rawSlug.replace(/^\/+/, "");
+  const href = `/${locale}/blog/${cleanSlug}`;
   const title = post.title[loc] || post.title.az;
   const excerpt = post.excerpt[loc] || post.excerpt.az;
   const primaryTag = post.tags[0];

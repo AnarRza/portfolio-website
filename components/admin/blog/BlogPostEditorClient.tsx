@@ -376,7 +376,8 @@ export default function BlogPostEditorClient({
       toast("Əvvəl slug və ya AZ başlıq doldurun", "info");
       return;
     }
-    window.open(`/${locale}/blog/${encodeURIComponent(s)}?preview=true`, "_blank", "noopener,noreferrer");
+    const cleanSlug = s.replace(/^\/+/, "");
+    window.open(`/${locale}/blog/${encodeURIComponent(cleanSlug)}?preview=true`, "_blank", "noopener,noreferrer");
   }, [locale, previewSlug, toast]);
 
   const onSubmit = (e: FormEvent) => {

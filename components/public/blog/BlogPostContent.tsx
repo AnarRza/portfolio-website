@@ -339,7 +339,7 @@ export default function BlogPostContent({
                     {relatedPosts.map((rp) => (
                       <Link
                         key={rp.slug}
-                        href={`/${locale}/blog/${rp.slug}`}
+                        href={`/${locale}/blog/${rp.slug.replace(/^\/+/, "")}`}
                         className="group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-shadow hover:shadow-xl dark:border-white/10 dark:bg-white/[0.04]"
                       >
                         {rp.coverImage ? (
@@ -405,7 +405,7 @@ export default function BlogPostContent({
                       {relatedPosts.map((rp) => (
                         <li key={rp.slug}>
                           <Link
-                            href={`/${locale}/blog/${rp.slug}`}
+                            href={`/${locale}/blog/${rp.slug.replace(/^\/+/, "")}`}
                             className="block rounded-lg border border-[var(--color-border)] p-3 text-sm transition-colors hover:border-[var(--color-accent)]/40 dark:border-white/10"
                           >
                             <span className="line-clamp-2 font-medium text-[var(--color-text)]">

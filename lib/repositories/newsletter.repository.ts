@@ -168,15 +168,32 @@ async function countByStatus(): Promise<{
   start.setUTCDate(1);
   start.setUTCHours(0, 0, 0, 0);
 
-  const [total, active, pending, unsubscribed, bounced, thisMonth] =
-    await Promise.all([
-      prisma.newsletterSubscriber.count(),
-      prisma.newsletterSubscriber.count({ where: { status: "ACTIVE" } }),
-      prisma.newsletterSubscriber.count({ where: { status: "PENDING" } }),
-      prisma.newsletterSubscriber.count({ where: { status: "UNSUBSCRIBED" } }),
-      prisma.newsletterSubscriber.count({ where: { status: "BOUNCED" } }),
-      prisma.newsletterSubscriber.count({ where: { createdAt: { gte: start } } }),
-    ]);
+  const rows = await prisma.$queryRaw<
+    Array<{
+      total: bigint;
+      active: bigint;
+      pending: bigint;
+      unsubscribed: bigint;
+      bounced: bigint;
+      thismonth: bigint;
+    }>
+  >`
+    SELECT
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE status = 'ACTIVE') AS active,
+      COUNT(*) FILTER (WHERE status = 'PENDING') AS pending,
+      COUNT(*) FILTER (WHERE status = 'UNSUBSCRIBED') AS unsubscribed,
+      COUNT(*) FILTER (WHERE status = 'BOUNCED') AS bounced,
+      COUNT(*) FILTER (WHERE "createdAt" >= ${start}) AS thismonth
+    FROM "NewsletterSubscriber"
+  `;
+  const row = rows[0];
+  const total = Number(row?.total ?? 0);
+  const active = Number(row?.active ?? 0);
+  const pending = Number(row?.pending ?? 0);
+  const unsubscribed = Number(row?.unsubscribed ?? 0);
+  const bounced = Number(row?.bounced ?? 0);
+  const thisMonth = Number(row?.thismonth ?? 0);
 
   return { total, active, pending, unsubscribed, bounced, thisMonth };
 }

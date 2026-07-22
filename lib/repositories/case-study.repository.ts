@@ -321,16 +321,31 @@ async function countByStatus(): Promise<{
   archived: number;
   featured: number;
 }> {
-  const [total, published, draft, archived, featured] = await Promise.all([
-    prisma.caseStudy.count(),
-    prisma.caseStudy.count({ where: { status: "PUBLISHED" } }),
-    prisma.caseStudy.count({ where: { status: "DRAFT" } }),
-    prisma.caseStudy.count({ where: { status: "ARCHIVED" } }),
-    prisma.caseStudy.count({
-      where: { status: "PUBLISHED", featured: true },
-    }),
-  ]);
-  return { total, published, draft, archived, featured };
+  const rows = await prisma.$queryRaw<
+    Array<{
+      total: bigint;
+      published: bigint;
+      draft: bigint;
+      archived: bigint;
+      featured: bigint;
+    }>
+  >`
+    SELECT
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE status = 'PUBLISHED') AS published,
+      COUNT(*) FILTER (WHERE status = 'DRAFT') AS draft,
+      COUNT(*) FILTER (WHERE status = 'ARCHIVED') AS archived,
+      COUNT(*) FILTER (WHERE status = 'PUBLISHED' AND featured = true) AS featured
+    FROM "CaseStudy"
+  `;
+  const row = rows[0];
+  return {
+    total: Number(row?.total ?? 0),
+    published: Number(row?.published ?? 0),
+    draft: Number(row?.draft ?? 0),
+    archived: Number(row?.archived ?? 0),
+    featured: Number(row?.featured ?? 0),
+  };
 }
 
 async function slugExists(slug: string, excludeId?: string): Promise<boolean> {

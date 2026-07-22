@@ -174,6 +174,40 @@ async function countCreatedSince(since: Date): Promise<number> {
   });
 }
 
+async function getLeadStats(weekStart: Date): Promise<{
+  total: number;
+  newCount: number;
+  replied: number;
+  archived: number;
+  thisWeek: number;
+}> {
+  const rows = await prisma.$queryRaw<
+    Array<{
+      total: bigint;
+      newcount: bigint;
+      replied: bigint;
+      archived: bigint;
+      thisweek: bigint;
+    }>
+  >`
+    SELECT
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE status = 'NEW' AND "archivedAt" IS NULL) AS newcount,
+      COUNT(*) FILTER (WHERE status = 'REPLIED' AND "archivedAt" IS NULL) AS replied,
+      COUNT(*) FILTER (WHERE "archivedAt" IS NOT NULL) AS archived,
+      COUNT(*) FILTER (WHERE "createdAt" >= ${weekStart}) AS thisweek
+    FROM "ContactSubmission"
+  `;
+  const row = rows[0];
+  return {
+    total: Number(row?.total ?? 0),
+    newCount: Number(row?.newcount ?? 0),
+    replied: Number(row?.replied ?? 0),
+    archived: Number(row?.archived ?? 0),
+    thisWeek: Number(row?.thisweek ?? 0),
+  };
+}
+
 async function findManyLeadsForExport(
   filter: LeadRepoFilter,
   sort: LeadRepoSort,
@@ -222,6 +256,7 @@ export const contactRepository = {
   countLeads,
   countGroupedByStatus,
   countCreatedSince,
+  getLeadStats,
   findManyLeadsForExport,
   bulkUpdateMany,
   bulkHardDelete,

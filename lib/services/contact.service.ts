@@ -670,19 +670,8 @@ export type LeadStatsDto = {
 
 export async function getLeadStats(): Promise<LeadStatsDto> {
   const weekStart = startOfWeekUtcMonday();
-  const [total, newCount, replied, archived, thisWeek] = await Promise.all([
-    prisma.contactSubmission.count(),
-    prisma.contactSubmission.count({
-      where: { status: "NEW", archivedAt: null },
-    }),
-    prisma.contactSubmission.count({
-      where: { status: "REPLIED", archivedAt: null },
-    }),
-    prisma.contactSubmission.count({
-      where: { archivedAt: { not: null } },
-    }),
-    contactRepository.countCreatedSince(weekStart),
-  ]);
+  const { total, newCount, replied, archived, thisWeek } =
+    await contactRepository.getLeadStats(weekStart);
 
   return {
     total,

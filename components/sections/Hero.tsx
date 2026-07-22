@@ -328,18 +328,32 @@ export default function Hero({ initialData }: { initialData: HeroData | null }) 
         <div className="hero-split-el hero-split-el--visual order-1 flex justify-center lg:order-2 lg:col-span-2">
           <div className="hero-split-visual">
             <div className="hero-split-photo-bg" aria-hidden />
-            <div
-              className="hero-split-fcard hero-split-fcard--tl"
-              aria-hidden
-            >
-              ✓ {proj}+ {ui.cardProjects}
-            </div>
-            <div
-              className="hero-split-fcard hero-split-fcard--br hero-split-fcard--delay"
-              aria-hidden
-            >
-              ⭐ 5.0 {ui.cardRating}
-            </div>
+            {initialData?.floatingCards && initialData.floatingCards.length > 0 ? (
+              initialData.floatingCards.slice(0, 2).map((fc, i) => (
+                <div
+                  key={i}
+                  className={`hero-split-fcard ${i === 0 ? "hero-split-fcard--tl" : "hero-split-fcard--br hero-split-fcard--delay"}`}
+                  aria-hidden
+                >
+                  {fc.icon} {loc(fc.value as L | string | undefined, locale)} {loc(fc.label as L | string | undefined, locale)}
+                </div>
+              ))
+            ) : (
+              <>
+                <div
+                  className="hero-split-fcard hero-split-fcard--tl"
+                  aria-hidden
+                >
+                  ✓ {proj}+ {ui.cardProjects}
+                </div>
+                <div
+                  className="hero-split-fcard hero-split-fcard--br hero-split-fcard--delay"
+                  aria-hidden
+                >
+                  ⭐ 5.0 {ui.cardRating}
+                </div>
+              </>
+            )}
             <div className="hero-split-photo-ring">
               <div className="hero-split-photo-ring__spin" aria-hidden />
               <div className="hero-split-photo-pill">{ui.photoPill}</div>

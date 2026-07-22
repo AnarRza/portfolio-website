@@ -95,16 +95,31 @@ async function countByStatusBuckets(): Promise<{
   rejected: number;
   featured: number;
 }> {
-  const [total, pending, approved, rejected, featured] = await Promise.all([
-    prisma.testimonial.count(),
-    prisma.testimonial.count({ where: { status: "PENDING" } }),
-    prisma.testimonial.count({ where: { status: "APPROVED" } }),
-    prisma.testimonial.count({ where: { status: "REJECTED" } }),
-    prisma.testimonial.count({
-      where: { status: "APPROVED", featured: true },
-    }),
-  ]);
-  return { total, pending, approved, rejected, featured };
+  const rows = await prisma.$queryRaw<
+    Array<{
+      total: bigint;
+      pending: bigint;
+      approved: bigint;
+      rejected: bigint;
+      featured: bigint;
+    }>
+  >`
+    SELECT
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE status = 'PENDING') AS pending,
+      COUNT(*) FILTER (WHERE status = 'APPROVED') AS approved,
+      COUNT(*) FILTER (WHERE status = 'REJECTED') AS rejected,
+      COUNT(*) FILTER (WHERE status = 'APPROVED' AND featured = true) AS featured
+    FROM "Testimonial"
+  `;
+  const row = rows[0];
+  return {
+    total: Number(row?.total ?? 0),
+    pending: Number(row?.pending ?? 0),
+    approved: Number(row?.approved ?? 0),
+    rejected: Number(row?.rejected ?? 0),
+    featured: Number(row?.featured ?? 0),
+  };
 }
 
 async function updateSortOrders(orderedIds: string[]): Promise<void> {

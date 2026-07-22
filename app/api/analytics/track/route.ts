@@ -56,6 +56,9 @@ export async function POST(request: NextRequest) {
     userAgent: ua,
     ip,
     sessionId: parsed.data.sessionId ?? null,
+    utmSource: parsed.data.utmSource ?? null,
+    utmMedium: parsed.data.utmMedium ?? null,
+    utmCampaign: parsed.data.utmCampaign ?? null,
   });
 
   return NextResponse.json({ ok: true });

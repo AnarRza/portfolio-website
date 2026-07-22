@@ -65,12 +65,13 @@ export function rebuildHeroProfileContentFromDoc(doc: Record<string, unknown>): 
     newProfile.projectsCompleted = projectsCompleted;
 
   const bioL = asHeroLocaleStrings(doc.bio);
-  const roles = Array.isArray(doc.roles)
-    ? doc.roles
-        .map((x) => (typeof x === "string" ? x.trim() : ""))
-        .filter(Boolean)
-    : [];
-  const titleFromRole = roles[0]?.trim() ?? "";
+  const rolesRaw = doc.roles;
+  let titleFromRole = "";
+  if (Array.isArray(rolesRaw)) {
+    titleFromRole = rolesRaw.find((x) => typeof x === "string" && x.trim())?.trim() ?? "";
+  } else if (isRecord(rolesRaw) && Array.isArray(rolesRaw.az)) {
+    titleFromRole = rolesRaw.az.find((x) => typeof x === "string" && x.trim())?.trim() ?? "";
+  }
 
   const ctaRows = Array.isArray(doc.cta) ? doc.cta : [];
   const parsedCtas: ParsedCta[] = ctaRows.map((row) => {
@@ -103,14 +104,28 @@ export function rebuildHeroProfileContentFromDoc(doc: Record<string, unknown>): 
   }
   if (primaryCta) {
     const lab = asHeroLocaleStrings(primaryCta.label);
-    if (hasAnyLocale(lab)) newContent.ctaPrimary = lab;
-    if (primaryCta.url.trim()) newContent.ctaPrimaryUrl = primaryCta.url.trim();
+    if (hasAnyLocale(lab)) {
+      newContent.ctaPrimary = lab;
+    } else {
+      newContent.ctaPrimary = { az: "", en: "", ru: "" };
+    }
+    newContent.ctaPrimaryUrl = primaryCta.url.trim() || "";
+  } else {
+    newContent.ctaPrimary = { az: "", en: "", ru: "" };
+    newContent.ctaPrimaryUrl = "";
   }
+  
   if (secondaryCta) {
     const lab = asHeroLocaleStrings(secondaryCta.label);
-    if (hasAnyLocale(lab)) newContent.ctaSecondary = lab;
-    if (secondaryCta.url.trim())
-      newContent.ctaSecondaryUrl = secondaryCta.url.trim();
+    if (hasAnyLocale(lab)) {
+      newContent.ctaSecondary = lab;
+    } else {
+      newContent.ctaSecondary = { az: "", en: "", ru: "" };
+    }
+    newContent.ctaSecondaryUrl = secondaryCta.url.trim() || "";
+  } else {
+    newContent.ctaSecondary = { az: "", en: "", ru: "" };
+    newContent.ctaSecondaryUrl = "";
   }
 
   return { profile: newProfile, content: newContent };

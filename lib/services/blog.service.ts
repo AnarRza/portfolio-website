@@ -72,7 +72,14 @@ async function getPostBySlug(
   slug: string,
   locale?: string,
 ): Promise<BlogPostWithRelations | null> {
-  const post = await blogRepository.findBySlug(slug);
+  const cleanSlug = slug.replace(/^\/+/, "");
+  let post = await blogRepository.findBySlug(cleanSlug);
+  if (!post && cleanSlug !== slug) {
+    post = await blogRepository.findBySlug(slug);
+  }
+  if (!post) {
+    post = await blogRepository.findBySlug("/" + cleanSlug);
+  }
   if (!post || !post.published) return null;
   if (locale && !hasLocaleTitle(post.title, locale)) return null;
 
@@ -88,7 +95,14 @@ async function getPostBySlugForPreview(
   slug: string,
   locale: string,
 ): Promise<BlogPostWithRelations | null> {
-  const post = await blogRepository.findBySlug(slug);
+  const cleanSlug = slug.replace(/^\/+/, "");
+  let post = await blogRepository.findBySlug(cleanSlug);
+  if (!post && cleanSlug !== slug) {
+    post = await blogRepository.findBySlug(slug);
+  }
+  if (!post) {
+    post = await blogRepository.findBySlug("/" + cleanSlug);
+  }
   if (!post) return null;
   if (!hasLocaleTitle(post.title, locale)) return null;
   return post;

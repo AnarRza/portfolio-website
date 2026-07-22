@@ -52,7 +52,7 @@ export function BlogIndexHero({
 
   const ft = featured
     ? {
-        href: `/${locale}/blog/${featured.slug[loc] || featured.slug.az}`,
+        href: `/${locale}/blog/${(featured.slug[loc] || featured.slug.az).replace(/^\/+/, "")}`,
         title: featured.title[loc] || featured.title.az,
         excerpt: featured.excerpt[loc] || featured.excerpt.az,
         cover: featured.coverImage,

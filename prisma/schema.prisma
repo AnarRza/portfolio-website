@@ -416,16 +416,33 @@ model GdprConfig {
 }
 
 model PageView {
-  id        String   @id @default(cuid())
-  path      String
-  locale    String
-  referrer  String?
-  userAgent String?
-  ipHash    String?
-  sessionId String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  path        String
+  locale      String
+  referrer    String?
+  userAgent   String?
+  ipHash      String?
+  sessionId   String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  createdAt   DateTime @default(now())
 
   @@index([path, createdAt])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  category    String   // e.g. "click", "theme", "engagement"
+  action      String   // e.g. "download_cv", "toggle", "time_on_page"
+  label       String?  // e.g. "Dark Mode", "55s"
+  value       Int?     // e.g. 55 (seconds)
+  path        String
+  ipHash      String?
+  sessionId   String?
+  createdAt   DateTime @default(now())
+
+  @@index([category, action, createdAt])
 }
 
 model DailyStats {

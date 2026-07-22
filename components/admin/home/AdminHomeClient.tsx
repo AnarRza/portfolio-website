@@ -60,7 +60,7 @@ type HeroCtaRow = {
   url: string;
   style: "primary" | "secondary" | "ghost";
 };
-type HeroFloatRow = { icon: string; value: string; label: string };
+type HeroFloatRow = { icon: string; value: L; label: L };
 
 type SocialProofClientRow = {
   name: string;
@@ -450,7 +450,7 @@ function parseTestimonialsForm(raw: unknown): TestimonialsForm {
 
 function parseHeroForm(raw: unknown): {
   name: L;
-  roles: string[];
+  roles: { az: string[]; en: string[]; ru: string[] };
   bio: L;
   photo: string;
   stats: HeroStatRow[];
@@ -461,7 +461,7 @@ function parseHeroForm(raw: unknown): {
   if (!isRecord(raw)) {
     return {
       name: emptyL(),
-      roles: [],
+      roles: { az: [], en: [], ru: [] },
       bio: emptyL(),
       photo: "",
       stats: [],
@@ -473,11 +473,19 @@ function parseHeroForm(raw: unknown): {
   const name = asL(raw.name);
   const bio = asL(raw.bio);
   const photo = typeof raw.photo === "string" ? raw.photo : "";
-  const roles = Array.isArray(raw.roles)
-    ? (raw.roles as unknown[])
-        .map((x) => (typeof x === "string" ? x.trim() : ""))
-        .filter(Boolean)
-    : [];
+  
+  let roles = { az: [] as string[], en: [] as string[], ru: [] as string[] };
+  if (isRecord(raw.roles)) {
+    const r = raw.roles as Record<string, unknown>;
+    roles = {
+      az: Array.isArray(r.az) ? r.az.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean) : [],
+      en: Array.isArray(r.en) ? r.en.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean) : [],
+      ru: Array.isArray(r.ru) ? r.ru.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean) : [],
+    };
+  } else if (Array.isArray(raw.roles)) {
+    const arr = (raw.roles as unknown[]).map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean);
+    roles = { az: arr, en: arr, ru: arr };
+  }
   const stats: HeroStatRow[] = Array.isArray(raw.stats)
     ? (raw.stats as unknown[]).map((row) => {
         const o = isRecord(row) ? row : {};
@@ -524,8 +532,8 @@ function parseHeroForm(raw: unknown): {
         const o = isRecord(row) ? row : {};
         return {
           icon: typeof o.icon === "string" ? o.icon : "✦",
-          value: typeof o.value === "string" ? o.value : String(o.value ?? ""),
-          label: typeof o.label === "string" ? o.label : "",
+          value: asL(o.value),
+          label: asL(o.label),
         };
       })
     : [];
@@ -585,6 +593,7 @@ export default function AdminHomeClient({
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [ogModalOpen, setOgModalOpen] = useState(false);
   const [roleDraft, setRoleDraft] = useState("");
+  const [rolesTab, setRolesTab] = useState<"az" | "en" | "ru">("az");
 
   const testimonialsAdminHref = "/admin/testimonials";
   const faqAdminHref = "/admin/faq";
@@ -701,8 +710,6 @@ export default function AdminHomeClient({
     return () => {
       cancelled = true;
     };
-    // toast is stable enough; omit to avoid effect churn if provider re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadSection covers tab fetches
   }, [activeTab, loadSection]);
 
   const markDirty = useCallback(() => setDirty(true), []);
@@ -920,10 +927,16 @@ export default function AdminHomeClient({
   const addRole = useCallback(() => {
     const t = roleDraft.trim();
     if (!t) return;
-    setHero((h) => ({ ...h, roles: [...h.roles, t] }));
+    setHero((h) => ({
+      ...h,
+      roles: {
+        ...h.roles,
+        [rolesTab]: [...h.roles[rolesTab], t],
+      },
+    }));
     setRoleDraft("");
     markDirty();
-  }, [roleDraft, markDirty]);
+  }, [roleDraft, markDirty, rolesTab]);
 
   return (
     <AdminLayout>
@@ -1036,8 +1049,24 @@ export default function AdminHomeClient({
                     <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
                       Rol sətirləri (typewriter)
                     </label>
+                    <div className="mb-2 flex gap-1 border-b border-gray-200 dark:border-gray-700">
+                      {(["az", "en", "ru"] as const).map((loc) => (
+                        <button
+                          key={loc}
+                          type="button"
+                          onClick={() => setRolesTab(loc)}
+                          className={`px-3 py-1 text-xs font-semibold uppercase transition-colors ${
+                            rolesTab === loc
+                              ? "border-b-2 border-primary text-primary"
+                              : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                          }`}
+                        >
+                          {loc}
+                        </button>
+                      ))}
+                    </div>
                     <div className="flex flex-wrap gap-2">
-                      {hero.roles.map((r, i) => (
+                      {hero.roles[rolesTab].map((r, i) => (
                         <span
                           key={`${r}-${i}`}
                           className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-xs dark:bg-gray-700"
@@ -1049,7 +1078,10 @@ export default function AdminHomeClient({
                             onClick={() => {
                               setHero((h) => ({
                                 ...h,
-                                roles: h.roles.filter((_, j) => j !== i),
+                                roles: {
+                                  ...h.roles,
+                                  [rolesTab]: h.roles[rolesTab].filter((_, j) => j !== i),
+                                },
                               }));
                               markDirty();
                             }}
@@ -1066,6 +1098,12 @@ export default function AdminHomeClient({
                         onChange={(e) => setRoleDraft(e.target.value)}
                         placeholder="Yeni rol"
                         className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addRole();
+                          }
+                        }}
                       />
                       <button
                         type="button"
@@ -1285,8 +1323,8 @@ export default function AdminHomeClient({
                     }}
                     createItem={() => ({
                       icon: "✦",
-                      value: "",
-                      label: "",
+                      value: emptyL(),
+                      label: emptyL(),
                     })}
                     keyExtractor={(_, i) => `fc-${i}`}
                     addLabel="Kart əlavə et"
@@ -1304,30 +1342,30 @@ export default function AdminHomeClient({
                           placeholder="icon"
                           className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                         />
-                        <input
-                          type="text"
-                          value={item.value}
-                          onChange={(e) => {
-                            const next = [...hero.floatingCards];
-                            next[i] = { ...item, value: e.target.value };
-                            setHero((h) => ({ ...h, floatingCards: next }));
-                            markDirty();
-                          }}
-                          placeholder="dəyər"
-                          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
-                        <input
-                          type="text"
-                          value={item.label}
-                          onChange={(e) => {
-                            const next = [...hero.floatingCards];
-                            next[i] = { ...item, label: e.target.value };
-                            setHero((h) => ({ ...h, floatingCards: next }));
-                            markDirty();
-                          }}
-                          placeholder="etiket"
-                          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
+                        <div className="sm:col-span-2">
+                          <LocalizedInput
+                            label="Dəyər"
+                            value={item.value}
+                            onChange={(v) => {
+                              const next = [...hero.floatingCards];
+                              next[i] = { ...item, value: v };
+                              setHero((h) => ({ ...h, floatingCards: next }));
+                              markDirty();
+                            }}
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <LocalizedInput
+                            label="Etiket"
+                            value={item.label}
+                            onChange={(v) => {
+                              const next = [...hero.floatingCards];
+                              next[i] = { ...item, label: v };
+                              setHero((h) => ({ ...h, floatingCards: next }));
+                              markDirty();
+                            }}
+                          />
+                        </div>
                       </div>
                     )}
                   />
