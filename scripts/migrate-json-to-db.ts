@@ -15,7 +15,6 @@ import {
   DEFAULT_METRICS_HOME,
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
-  DEFAULT_PROCESS,
 } from "../lib/marketing/default-home-data";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -97,12 +96,6 @@ async function migrateDefaultMarketingSiteConfig() {
     } as unknown as Prisma.InputJsonValue,
     "metrics",
     "Metrics counters",
-  );
-  await ensureSiteConfigIfMissing(
-    "process.steps",
-    DEFAULT_PROCESS as unknown as Prisma.InputJsonValue,
-    "process",
-    "Process steps",
   );
   await ensureSiteConfigIfMissing(
     "pricing.tiers",
