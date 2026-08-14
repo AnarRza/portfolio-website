@@ -1,6 +1,4 @@
-/**
- * Compact relative time strings for admin UI (Azerbaijani).
- */
+
 export function formatRelativeTimeAz(iso: string, nowMs: number = Date.now()): string {
   const t = new Date(iso).getTime();
   if (!Number.isFinite(t)) return "";
