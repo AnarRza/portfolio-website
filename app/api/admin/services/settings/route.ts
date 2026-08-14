@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, hasPermission } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
 import { serviceRepository } from "@/lib/repositories/service.repository";
 import { z } from "zod";
 
@@ -18,6 +19,7 @@ const settingsSchema = z.object({
   columnsTablet: z.number().int().min(1).max(4),
   cardStyle: z.string(),
   showBadges: z.boolean(),
+  showBullets: z.boolean(),
   featuredEnabled: z.boolean(),
 });
 

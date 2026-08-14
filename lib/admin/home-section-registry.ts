@@ -4,7 +4,6 @@ export const HOME_ADMIN_SECTIONS = [
   "hero",
   "metrics",
   "skills",
-  "process",
   "pricing",
   "testimonials",
   "blog",
@@ -43,13 +42,6 @@ export function listWriteTargetsForSection(
     case "metrics":
       return [
         { key: "metrics.counters", group: "marketing", label: "Home metrics" },
-      ];
-    case "process":
-      return [
-        { key: "process.steps", group: "process", label: "Process steps" },
-        { key: "process.heading", group: "process", label: "Process heading" },
-        { key: "process.subtitle", group: "process", label: "Process subtitle" },
-        { key: "process.overline", group: "process", label: "Process overline" },
       ];
     case "pricing":
       return [

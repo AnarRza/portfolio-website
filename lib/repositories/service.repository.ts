@@ -30,18 +30,21 @@ export const serviceRepository = {
   ),
 
   async updateService(id: string, data: any) {
+    if (data.emphasis !== undefined) {
+      data.isFeatured = data.emphasis === "featured";
+    }
+    
     if (data.isFeatured) {
-      await prisma.$transaction([
-        prisma.service.updateMany({
+      return prisma.$transaction(async (tx) => {
+        await tx.service.updateMany({
           where: { isFeatured: true },
-          data: { isFeatured: false },
-        }),
-        prisma.service.update({
+          data: { isFeatured: false, emphasis: "standard" },
+        });
+        return tx.service.update({
           where: { id },
           data,
-        }),
-      ]);
-      return this.getServiceById(id);
+        });
+      });
     }
     return prisma.service.update({
       where: { id },
@@ -50,11 +53,15 @@ export const serviceRepository = {
   },
 
   async createService(data: any) {
+    if (data.emphasis !== undefined) {
+      data.isFeatured = data.emphasis === "featured";
+    }
+
     if (data.isFeatured) {
       return prisma.$transaction(async (tx) => {
         await tx.service.updateMany({
           where: { isFeatured: true },
-          data: { isFeatured: false },
+          data: { isFeatured: false, emphasis: "standard" },
         });
         return tx.service.create({ data });
       });

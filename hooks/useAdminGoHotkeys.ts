@@ -15,9 +15,7 @@ type Options = {
   enabled: boolean;
 };
 
-/**
- * Sequential `g` + second key (vim-style) within a short window for admin navigation.
- */
+
 export function useAdminGoHotkeys({ locale, enabled }: Options): void {
   const router = useRouter();
   const pendingRef = useRef<number | null>(null);

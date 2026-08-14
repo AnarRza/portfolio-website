@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, hasPermission } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
 import { serviceRepository } from "@/lib/repositories/service.repository";
 import { z } from "zod";
 
@@ -15,6 +16,13 @@ const serviceSchema = z.object({
   badgeLabelAz: z.string().nullable().optional(),
   badgeLabelEn: z.string().nullable().optional(),
   badgeLabelRu: z.string().nullable().optional(),
+  bulletsAz: z.array(z.string()).default([]),
+  bulletsEn: z.array(z.string()).default([]),
+  bulletsRu: z.array(z.string()).default([]),
+  categoryAz: z.string().nullable().optional(),
+  categoryEn: z.string().nullable().optional(),
+  categoryRu: z.string().nullable().optional(),
+  emphasis: z.string().default("standard"),
   isFeatured: z.boolean().default(false),
   metricValue: z.string().nullable().optional(),
   metricLabelAz: z.string().nullable().optional(),

@@ -18,6 +18,7 @@ export type Resource =
   | "media"
   | "testimonials"
   | "trusted-companies"
+  | "process"
   | "leads"
   | "newsletter"
   | "about"
@@ -49,6 +50,7 @@ export const PERMISSION_MATRIX: Matrix = {
     media: CRUD,
     testimonials: CRUD,
     "trusted-companies": CRUD,
+    process: CRUD,
     leads: CRUD,
     newsletter: CRUD,
     about: CRUD,
@@ -64,6 +66,7 @@ export const PERMISSION_MATRIX: Matrix = {
     media: CRUD,
     testimonials: CRUD,
     "trusted-companies": CRUD,
+    process: CRUD,
     leads: CRUD,
     newsletter: CRUD,
     about: CRUD,
@@ -79,6 +82,7 @@ export const PERMISSION_MATRIX: Matrix = {
     media: CRUD,
     testimonials: RU,
     "trusted-companies": CRUD,
+    process: CRUD,
     leads: R,
     newsletter: R,
     about: R,
@@ -94,6 +98,7 @@ export const PERMISSION_MATRIX: Matrix = {
     media: R,
     testimonials: R,
     "trusted-companies": R,
+    process: R,
     leads: R,
     newsletter: R,
     about: R,
@@ -137,6 +142,7 @@ export function isNavPathVisibleForRole(
     "/admin/media",
     "/admin/testimonials",
     "/admin/trusted-companies",
+    "/admin/process",
     "/admin/home",
     "/admin/analytics",
   ]);

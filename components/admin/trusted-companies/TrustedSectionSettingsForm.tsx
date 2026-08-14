@@ -14,6 +14,10 @@ import type {
 
 type Localized = { az: string; en: string; ru: string };
 
+// Soft limit only — the side-label column is clamp(132px, 14vw, 180px) and wraps
+// (never truncates), so nothing breaks past this; it's just where 2 lines become 3.
+const TITLE_SIDE_LIMIT = 28;
+
 export function TrustedSectionSettingsForm({
   initialSettings,
   companies,
@@ -49,6 +53,18 @@ export function TrustedSectionSettingsForm({
   const [logosPerRowMobile, setLogosPerRowMobile] = useState(
     initialSettings.logosPerRowMobile,
   );
+  const [headingPositionDesktop, setHeadingPositionDesktop] = useState(
+    initialSettings.headingPositionDesktop,
+  );
+  const [containerStyleDesktop, setContainerStyleDesktop] = useState(
+    initialSettings.containerStyleDesktop,
+  );
+  const [containerStyleMobile, setContainerStyleMobile] = useState(
+    initialSettings.containerStyleMobile,
+  );
+  const [showCount, setShowCount] = useState(initialSettings.showCount);
+  const [minCountForCount, setMinCountForCount] = useState(initialSettings.minCountForCount);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -70,6 +86,11 @@ export function TrustedSectionSettingsForm({
         logosPerRowDesktop,
         logosPerRowTablet,
         logosPerRowMobile,
+        headingPositionDesktop,
+        containerStyleDesktop,
+        containerStyleMobile,
+        showCount,
+        minCountForCount,
       },
       companies: companies
         .filter((c) => c.isActive)
@@ -101,9 +122,15 @@ export function TrustedSectionSettingsForm({
       logosPerRowDesktop,
       logosPerRowTablet,
       logosPerRowMobile,
+      headingPositionDesktop,
+      containerStyleDesktop,
+      containerStyleMobile,
+      showCount,
+      minCountForCount,
       companies,
     ],
   );
+
 
   async function handleSave() {
     setBusy(true);
@@ -125,6 +152,11 @@ export function TrustedSectionSettingsForm({
         logosPerRowDesktop,
         logosPerRowTablet,
         logosPerRowMobile,
+        headingPositionDesktop,
+        containerStyleDesktop,
+        containerStyleMobile,
+        showCount,
+        minCountForCount,
       };
       const res = await fetch("/api/admin/trusted-companies/settings", {
         method: "PATCH",
@@ -159,7 +191,19 @@ export function TrustedSectionSettingsForm({
           </p>
         ) : null}
 
-        <LocalizedInput label="Başlıq" value={title} onChange={setTitle} showEmptyIndicator />
+        <div>
+          <LocalizedInput label="Başlıq (yan etiket)" value={title} onChange={setTitle} showEmptyIndicator />
+          {(["az", "en", "ru"] as const).some((l) => title[l].length > TITLE_SIDE_LIMIT) ? (
+            <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+              Yan etiket üçün uzundur — desktopda 3 sətrə keçəcək (
+              {(["az", "en", "ru"] as const)
+                .filter((l) => title[l].length > TITLE_SIDE_LIMIT)
+                .map((l) => `${l.toUpperCase()}: ${title[l].length}/${TITLE_SIDE_LIMIT}`)
+                .join(", ")}
+              )
+            </p>
+          ) : null}
+        </div>
         <LocalizedInput
           label="Alt başlıq (opsional)"
           value={subtitle}
@@ -189,7 +233,9 @@ export function TrustedSectionSettingsForm({
               <option value="GRID">Grid (şəbəkə)</option>
             </select>
             <p className="mt-1 text-xs text-gray-500">
-              8-dən az loqoda avtomatik Grid göstərilir.
+              Seçiminiz həmişə tətbiq olunur. Marquee seçilib, amma bir
+              dəst konteynerdən dar olarsa, lent avtomatik statik cərgəyə
+              keçir (loop-da boşluq yaranmasın deyə).
             </p>
           </div>
 
@@ -284,6 +330,77 @@ export function TrustedSectionSettingsForm({
           </div>
         )}
 
+        <div className="grid grid-cols-1 gap-3 rounded-lg border border-dashed border-gray-300 p-3 dark:border-gray-600 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-200">
+              Başlıq mövqeyi (desktop)
+            </label>
+            <select
+              value={headingPositionDesktop}
+              onChange={(e) => setHeadingPositionDesktop(e.target.value as "SIDE" | "TOP")}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            >
+              <option value="SIDE">Yan etiket</option>
+              <option value="TOP">Yuxarıda</option>
+            </select>
+            <p className="mt-1 text-xs text-gray-500">Mobildə həmişə yuxarıdadır.</p>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-200">
+              Konteyner (desktop)
+            </label>
+            <select
+              value={containerStyleDesktop}
+              onChange={(e) => setContainerStyleDesktop(e.target.value as "PLAIN" | "BAND")}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            >
+              <option value="PLAIN">Fonsuz</option>
+              <option value="BAND">Zolaq</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-200">
+              Konteyner (mobil)
+            </label>
+            <select
+              value={containerStyleMobile}
+              onChange={(e) => setContainerStyleMobile(e.target.value as "PLAIN" | "BAND")}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            >
+              <option value="PLAIN">Fonsuz</option>
+              <option value="BAND">Zolaq</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-4 rounded-lg border border-dashed border-gray-300 p-3 dark:border-gray-600">
+          <label className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
+            <input
+              type="checkbox"
+              checked={showCount}
+              onChange={(e) => setShowCount(e.target.checked)}
+            />
+            Say göstərilsin (məs. &quot;Bizə etibar edənlər 12+&quot;)
+          </label>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-200">
+              Say üçün minimum
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={999}
+              disabled={!showCount}
+              value={minCountForCount}
+              onChange={(e) => setMinCountForCount(Number(e.target.value) || 10)}
+              className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            Aktiv şirkət sayı bu ədədə çatmayınca say göstərilmir.
+          </p>
+        </div>
+
         <div className="flex justify-end pt-2">
           <button
             type="button"
@@ -297,11 +414,35 @@ export function TrustedSectionSettingsForm({
       </div>
 
       <div className="rounded-xl border border-dashed border-gray-300 p-2 dark:border-gray-600">
-        <p className="mb-2 px-2 text-xs font-semibold uppercase text-gray-500">
-          Canlı önizləmə
-        </p>
-        <div className="overflow-hidden rounded-lg">
-          <SocialProof data={previewData} />
+        <div className="mb-2 flex items-center justify-between px-2">
+          <p className="text-xs font-semibold uppercase text-gray-500">Canlı önizləmə</p>
+          <div className="flex gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-900/60">
+            <button
+              type="button"
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                previewDevice === "desktop"
+                  ? "bg-white text-primary shadow-sm dark:bg-gray-800"
+                  : "text-gray-600 dark:text-gray-300"
+              }`}
+              onClick={() => setPreviewDevice("desktop")}
+            >
+              Masaüstü
+            </button>
+            <button
+              type="button"
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                previewDevice === "mobile"
+                  ? "bg-white text-primary shadow-sm dark:bg-gray-800"
+                  : "text-gray-600 dark:text-gray-300"
+              }`}
+              onClick={() => setPreviewDevice("mobile")}
+            >
+              Mobil
+            </button>
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-lg bg-gray-50 dark:bg-gray-900/40">
+          <SocialProof data={previewData} forceDevice={previewDevice} />
         </div>
       </div>
     </div>

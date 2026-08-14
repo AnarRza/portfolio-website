@@ -14,22 +14,6 @@ export type MetricItem = {
   icon?: string;
 };
 
-export type ProcessStep = {
-  number?: number;
-  icon?: string;
-  title: Partial<L>;
-  description: Partial<L>;
-  enabled?: boolean;
-  order?: number;
-};
-
-export type ProcessDoc = {
-  overline?: Partial<L>;
-  title?: Partial<L>;
-  subtitle?: Partial<L>;
-  steps: ProcessStep[];
-};
-
 export type FeatureRow = { az: string; en: string; ru: string; included: boolean };
 
 export type PricingTier = {
@@ -105,63 +89,6 @@ export const DEFAULT_METRICS_HOME: { items: MetricItem[] } = {
         az: "İl təcrübə",
         en: "Years experience",
         ru: "Лет опыта",
-      },
-    },
-  ],
-};
-
-export const DEFAULT_PROCESS: ProcessDoc = {
-  overline: { az: "PROSES", en: "PROCESS", ru: "ПРОЦЕСС" },
-  title: { az: "Necə işləyirəm?", en: "How I work", ru: "Как я работаю" },
-  subtitle: {
-    az: "Şəffaf addımlar, ölçülən nəticələr.",
-    en: "Clear steps. Measurable outcomes.",
-    ru: "Понятные этапы и метрики.",
-  },
-  steps: [
-    {
-      icon: "🔍",
-      title: { az: "Analiz", en: "Analysis", ru: "Анализ" },
-      description: {
-        az: "Biznesinizi və rəqibləri araşdırıram.",
-        en: "Research your business and competitors.",
-        ru: "Изучаю бизнес и конкурентов.",
-      },
-    },
-    {
-      icon: "📋",
-      title: { az: "Strategiya", en: "Strategy", ru: "Стратегия" },
-      description: {
-        az: "Fərdi plan hazırlayıram.",
-        en: "Build a tailored plan.",
-        ru: "Готовлю индивидуальный план.",
-      },
-    },
-    {
-      icon: "🚀",
-      title: { az: "İcra", en: "Execution", ru: "Реализация" },
-      description: {
-        az: "Planı həyata keçiririk.",
-        en: "Execute campaigns and workflows.",
-        ru: "Запускаем работу по плану.",
-      },
-    },
-    {
-      icon: "📊",
-      title: { az: "Ölçmə", en: "Measurement", ru: "Измерение" },
-      description: {
-        az: "Nəticələri izləyirik.",
-        en: "Track KPIs and reporting.",
-        ru: "Отслеживаем KPI и отчёты.",
-      },
-    },
-    {
-      icon: "🔄",
-      title: { az: "Optimallaşdırma", en: "Optimization", ru: "Оптимизация" },
-      description: {
-        az: "Davamlı yaxşılaşdırırıq.",
-        en: "Iterate based on data.",
-        ru: "Постоянно улучшаем по данным.",
       },
     },
   ],

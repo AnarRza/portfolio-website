@@ -47,6 +47,12 @@ export const AuditAction = {
   TRUSTED_COMPANY_REORDER: "trusted_company.reorder",
   TRUSTED_SECTION_SETTINGS_UPDATE: "trusted_section_settings.update",
 
+  PROCESS_STEP_CREATE: "process_step.create",
+  PROCESS_STEP_UPDATE: "process_step.update",
+  PROCESS_STEP_DELETE: "process_step.delete",
+  PROCESS_STEP_REORDER: "process_step.reorder",
+  PROCESS_SECTION_SETTINGS_UPDATE: "process_section_settings.update",
+
   MEDIA_UPLOAD: "media.upload",
   MEDIA_UPDATE: "media.update",
   MEDIA_DELETE: "media.delete",

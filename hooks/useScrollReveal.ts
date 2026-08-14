@@ -5,16 +5,11 @@ import { useEffect, useRef, useState } from "react";
 export type UseScrollRevealOptions = {
   threshold?: number;
   rootMargin?: string;
-  /** When true, observer disconnects after first reveal (default). */
   once?: boolean;
-  /** Delay in ms before setting visible (after intersecting). */
   delay?: number;
 };
 
-/**
- * IntersectionObserver-driven reveal. Pair with `.reveal-up`, `.reveal-left`, etc.
- * and add `visible` when `isVisible` is true.
- */
+
 export function useScrollReveal<T extends HTMLElement = HTMLElement>(
   options: UseScrollRevealOptions = {},
 ) {

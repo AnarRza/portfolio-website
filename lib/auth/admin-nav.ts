@@ -60,7 +60,7 @@ export const ADMIN_NAV_DEFS: AdminNavDef[] = [
   { path: "/admin/case-studies", label: "Keislər", group: "content" },
   { path: "/admin/testimonials", label: "Rəylər", group: "content" },
   { path: "/admin/trusted-companies", label: "Etibar edən şirkətlər", group: "content" },
-  { path: "/admin/skills", label: "Bacarıqlar", group: "content" },
+  { path: "/admin/services", label: "Xidmətlər", group: "content" },
   { path: "/admin/projects", label: "Layihələr", group: "content" },
   { path: "/admin/selected-works", label: "Seçilmiş İşlər", group: "content" },
   { path: "/admin/faq", label: "FAQ", group: "content" },

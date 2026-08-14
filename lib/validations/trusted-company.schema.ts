@@ -61,6 +61,8 @@ export const trustedCompanyReorderSchema = z.object({
 
 export const trustedDisplayModeZod = z.enum(["MARQUEE", "GRID"]);
 export const trustedMarqueeDirectionZod = z.enum(["LEFT", "RIGHT"]);
+export const trustedHeadingPositionZod = z.enum(["SIDE", "TOP"]);
+export const trustedContainerStyleZod = z.enum(["PLAIN", "BAND"]);
 
 export const trustedSectionSettingsUpdateSchema = z.object({
   titleAz: z.string().max(200).optional(),
@@ -78,6 +80,11 @@ export const trustedSectionSettingsUpdateSchema = z.object({
   logosPerRowDesktop: z.coerce.number().int().min(2).max(10).optional(),
   logosPerRowTablet: z.coerce.number().int().min(2).max(8).optional(),
   logosPerRowMobile: z.coerce.number().int().min(1).max(4).optional(),
+  headingPositionDesktop: trustedHeadingPositionZod.optional(),
+  containerStyleDesktop: trustedContainerStyleZod.optional(),
+  containerStyleMobile: trustedContainerStyleZod.optional(),
+  showCount: z.boolean().optional(),
+  minCountForCount: z.coerce.number().int().min(1).max(999).optional(),
 });
 
 export type TrustedSectionSettingsUpdateInput = z.infer<

@@ -2009,11 +2009,23 @@ body {
 
 .trusted-marquee-track {
   display: flex;
+  flex-wrap: nowrap;
   width: max-content;
   align-items: center;
-  gap: 3.5rem;
+  /* No inter-logo gap here: each logo's fixed-width box (142px/110px) already
+     creates rhythm, and the two duplicated sets must be contiguous (gap: 0)
+     for the `translateX(-50%)` loop to land exactly on the seam. */
+  gap: 0;
   animation: trusted-marquee-left var(--trusted-marquee-duration, 30s) linear
     infinite;
+}
+
+.trusted-logo-img {
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .trusted-marquee-track--right {

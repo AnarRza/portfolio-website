@@ -37,7 +37,6 @@ const TABS = [
   { key: "hero", label: "Hero" },
   { key: "metrics", label: "Statistika" },
   { key: "skills", label: "Xidmətlər" },
-  { key: "process", label: "Proses" },
   { key: "pricing", label: "Qiymətlər" },
   { key: "testimonials", label: "Rəylər" },
   { key: "blog", label: "Blog" },
@@ -80,19 +79,6 @@ type SkillsForm = {
   overline: L;
   itemsWrapper: Record<string, unknown> | null;
   skills: SkillRow[];
-};
-
-type ProcessStepForm = {
-  icon: string;
-  title: L;
-  description: L;
-};
-
-type ProcessForm = {
-  heading: L;
-  subtitle: L;
-  overline: L;
-  steps: ProcessStepForm[];
 };
 
 type PricingForm = {
@@ -139,7 +125,6 @@ const API_SECTIONS = new Set<HomeAdminSection>([
   "hero",
   "metrics",
   "skills",
-  "process",
   "pricing",
   "testimonials",
   "blog",
@@ -268,41 +253,6 @@ function skillsToItemsPayload(form: SkillsForm): unknown {
     return { ...form.itemsWrapper, skills: cleaned };
   }
   return { skills: cleaned };
-}
-
-function parseProcessForm(raw: unknown): ProcessForm {
-  if (!isRecord(raw)) {
-    return { heading: emptyL(), subtitle: emptyL(), overline: emptyL(), steps: [] };
-  }
-  const stepsRaw = Array.isArray(raw.steps) ? raw.steps : [];
-  const steps: ProcessStepForm[] = stepsRaw.map((s) => {
-    const o = isRecord(s) ? s : {};
-    const desc =
-      o.description && isRecord(o.description)
-        ? asL(o.description)
-        : asL(o.desc);
-    return {
-      icon: typeof o.icon === "string" ? o.icon : "📌",
-      title: asL(o.title),
-      description: desc,
-    };
-  });
-  return {
-    heading: asL(raw.heading),
-    subtitle: asL(raw.subtitle),
-    overline: asL(raw.overline),
-    steps,
-  };
-}
-
-function processStepsToPayload(steps: ProcessStepForm[]): unknown[] {
-  return steps.map((s, idx) => ({
-    icon: s.icon,
-    title: s.title,
-    description: s.description,
-    order: idx,
-    enabled: true,
-  }));
 }
 
 /** Client-safe subset of `normalizePricingDoc` (avoids importing server config). */
@@ -521,7 +471,6 @@ export default function AdminHomeClient({
   >(null);
   const [metrics, setMetrics] = useState<MetricItem[]>([]);
   const [skills, setSkills] = useState<SkillsForm>(() => parseSkillsForm({}));
-  const [process, setProcess] = useState<ProcessForm>(() => parseProcessForm({}));
   const [pricing, setPricing] = useState<PricingForm>(() => parsePricingForm({}));
   const [blog, setBlog] = useState<BlogForm>(() => parseBlogForm({}));
   const [faq, setFaq] = useState<FaqForm>(() => parseFaqForm({}));
@@ -610,9 +559,6 @@ export default function AdminHomeClient({
           break;
         case "skills":
           setSkills(parseSkillsForm(data));
-          break;
-        case "process":
-          setProcess(parseProcessForm(data));
           break;
         case "pricing":
           setPricing(parsePricingForm(data));
@@ -721,14 +667,6 @@ export default function AdminHomeClient({
             items: skillsToItemsPayload(skills),
           };
           break;
-        case "process":
-          updates = {
-            heading: process.heading,
-            subtitle: process.subtitle,
-            overline: process.overline,
-            steps: processStepsToPayload(process.steps),
-          };
-          break;
         case "pricing": {
           const tiersPayload = {
             tiers: pricing.tiers,
@@ -809,9 +747,6 @@ export default function AdminHomeClient({
           case "skills":
             setSkills(parseSkillsForm(json.data));
             break;
-          case "process":
-            setProcess(parseProcessForm(json.data));
-            break;
           case "pricing":
             setPricing(parsePricingForm(json.data));
             break;
@@ -842,7 +777,6 @@ export default function AdminHomeClient({
     heroDraftPreviewToken,
     metrics,
     skills,
-    process,
     pricing,
     blog,
     faq,
@@ -1551,83 +1485,6 @@ export default function AdminHomeClient({
                             className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                           />
                         </div>
-                      </div>
-                    )}
-                  />
-                </div>
-              ) : null}
-
-              {activeTab === "process" ? (
-                <div className="space-y-4">
-                  <LocalizedInput
-                    label="Overline"
-                    value={process.overline}
-                    onChange={(v) => {
-                      setProcess((p) => ({ ...p, overline: v }));
-                      markDirty();
-                    }}
-                  />
-                  <LocalizedInput
-                    label="Başlıq"
-                    value={process.heading}
-                    onChange={(v) => {
-                      setProcess((p) => ({ ...p, heading: v }));
-                      markDirty();
-                    }}
-                  />
-                  <LocalizedInput
-                    label="Alt başlıq"
-                    value={process.subtitle}
-                    onChange={(v) => {
-                      setProcess((p) => ({ ...p, subtitle: v }));
-                      markDirty();
-                    }}
-                  />
-                  <SortableList
-                    items={process.steps}
-                    onChange={(steps) => {
-                      setProcess((p) => ({ ...p, steps }));
-                      markDirty();
-                    }}
-                    createItem={() => ({
-                      icon: "📌",
-                      title: emptyL(),
-                      description: emptyL(),
-                    })}
-                    keyExtractor={(_, i) => `st-${i}`}
-                    addLabel="Addım əlavə et"
-                    renderItem={(st, i) => (
-                      <div className="space-y-2">
-                        <IconPicker
-                          value={st.icon}
-                          onChange={(ic) => {
-                            const next = [...process.steps];
-                            next[i] = { ...st, icon: ic };
-                            setProcess((p) => ({ ...p, steps: next }));
-                            markDirty();
-                          }}
-                        />
-                        <LocalizedInput
-                          label="Başlıq"
-                          value={st.title}
-                          onChange={(v) => {
-                            const next = [...process.steps];
-                            next[i] = { ...st, title: v };
-                            setProcess((p) => ({ ...p, steps: next }));
-                            markDirty();
-                          }}
-                        />
-                        <LocalizedTextarea
-                          label="Təsvir"
-                          value={st.description}
-                          onChange={(v) => {
-                            const next = [...process.steps];
-                            next[i] = { ...st, description: v };
-                            setProcess((p) => ({ ...p, steps: next }));
-                            markDirty();
-                          }}
-                          rows={2}
-                        />
                       </div>
                     )}
                   />

@@ -48,15 +48,6 @@ async function readSection(section: HomeAdminSection): Promise<unknown> {
     case "metrics":
       return (await configService.getConfigValue("metrics.counters")) ?? null;
 
-    case "process": {
-      const [steps, heading, subtitle, overline] = await Promise.all([
-        configService.getConfigValue("process.steps"),
-        configService.getConfigValue("process.heading"),
-        configService.getConfigValue("process.subtitle"),
-        configService.getConfigValue("process.overline"),
-      ]);
-      return { steps, heading, subtitle, overline };
-    }
     case "pricing": {
       const [tiers, heading, guarantee] = await Promise.all([
         configService.getConfigValue("pricing.tiers"),
@@ -145,7 +136,6 @@ function resolveConfigKey(
     faq: "faq",
     contact: "contact",
     blog: "blog_home",
-    process: "process",
     pricing: "pricing",
   };
   const prefix = prefixMap[section];

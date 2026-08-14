@@ -13,6 +13,8 @@ type Props<T> = {
   addLabel?: string;
   /** When true, hides the dashed “add” row (e.g. max items reached). */
   disableAdd?: boolean;
+  /** When true, hides the built-in “✕” remove button (e.g. caller owns delete + confirmation via its own API call). */
+  hideRemove?: boolean;
 };
 
 export default function SortableList<T>({
@@ -23,6 +25,7 @@ export default function SortableList<T>({
   keyExtractor,
   addLabel = "Əlavə et",
   disableAdd = false,
+  hideRemove = false,
 }: Props<T>) {
   const items: T[] = Array.isArray(rawItems) ? rawItems : [];
 
@@ -85,14 +88,16 @@ export default function SortableList<T>({
             </button>
           </div>
           <div className="min-w-0 flex-1">{renderItem(item, i)}</div>
-          <button
-            type="button"
-            onClick={() => remove(i)}
-            className="rounded p-1 text-red-400 hover:text-red-600"
-            title="Sil"
-          >
-            ✕
-          </button>
+          {hideRemove ? null : (
+            <button
+              type="button"
+              onClick={() => remove(i)}
+              className="rounded p-1 text-red-400 hover:text-red-600"
+              title="Sil"
+            >
+              ✕
+            </button>
+          )}
         </div>
       ))}
       {disableAdd ? null : (

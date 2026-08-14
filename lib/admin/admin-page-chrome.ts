@@ -1,18 +1,12 @@
-/**
- * Resolves admin breadcrumb trail + default public-site preview targets from pathname.
- * Dynamic editors (blog slug, case study slug) override preview via AdminChromeContext.
- */
+
 
 export type AdminBreadcrumbItem = {
   label: string;
-  /** Admin href including locale prefix, e.g. /az/admin/hero */
   href: string;
 };
 
 export type AdminPreviewTarget = {
-  /** Public path without locale, e.g. /blog/foo */
   path: string;
-  /** Hash only, e.g. #hero */
   section?: string;
 };
 
@@ -28,9 +22,7 @@ function joinAdminHref(locale: string, segments: string[]): string {
   return `/${locale}/admin/${segments.join("/")}`;
 }
 
-/**
- * @param pathname next/navigation pathname, e.g. /az/admin/blog/xxx/edit
- */
+
 export function resolveAdminChrome(
   pathname: string | null,
 ): AdminChromeResolved | null {

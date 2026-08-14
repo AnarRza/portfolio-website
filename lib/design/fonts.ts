@@ -87,13 +87,6 @@ export const BODY_FONTS: readonly FontOption[] = [
     cssVar: "--font-work-sans",
     fallback: "sans-serif",
   },
-  {
-    key: "nunito-sans",
-    label: "Nunito Sans",
-    googleName: "Nunito_Sans",
-    cssVar: "--font-nunito-sans",
-    fallback: "sans-serif",
-  },
 ] as const;
 
 export type FontSelection = { heading: string; body: string };

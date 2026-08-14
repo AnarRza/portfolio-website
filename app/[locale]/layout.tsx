@@ -16,7 +16,6 @@ import {
   DM_Sans,
   Manrope,
   Work_Sans,
-  Nunito_Sans,
 } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { locales } from '@/i18n';
@@ -159,12 +158,6 @@ const workSans = Work_Sans({
   display: "swap",
 });
 
-const nunitoSans = Nunito_Sans({
-  subsets: ["latin"],
-  variable: "--font-nunito-sans",
-  display: "swap",
-});
-
 const selectableFontVariables = [
   playfairDisplay.variable,
   merriweather.variable,
@@ -175,7 +168,6 @@ const selectableFontVariables = [
   dmSans.variable,
   manrope.variable,
   workSans.variable,
-  nunitoSans.variable,
 ].join(" ");
 
 export function generateStaticParams() {

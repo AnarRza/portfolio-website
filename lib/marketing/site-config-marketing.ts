@@ -7,13 +7,12 @@ import {
   DEFAULT_METRICS_HOME,
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
-  DEFAULT_PROCESS,
   type MetricItem,
   type NewsletterPopupConfig,
   type PricingDoc,
-  type ProcessDoc,
 } from "@/lib/marketing/default-home-data";
 import { configService } from "@/lib/services/config.service";
+import { processService } from "@/lib/services/process.service";
 import { trustedCompanyService } from "@/lib/services/trusted-company.service";
 import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
@@ -60,56 +59,6 @@ export function normalizeMetricsHome(raw: unknown): { items: MetricItem[] } {
     return { items };
   }
   return DEFAULT_METRICS_HOME;
-}
-
-function mapProcessSteps(arr: unknown[]): ProcessDoc["steps"] {
-  return arr.map((s, idx) => {
-    const o = isRecord(s) ? s : {};
-    const desc =
-      (isRecord(o.description) ? o.description : null) ??
-      (isRecord(o.desc) ? o.desc : {});
-    const title = (isRecord(o.title) ? o.title : {}) as ProcessDoc["steps"][0]["title"];
-    const num =
-      typeof o.number === "number"
-        ? o.number
-        : typeof o.order === "number"
-          ? o.order
-          : idx + 1;
-    return {
-      number: num,
-      icon: typeof o.icon === "string" ? o.icon : undefined,
-      title,
-      description: desc as ProcessDoc["steps"][0]["description"],
-      enabled: typeof o.enabled === "boolean" ? o.enabled : true,
-      order: typeof o.order === "number" ? o.order : idx,
-    };
-  });
-}
-
-/** `process.steps` SiteConfig value: step array only, or full { steps, title, ... } */
-export function normalizeProcessDoc(raw: unknown): ProcessDoc {
-  if (Array.isArray(raw)) {
-    const steps = mapProcessSteps(raw);
-    return { ...DEFAULT_PROCESS, steps };
-  }
-  if (isRecord(raw) && Array.isArray(raw.steps)) {
-    const steps = mapProcessSteps(raw.steps as unknown[]).filter(
-      (s) => s.enabled !== false,
-    );
-    return {
-      overline: isRecord(raw.overline)
-        ? (raw.overline as ProcessDoc["overline"])
-        : DEFAULT_PROCESS.overline,
-      title: isRecord(raw.title)
-        ? (raw.title as ProcessDoc["title"])
-        : DEFAULT_PROCESS.title,
-      subtitle: isRecord(raw.subtitle)
-        ? (raw.subtitle as ProcessDoc["subtitle"])
-        : DEFAULT_PROCESS.subtitle,
-      steps: steps.length ? steps : DEFAULT_PROCESS.steps,
-    };
-  }
-  return DEFAULT_PROCESS;
 }
 
 export function normalizePricingDoc(raw: unknown): PricingDoc {
@@ -170,31 +119,6 @@ export function normalizeCaseStudiesDoc(raw: unknown): CaseStudiesFile {
 export async function getMetricsHomeResolved(): Promise<{ items: MetricItem[] }> {
   const v = await cfg("metrics.counters");
   return normalizeMetricsHome(v);
-}
-
-export async function getProcessResolved(): Promise<ProcessDoc> {
-  const [stepsVal, headingVal, subtitleVal, overlineVal] = await Promise.all([
-    cfg("process.steps"),
-    cfg("process.heading"),
-    cfg("process.subtitle"),
-    cfg("process.overline"),
-  ]);
-  const doc = normalizeProcessDoc(stepsVal);
-  return {
-    ...doc,
-    overline:
-      isRecord(overlineVal) && (overlineVal.az || overlineVal.en || overlineVal.ru)
-        ? (overlineVal as ProcessDoc["overline"])
-        : doc.overline,
-    title:
-      isRecord(headingVal) && (headingVal.az || headingVal.en || headingVal.ru)
-        ? (headingVal as ProcessDoc["title"])
-        : doc.title,
-    subtitle:
-      isRecord(subtitleVal) && (subtitleVal.az || subtitleVal.en || subtitleVal.ru)
-        ? (subtitleVal as ProcessDoc["subtitle"])
-        : doc.subtitle,
-  };
 }
 
 export async function getPricingResolved(): Promise<PricingDoc> {
@@ -264,7 +188,7 @@ export async function getPublicMarketingBundle() {
   ] = await Promise.all([
     trustedCompanyService.getTrustedSectionForPublic(),
     getMetricsHomeResolved(),
-    getProcessResolved(),
+    processService.getProcessSectionForPublic(),
     getPricingResolved(),
     getNewsletterPopupResolved(),
   ]);

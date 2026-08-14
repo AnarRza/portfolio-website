@@ -6,9 +6,7 @@ function isKnownAction(a: string): a is AuditActionName {
   return ACTION_VALUES.has(a);
 }
 
-/**
- * Short Azerbaijani label + emoji for audit log rows (search + dashboard).
- */
+
 export function formatAuditActionAz(action: string): { icon: string; text: string } {
   if (!isKnownAction(action)) {
     return { icon: "📋", text: action };

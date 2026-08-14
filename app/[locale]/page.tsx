@@ -27,7 +27,6 @@ import {
 import {
   getMetricsHomeResolved,
   getPricingResolved,
-  getProcessResolved,
   getAboutHomeResolved,
   getTimelineResolved,
   getSelectedWorksResolved,
@@ -40,6 +39,7 @@ import { getPreviewSession } from "@/lib/preview/preview-store";
 import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
 import { trustedCompanyService } from "@/lib/services/trusted-company.service";
+import { processService } from "@/lib/services/process.service";
 import { setRequestLocale } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -97,7 +97,7 @@ export default async function Home({
     heroRaw,
     trustedSection,
     metricsHome,
-    processDoc,
+    processSection,
     pricingDoc,
     blogHeadingRaw,
     blogOverlineRaw,
@@ -116,7 +116,7 @@ export default async function Home({
     configService.getHeroDocumentJson(),
     trustedCompanyService.getTrustedSectionForPublic(),
     getMetricsHomeResolved(),
-    getProcessResolved(),
+    processService.getProcessSectionForPublic(),
     getPricingResolved(),
     configService.getConfigValue("blog_home.heading"),
     configService.getConfigValue("blog_home.overline"),
@@ -194,7 +194,7 @@ export default async function Home({
       <MetricsCounter items={metricsHome.items} />
       <SelectedWorks data={selectedWorksData} />
       <Services services={servicesData} settings={servicesSettings} locale={locale} />
-      <Process doc={processDoc} />
+      <Process data={processSection} />
       <Pricing doc={pricingDoc} />
       <Suspense fallback={<TestimonialsSuspenseFallback />}>
         <TestimonialsAsync />

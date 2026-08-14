@@ -68,6 +68,11 @@ export type TrustedSectionSettingsDto = {
   logosPerRowDesktop: number;
   logosPerRowTablet: number;
   logosPerRowMobile: number;
+  headingPositionDesktop: "SIDE" | "TOP";
+  containerStyleDesktop: "PLAIN" | "BAND";
+  containerStyleMobile: "PLAIN" | "BAND";
+  showCount: boolean;
+  minCountForCount: number;
 };
 
 function toDto(row: TrustedCompany): TrustedCompanyDto {
@@ -106,6 +111,11 @@ function toSettingsDto(row: TrustedSectionSettings): TrustedSectionSettingsDto {
     logosPerRowDesktop: row.logosPerRowDesktop,
     logosPerRowTablet: row.logosPerRowTablet,
     logosPerRowMobile: row.logosPerRowMobile,
+    headingPositionDesktop: row.headingPositionDesktop,
+    containerStyleDesktop: row.containerStyleDesktop,
+    containerStyleMobile: row.containerStyleMobile,
+    showCount: row.showCount,
+    minCountForCount: row.minCountForCount,
   };
 }
 
