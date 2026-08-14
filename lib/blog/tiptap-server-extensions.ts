@@ -1,8 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Mirror admin TipTap extensions so `generateHTML` matches stored JSON on the server.
-// ⚡ WHY THIS APPROACH: Shared extension list with BlogEditor keeps render parity without importing `"use client"` modules.
-// 🔄 ALTERNATIVES: Client-only reader component (rejected: hurts SEO and first paint); lighter markdown-only blog (rejected: existing JSON).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { Color } from "@tiptap/extension-color";
@@ -24,9 +19,7 @@ const lowlight = createLowlight(common);
 
 let cached: Extensions | null = null;
 
-/**
- * @description Lazily-built TipTap extension array for Node-side HTML generation.
- */
+
 export function getBlogTiptapServerExtensions(): Extensions {
   if (cached) return cached;
   cached = [
