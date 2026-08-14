@@ -1,7 +1,3 @@
-/**
- * @file blog-index-post.ts
- * @description Normalized public blog list card (from legacy API / service mapper).
- */
 
 import type { LegacyBlogPostJson } from "@/lib/mappers/blog-api";
 
