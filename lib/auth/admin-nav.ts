@@ -1,13 +1,4 @@
-/**
- * @file lib/auth/admin-nav.ts
- * @description Canonical admin sidebar definitions + server-safe nav builder.
- *
- * WHY: Single source for `AdminLayout` and `/api/admin/nav-context`.
- * HOW: Filters with `isNavPathVisibleForRole` / `isNavPathReadOnly`, grouped nav metadata.
- *
- * @dependencies @/lib/auth/permissions
- * @sideEffects none
- */
+
 
 import type { AdminRole } from "@prisma/client";
 
@@ -49,9 +40,7 @@ export type AdminNavDef = {
   group: AdminNavGroupId;
 };
 
-/**
- * Order defines sidebar order within each group.
- */
+
 export const ADMIN_NAV_DEFS: AdminNavDef[] = [
   { path: "/admin/dashboard", label: "Dashboard", group: "content" },
   { path: "/admin/home", label: "Ana Səhifə", group: "content" },
@@ -91,7 +80,6 @@ export type AdminNavItemDto = {
   href: string;
   icon?: AdminNavIcon;
   group: AdminNavGroupId;
-  /** UI badge only — links stay clickable for read-only areas. */
   readonly: boolean;
 };
 
