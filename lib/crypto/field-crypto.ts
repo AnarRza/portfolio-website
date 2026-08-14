@@ -1,7 +1,4 @@
-/**
- * @file field-crypto.ts
- * @description AES-256-GCM helpers for encrypting at-rest secrets (TOTP seed, webhook tokens).
- */
+
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 
