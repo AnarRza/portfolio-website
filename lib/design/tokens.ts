@@ -1,15 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Single source of truth for spacing, elevation, motion, and z-index so admin “brand settings” can map to CSS variables without magic numbers in JSX.
-// ⚡ DESIGN DECISION: 4px grid + semantic color roles (not raw hex in components) → “Refined Editorial / Modern SaaS” consistency.
-// 🔄 ALTERNATIVES: Tailwind-only config (rejected: harder to drive from JSON admin later); CSS-in-JS theme object (rejected: this stack is Tailwind + CSS vars).
-// ♿ ACCESSIBILITY: Semantic tokens for success/warning/danger keep status UI distinguishable beyond hue (pair with icons/text in components).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/** 4px base grid — use for padding, gap, layout rhythm */
 export const spacingPx = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128] as const;
 export type SpacingStep = (typeof spacingPx)[number];
 
-/** Maps step → Tailwind-like key (1 = 4px … 10 = 128px) */
 export const spacingScale = {
   1: 4,
   2: 8,
@@ -23,7 +15,6 @@ export const spacingScale = {
   10: 128,
 } as const;
 
-/** CSS custom property names — values live in `app/globals.css` (:root / .dark) */
 export const cssVars = {
   color: {
     bg: "--ds-color-bg",
@@ -95,7 +86,5 @@ export const zLayers = {
   toast: 400,
 } as const;
 
-/**
- * @description Helper for admin settings UI: list of human-readable token keys that map to CSS vars.
- */
+
 export const brandColorKeys = ["primary", "accent", "success", "warning", "danger"] as const;
