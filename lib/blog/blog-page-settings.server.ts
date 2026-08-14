@@ -1,7 +1,4 @@
-/**
- * @file blog-page-settings.server.ts
- * @description Load blog index copy from SiteConfig — server-only (Prisma / Node).
- */
+
 
 import {
   BLOG_PAGE_CONFIG_KEYS,
