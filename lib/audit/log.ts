@@ -12,7 +12,6 @@ function toAuditJson(value: unknown): Prisma.InputJsonValue | undefined {
 }
 
 
-/** Fire-and-forget persist to `AuditLog`. Prefer `AuditAction` from `@/lib/audit/actions`. */
 export function logAction(
   adminId: string,
   action: string,
@@ -34,7 +33,6 @@ export function logAction(
         },
       });
     } catch {
-      // Fire-and-forget: never break primary request path
     }
   })();
 }
