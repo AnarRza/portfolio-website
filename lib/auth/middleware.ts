@@ -1,7 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: One-line composition to guard Route Handlers instead of copy-pasting auth checks.
-// ⚡ WHY THIS APPROACH: HOF wrapping preserves Next.js handler signatures (`request`, optional `context`).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -30,10 +26,7 @@ type AnyRouteHandler<TArgs extends any[]> = (
 
 const STAFF_ROLES: AdminRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER"];
 
-/**
- * Any authenticated browser session with a sealed staff payload (iron-session).
- * Prefer `requirePermission` for mutations — this does not hit Prisma (tests + cold paths stay fast).
- */
+
 export function requireAdmin<TArgs extends any[]>(
   handler: AnyRouteHandler<TArgs>,
 ): AnyRouteHandler<TArgs> {
@@ -57,9 +50,7 @@ export function requireAdmin<TArgs extends any[]>(
   };
 }
 
-/**
- * @description Allows revalidation when either (a) a valid staff cookie is present OR (b) `x-revalidate-secret` matches.
- */
+
 export function requireAdminOrRevalidateSecret<TArgs extends any[]>(
   handler: AnyRouteHandler<TArgs>,
 ): AnyRouteHandler<TArgs> {
