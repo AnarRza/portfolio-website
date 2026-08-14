@@ -1,11 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Strict type scale (1.25 ratio) so marketing pages feel editorial — hierarchy is obvious without arbitrary font sizes.
-// ⚡ DESIGN DECISION: Named text styles (h1–caption) map to utility classes in `globals.css` (`.ds-text-*`) for SSR-safe, zero-runtime typography.
-// 🔄 ALTERNATIVES: Only Tailwind `text-lg` utilities (rejected: harder to enforce ratio + line-height pairing); fluid `clamp()` per breakpoint (Phase 2).
-// ♿ ACCESSIBILITY: Line-height ≥ 1.4 on body sizes; display sizes use tighter leading but only for short headings (paired with `text-balance` in layout).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/** Major third ratio ≈ 1.25 — sizes rounded to px for crisp rendering */
 export const fontSizesPx = {
   xs: 12,
   sm: 14,
@@ -36,7 +29,6 @@ export const lineHeights: Record<FontSizeToken, number> = {
   "7xl": 1.05,
 };
 
-/** Tracking: display tighter, UI looser */
 export const letterSpacingEm: Partial<Record<FontSizeToken, string>> & {
   overline: string;
   caption: string;
@@ -48,10 +40,7 @@ export const letterSpacingEm: Partial<Record<FontSizeToken, string>> & {
   caption: "0.01em",
 };
 
-/**
- * Semantic roles → CSS class names (defined in `app/globals.css` @layer components).
- * Use on headings / paragraphs for consistent editorial rhythm.
- */
+
 export const textStyles = {
   h1: "ds-text-h1",
   h2: "ds-text-h2",
