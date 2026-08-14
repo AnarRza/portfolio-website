@@ -58,7 +58,10 @@ export async function buildCvPdfPayload(locale: "az" | "en" | "ru"): Promise<{
 
   if (Array.isArray(skills)) {
     const lines = skills
-      .map((s) => s[`title${locale.charAt(0).toUpperCase() + locale.slice(1)}`] || s.titleAz)
+      .map((s) => {
+        const title = locale === "ru" ? s.titleRu : locale === "en" ? s.titleEn : s.titleAz;
+        return title || s.titleAz;
+      })
       .filter(Boolean)
       .join(", ");
     if (lines) sections.push({ heading: "Skills", body: lines });

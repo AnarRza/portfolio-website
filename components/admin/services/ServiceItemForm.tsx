@@ -75,7 +75,6 @@ export default function ServiceItemForm({
   const iconKey = watch("iconKey") || "LuBox";
 
   const onSubmit = (data: any) => {
-    // Transform bullets back to arrays
     const finalData = { ...data };
     finalData.bulletsAz = data.bullets.map((b: any) => b.az);
     finalData.bulletsEn = data.bullets.map((b: any) => b.en);

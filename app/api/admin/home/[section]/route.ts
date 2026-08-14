@@ -45,8 +45,6 @@ async function readSection(section: HomeAdminSection): Promise<unknown> {
       );
       return { document: doc, ...Object.fromEntries(entries) };
     }
-    case "metrics":
-      return (await configService.getConfigValue("metrics.counters")) ?? null;
 
     case "pricing": {
       const [tiers, heading, guarantee] = await Promise.all([

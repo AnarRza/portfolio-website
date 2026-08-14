@@ -12,7 +12,6 @@ import {
   DEFAULT_CASE_STUDIES,
   DEFAULT_FAQ_SUBTITLE,
   DEFAULT_FAQ_TITLE,
-  DEFAULT_METRICS_HOME,
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
 } from "../lib/marketing/default-home-data";
@@ -89,14 +88,7 @@ async function ensureSiteConfigIfMissing(
 }
 
 async function migrateDefaultMarketingSiteConfig() {
-  await ensureSiteConfigIfMissing(
-    "metrics.counters",
-    {
-      items: DEFAULT_METRICS_HOME.items,
-    } as unknown as Prisma.InputJsonValue,
-    "metrics",
-    "Metrics counters",
-  );
+
   await ensureSiteConfigIfMissing(
     "pricing.tiers",
     {

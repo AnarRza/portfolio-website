@@ -14,7 +14,7 @@ import SortableList from "@/components/admin/shared/SortableList";
 import { useToast } from "@/components/ToastProvider";
 import type { HomeAdminSection } from "@/lib/admin/home-section-registry";
 import { deletePreviewTokenClient } from "@/lib/preview/delete-preview-token";
-import type { MetricItem, PricingTier } from "@/lib/marketing/default-home-data";
+import type { PricingTier } from "@/lib/marketing/default-home-data";
 
 type L = { az: string; en: string; ru: string };
 
@@ -35,7 +35,6 @@ function asL(v: unknown): L {
 
 const TABS = [
   { key: "hero", label: "Hero" },
-  { key: "metrics", label: "Statistika" },
   { key: "skills", label: "Xidmətlər" },
   { key: "pricing", label: "Qiymətlər" },
   { key: "testimonials", label: "Rəylər" },
@@ -123,7 +122,6 @@ type TestimonialsForm = {
 
 const API_SECTIONS = new Set<HomeAdminSection>([
   "hero",
-  "metrics",
   "skills",
   "pricing",
   "testimonials",
@@ -140,37 +138,7 @@ function newId(): string {
   return `id_${Math.random().toString(36).slice(2, 11)}`;
 }
 
-function normalizeMetricsItems(raw: unknown): MetricItem[] {
-  if (isRecord(raw) && Array.isArray(raw.items)) {
-    return normalizeMetricsItems(raw.items);
-  }
-  if (!Array.isArray(raw)) return [];
-  return raw.map((row, i) => {
-    const o = isRecord(row) ? row : {};
-    const numeric =
-      typeof o.numeric === "number"
-        ? o.numeric
-        : typeof o.number === "number"
-          ? o.number
-          : Number.parseInt(String(o.value ?? o.number ?? "0"), 10) || 0;
-    return {
-      id: typeof o.id === "string" ? o.id : `m${i + 1}`,
-      prefix: typeof o.prefix === "string" ? o.prefix : undefined,
-      suffix: typeof o.suffix === "string" ? o.suffix : "+",
-      numeric,
-      label: asL(o.label),
-      description:
-        o.description && isRecord(o.description)
-          ? asL(o.description)
-          : undefined,
-      icon: typeof o.icon === "string" ? o.icon : undefined,
-    };
-  });
-}
 
-function metricsToPayload(items: MetricItem[]): Record<string, unknown> {
-  return { items };
-}
 
 function mapSkillFromUnknown(row: unknown, index: number): SkillRow {
   const o = isRecord(row) ? row : {};
@@ -469,7 +437,6 @@ export default function AdminHomeClient({
   const [heroDraftPreviewToken, setHeroDraftPreviewToken] = useState<
     string | null
   >(null);
-  const [metrics, setMetrics] = useState<MetricItem[]>([]);
   const [skills, setSkills] = useState<SkillsForm>(() => parseSkillsForm({}));
   const [pricing, setPricing] = useState<PricingForm>(() => parsePricingForm({}));
   const [blog, setBlog] = useState<BlogForm>(() => parseBlogForm({}));
@@ -554,9 +521,6 @@ export default function AdminHomeClient({
           setHeroBaseline(structuredClone(parsedHero));
           break;
         }
-        case "metrics":
-          setMetrics(normalizeMetricsItems(data));
-          break;
         case "skills":
           setSkills(parseSkillsForm(data));
           break;
@@ -656,9 +620,6 @@ export default function AdminHomeClient({
             floatingCards: hero.floatingCards,
           };
           break;
-        case "metrics":
-          updates = { "metrics.counters": metricsToPayload(metrics) };
-          break;
         case "skills":
           updates = {
             heading: skills.heading,
@@ -741,9 +702,6 @@ export default function AdminHomeClient({
             setHeroBaseline(structuredClone(savedHero));
             break;
           }
-          case "metrics":
-            setMetrics(normalizeMetricsItems(json.data));
-            break;
           case "skills":
             setSkills(parseSkillsForm(json.data));
             break;
@@ -775,7 +733,6 @@ export default function AdminHomeClient({
     canUpdate,
     hero,
     heroDraftPreviewToken,
-    metrics,
     skills,
     pricing,
     blog,
@@ -1235,101 +1192,7 @@ export default function AdminHomeClient({
                 </PreviewLayout>
               ) : null}
 
-              {activeTab === "metrics" ? (
-                <div className="space-y-4">
-                  <SortableList
-                    items={metrics}
-                    onChange={(items) => {
-                      setMetrics(items);
-                      markDirty();
-                    }}
-                    createItem={() => ({
-                      id: newId(),
-                      numeric: 0,
-                      suffix: "+",
-                      label: emptyL(),
-                      description: emptyL(),
-                      icon: "📊",
-                    })}
-                    keyExtractor={(it) => it.id}
-                    addLabel="Göstərici əlavə et"
-                    renderItem={(item, i) => (
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap gap-2">
-                          <IconPicker
-                            value={item.icon ?? "📊"}
-                            onChange={(ic) => {
-                              const next = [...metrics];
-                              next[i] = { ...item, icon: ic };
-                              setMetrics(next);
-                              markDirty();
-                            }}
-                          />
-                          <input
-                            type="text"
-                            value={item.prefix ?? ""}
-                            onChange={(e) => {
-                              const next = [...metrics];
-                              next[i] = { ...item, prefix: e.target.value };
-                              setMetrics(next);
-                              markDirty();
-                            }}
-                            placeholder="prefix"
-                            className="w-20 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                          />
-                          <input
-                            type="number"
-                            value={item.numeric}
-                            onChange={(e) => {
-                              const n = Number.parseFloat(e.target.value);
-                              const next = [...metrics];
-                              next[i] = {
-                                ...item,
-                                numeric: Number.isNaN(n) ? 0 : n,
-                              };
-                              setMetrics(next);
-                              markDirty();
-                            }}
-                            className="w-28 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                          />
-                          <input
-                            type="text"
-                            value={item.suffix ?? "+"}
-                            onChange={(e) => {
-                              const next = [...metrics];
-                              next[i] = { ...item, suffix: e.target.value };
-                              setMetrics(next);
-                              markDirty();
-                            }}
-                            className="w-20 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                          />
-                        </div>
-                        <LocalizedInput
-                          label="Etiket"
-                          value={asL(item.label)}
-                          onChange={(v) => {
-                            const next = [...metrics];
-                            next[i] = { ...item, label: v };
-                            setMetrics(next);
-                            markDirty();
-                          }}
-                        />
-                        <LocalizedTextarea
-                          label="Təsvir (optional)"
-                          value={asL(item.description)}
-                          onChange={(v) => {
-                            const next = [...metrics];
-                            next[i] = { ...item, description: v };
-                            setMetrics(next);
-                            markDirty();
-                          }}
-                          rows={2}
-                        />
-                      </div>
-                    )}
-                  />
-                </div>
-              ) : null}
+
 
               {activeTab === "skills" ? (
                 <div className="space-y-4">

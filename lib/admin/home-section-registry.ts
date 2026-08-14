@@ -2,7 +2,6 @@
 
 export const HOME_ADMIN_SECTIONS = [
   "hero",
-  "metrics",
   "skills",
   "pricing",
   "testimonials",
@@ -39,10 +38,7 @@ export function listWriteTargetsForSection(
         { key: "hero.cta", group: "hero", label: "Hero CTAs" },
         { key: "hero.floatingCards", group: "hero", label: "Hero floating cards" },
       ];
-    case "metrics":
-      return [
-        { key: "metrics.counters", group: "marketing", label: "Home metrics" },
-      ];
+
     case "pricing":
       return [
         { key: "pricing.tiers", group: "pricing", label: "Pricing tiers" },

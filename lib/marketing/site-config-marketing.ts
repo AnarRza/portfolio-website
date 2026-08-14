@@ -4,13 +4,12 @@
 
 import {
   DEFAULT_CASE_STUDIES,
-  DEFAULT_METRICS_HOME,
   DEFAULT_NEWSLETTER_POPUP,
   DEFAULT_PRICING,
-  type MetricItem,
   type NewsletterPopupConfig,
   type PricingDoc,
 } from "@/lib/marketing/default-home-data";
+import { statsRepository } from "@/lib/repositories/stats.repository";
 import { configService } from "@/lib/services/config.service";
 import { processService } from "@/lib/services/process.service";
 import { trustedCompanyService } from "@/lib/services/trusted-company.service";
@@ -29,37 +28,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === "object" && !Array.isArray(v);
 }
 
-/** Normalize DB `metrics.counters`: array of { number, numeric, prefix, suffix, label } or { items } */
-export function normalizeMetricsHome(raw: unknown): { items: MetricItem[] } {
-  if (isRecord(raw) && Array.isArray(raw.items)) {
-    const items = raw.items as MetricItem[];
-    if (items.length > 0) return { items };
-  }
-  if (Array.isArray(raw)) {
-    const items: MetricItem[] = raw.map((row, i) => {
-      const o = isRecord(row) ? row : {};
-      const numeric =
-        typeof o.numeric === "number"
-          ? o.numeric
-          : typeof o.number === "number"
-            ? o.number
-            : 0;
-      return {
-        id: typeof o.id === "string" ? o.id : `m${i + 1}`,
-        prefix: typeof o.prefix === "string" ? o.prefix : undefined,
-        suffix: typeof o.suffix === "string" ? o.suffix : "+",
-        numeric,
-        label: (isRecord(o.label) ? o.label : {}) as MetricItem["label"],
-        description: isRecord(o.description)
-          ? (o.description as MetricItem["description"])
-          : undefined,
-        icon: typeof o.icon === "string" ? o.icon : undefined,
-      };
-    });
-    return { items };
-  }
-  return DEFAULT_METRICS_HOME;
-}
+
 
 export function normalizePricingDoc(raw: unknown): PricingDoc {
   if (Array.isArray(raw) && raw.length > 0) {
@@ -116,10 +85,7 @@ export function normalizeCaseStudiesDoc(raw: unknown): CaseStudiesFile {
   return DEFAULT_CASE_STUDIES;
 }
 
-export async function getMetricsHomeResolved(): Promise<{ items: MetricItem[] }> {
-  const v = await cfg("metrics.counters");
-  return normalizeMetricsHome(v);
-}
+
 
 export async function getPricingResolved(): Promise<PricingDoc> {
   const [tiersVal, headingVal, guaranteeVal] = await Promise.all([
@@ -181,13 +147,15 @@ export async function getSocialFeedResolved(): Promise<any> {
 export async function getPublicMarketingBundle() {
   const [
     trusted_companies,
-    metrics_home,
+    stats_section,
+    stats_items,
     process_steps,
     pricing_tiers,
     newsletter_popup,
   ] = await Promise.all([
     trustedCompanyService.getTrustedSectionForPublic(),
-    getMetricsHomeResolved(),
+    statsRepository.getStatsSection(),
+    statsRepository.getStatItems(true),
     processService.getProcessSectionForPublic(),
     getPricingResolved(),
     getNewsletterPopupResolved(),
@@ -195,7 +163,8 @@ export async function getPublicMarketingBundle() {
 
   return {
     trusted_companies,
-    metrics_home,
+    stats_section,
+    stats_items,
     process_steps,
     pricing_tiers,
     newsletter_popup,

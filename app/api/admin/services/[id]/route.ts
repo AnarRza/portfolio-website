@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, hasPermission } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
 import { serviceRepository } from "@/lib/repositories/service.repository";
 import { z } from "zod";
 

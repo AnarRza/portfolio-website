@@ -84,7 +84,7 @@ export default function EmailSettingsPage() {
       const res = await fetch('/api/admin/email-config');
       if (res.ok) {
         const data = await res.json();
-        setConfig(data || defaultConfig);
+        setConfig(data && Object.keys(data).length > 0 ? data : defaultConfig);
       }
     } catch (error) {
       console.error('Failed to fetch email config:', error);

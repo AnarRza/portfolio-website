@@ -1,22 +1,13 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 KPI band — `items` from SiteConfig `metrics.counters` (server-resolved).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 
-import {
-  DEFAULT_METRICS_HOME,
-  type MetricItem,
-} from "@/lib/marketing/default-home-data";
-
 type L = { az?: string; en?: string; ru?: string };
 
-function loc(l: L | undefined, locale: string): string {
-  if (!l) return "";
-  return l[locale as keyof L] ?? l.az ?? l.en ?? l.ru ?? "";
+function loc(item: any, locale: string, field: string): string {
+  if (!item) return "";
+  return item[`${field}${locale === 'ru' ? 'Ru' : locale === 'en' ? 'En' : 'Az'}`] || item[`${field}Az`] || "";
 }
 
 function useCountUp(
@@ -51,18 +42,23 @@ function useCountUp(
   return v;
 }
 
-export default function MetricsCounter({ items }: { items: MetricItem[] }) {
+export default function MetricsCounter({ 
+  section, 
+  items 
+}: { 
+  section: any; 
+  items: any[]; 
+}) {
   const locale = useLocale();
-  const list = items.length > 0 ? items : DEFAULT_METRICS_HOME.items;
   const wrapRef = useRef<HTMLDivElement>(null);
   const firedRef = useRef(false);
   const [run, setRun] = useState(false);
 
   useLayoutEffect(() => {
     if (process.env.NODE_ENV === "development") {
-      console.log("[MetricsCounter] rendering", list.length, "cells");
+      console.log("[MetricsCounter] rendering", items?.length, "cells");
     }
-  }, [list.length]);
+  }, [items?.length]);
 
   const trigger = () => {
     if (!firedRef.current) {
@@ -79,7 +75,7 @@ export default function MetricsCounter({ items }: { items: MetricItem[] }) {
     if (rect.top < vh * 1.05 && rect.bottom > -80) {
       trigger();
     }
-  }, [list.length]);
+  }, [items?.length]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -92,7 +88,15 @@ export default function MetricsCounter({ items }: { items: MetricItem[] }) {
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [list.length]);
+  }, [items?.length]);
+
+  if (!section?.isActive || !items || items.length === 0) {
+    return null;
+  }
+
+  const eyebrow = loc(section, locale, 'eyebrow');
+  const title = loc(section, locale, 'title');
+  const description = loc(section, locale, 'description');
 
   return (
     <section
@@ -100,14 +104,31 @@ export default function MetricsCounter({ items }: { items: MetricItem[] }) {
       aria-labelledby="metrics-heading"
     >
       <div className="relative z-[1] mx-auto max-w-6xl">
-        <h2 id="metrics-heading" className="sr-only">
-          {locale === "en" ? "Key metrics" : locale === "ru" ? "Ключевые метрики" : "Əsas göstəricilər"}
-        </h2>
+        {(eyebrow || title || description) && (
+          <div className="mb-12 text-center md:mb-16">
+            {eyebrow && (
+              <span className="mb-4 inline-block rounded-full bg-accent/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-accent md:text-sm">
+                {eyebrow}
+              </span>
+            )}
+            {title && (
+              <h2 id="metrics-heading" className="text-3xl font-bold text-white md:text-4xl lg:text-5xl">
+                {title}
+              </h2>
+            )}
+            {description && (
+              <p className="mt-4 mx-auto max-w-2xl text-lg text-white/60">
+                {description}
+              </p>
+            )}
+          </div>
+        )}
+        
         <div
           ref={wrapRef}
           className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-6"
         >
-          {list.map((m) => (
+          {items.map((m) => (
             <MetricCell key={m.id} item={m} locale={locale} run={run} />
           ))}
         </div>
@@ -121,25 +142,35 @@ function MetricCell({
   locale,
   run,
 }: {
-  item: MetricItem;
+  item: any;
   locale: string;
   run: boolean;
 }) {
-  const n = useCountUp(item.numeric, run, 2000);
-  const prefix = item.prefix ?? "";
-  const suffix = item.suffix ?? "";
+  const n = useCountUp(item.value, run, 2000);
+  const prefix = loc(item, locale, 'prefix');
+  const suffix = loc(item, locale, 'suffix');
+  
+  // Format the number if needed
+  let displayValue = n.toString();
+  if (item.decimals > 0 && n === item.value) {
+     displayValue = item.value.toFixed(item.decimals);
+  }
+  if (item.useGrouping) {
+      displayValue = Number(displayValue).toLocaleString('en-US').replace(/,/g, ' ');
+  }
+
   return (
-    <div className="text-center md:text-left">
+    <div className="text-center">
       <p
-        className="text-3xl font-bold tabular-nums text-white md:text-4xl lg:text-5xl"
+        className="text-4xl font-bold tabular-nums text-white md:text-5xl lg:text-6xl"
         aria-live="polite"
       >
         {prefix}
-        {n}
+        {displayValue}
         {suffix}
       </p>
-      <p className="mt-2 text-sm text-white/60 md:text-base">
-        {loc(item.label as L, locale)}
+      <p className="mt-3 text-sm font-medium tracking-wide text-white/70 uppercase md:text-base">
+        {loc(item, locale, 'label')}
       </p>
     </div>
   );

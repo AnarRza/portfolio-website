@@ -25,7 +25,6 @@ import {
   DEFAULT_FAQ_TITLE,
 } from "@/lib/marketing/default-home-data";
 import {
-  getMetricsHomeResolved,
   getPricingResolved,
   getAboutHomeResolved,
   getTimelineResolved,
@@ -40,6 +39,7 @@ import { blogService } from "@/lib/services/blog.service";
 import { configService } from "@/lib/services/config.service";
 import { trustedCompanyService } from "@/lib/services/trusted-company.service";
 import { processService } from "@/lib/services/process.service";
+import { statsRepository } from "@/lib/repositories/stats.repository";
 import { setRequestLocale } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -96,7 +96,8 @@ export default async function Home({
   const [
     heroRaw,
     trustedSection,
-    metricsHome,
+    statsSection,
+    statsItems,
     processSection,
     pricingDoc,
     blogHeadingRaw,
@@ -115,7 +116,8 @@ export default async function Home({
   ] = await Promise.all([
     configService.getHeroDocumentJson(),
     trustedCompanyService.getTrustedSectionForPublic(),
-    getMetricsHomeResolved(),
+    statsRepository.getStatsSection(),
+    statsRepository.getStatItems(true),
     processService.getProcessSectionForPublic(),
     getPricingResolved(),
     configService.getConfigValue("blog_home.heading"),
@@ -191,7 +193,7 @@ export default async function Home({
       <Suspense fallback={<FeaturedCaseStudiesSuspenseFallback />}>
         <FeaturedCaseStudiesAsync locale={locale} />
       </Suspense>
-      <MetricsCounter items={metricsHome.items} />
+      <MetricsCounter section={statsSection} items={statsItems} />
       <SelectedWorks data={selectedWorksData} />
       <Services services={servicesData} settings={servicesSettings} locale={locale} />
       <Process data={processSection} />

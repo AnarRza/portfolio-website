@@ -4,15 +4,6 @@ import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
 type L = { az: string; en: string; ru: string };
 
-export type MetricItem = {
-  id: string;
-  prefix?: string;
-  numeric: number;
-  suffix?: string;
-  label: Partial<L>;
-  description?: Partial<L>;
-  icon?: string;
-};
 
 export type FeatureRow = { az: string; en: string; ru: string; included: boolean };
 
@@ -48,51 +39,6 @@ export type NewsletterPopupConfig = {
   delayMs?: number;
 };
 
-export const DEFAULT_METRICS_HOME: { items: MetricItem[] } = {
-  items: [
-    {
-      id: "projects",
-      numeric: 500,
-      suffix: "+",
-      label: {
-        az: "Tamamlanan layihə",
-        en: "Projects completed",
-        ru: "Завершённых проектов",
-      },
-    },
-    {
-      id: "revenue",
-      prefix: "€",
-      numeric: 2,
-      suffix: "M+",
-      label: {
-        az: "Müştəri gəliri artımı",
-        en: "Client revenue growth",
-        ru: "Рост доходов клиентов",
-      },
-    },
-    {
-      id: "satisfaction",
-      numeric: 98,
-      suffix: "%",
-      label: {
-        az: "Müştəri məmnuniyyəti",
-        en: "Client satisfaction",
-        ru: "Удовлетворённость",
-      },
-    },
-    {
-      id: "years",
-      numeric: 5,
-      suffix: "+",
-      label: {
-        az: "İl təcrübə",
-        en: "Years experience",
-        ru: "Лет опыта",
-      },
-    },
-  ],
-};
 
 export const DEFAULT_PRICING: PricingDoc = {
   yearlyDiscount: 0.2,

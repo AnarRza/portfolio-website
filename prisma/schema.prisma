@@ -7,36 +7,36 @@ datasource db {
 }
 
 model AdminUser {
-  id                   String        @id @default(cuid())
-  username             String        @unique
-  passwordHash         String
-  role                 AdminRole     @default(VIEWER)
-  email                String?       @unique
-  displayName          String?
-  avatarUrl            String?
-  isActive             Boolean       @default(true)
-  lastLoginAt          DateTime?
-  totpSecret           String?       @db.Text
-  totpEnabled          Boolean       @default(false)
-  totpVerifiedAt       DateTime?
-  backupCodes          String[]      @default([])
-  passwordResetToken   String?       @unique
-  passwordResetExpiry  DateTime?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  invitesSent          InviteToken[] @relation("InviteSender")
+  id                  String        @id @default(cuid())
+  username            String        @unique
+  passwordHash        String
+  role                AdminRole     @default(VIEWER)
+  email               String?       @unique
+  displayName         String?
+  avatarUrl           String?
+  isActive            Boolean       @default(true)
+  lastLoginAt         DateTime?
+  totpSecret          String?       @db.Text
+  totpEnabled         Boolean       @default(false)
+  totpVerifiedAt      DateTime?
+  backupCodes         String[]      @default([])
+  passwordResetToken  String?       @unique
+  passwordResetExpiry DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  invitesSent         InviteToken[] @relation("InviteSender")
 }
 
 model InviteToken {
-  id         String    @id @default(cuid())
-  token      String    @unique @default(cuid())
-  email      String
-  role       AdminRole
-  invitedBy  String
-  inviter    AdminUser @relation("InviteSender", fields: [invitedBy], references: [id], onDelete: Cascade)
-  usedAt     DateTime?
-  expiresAt  DateTime
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  token     String    @unique @default(cuid())
+  email     String
+  role      AdminRole
+  invitedBy String
+  inviter   AdminUser @relation("InviteSender", fields: [invitedBy], references: [id], onDelete: Cascade)
+  usedAt    DateTime?
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
 
   @@index([email])
   @@index([expiresAt])
@@ -121,24 +121,24 @@ model SiteConfig {
 
 /// Singleton row `id = "navbar"`: header logo, links (JSON tree), CTA, announcement, behavior flags.
 model NavbarConfig {
-  id                     String   @id @default("navbar")
-  logoType               String   @default("text")
-  logoText               Json?
-  logoImageUrl           String?
-  logoAlt                String?
-  links                  Json     @default("[]")
-  ctaLabel               Json     @default("{}")
-  ctaUrl                 String?
-  ctaStyle               String   @default("primary")
-  ctaVisible             Boolean  @default(true)
-  announcementActive     Boolean  @default(false)
-  announcementText       Json     @default("{}")
-  announcementUrl        String?
-  announcementColor      String?
-  announcementClosable   Boolean  @default(true)
-  isSticky               Boolean  @default(true)
-  transparentHero        Boolean  @default(true)
-  updatedAt              DateTime @updatedAt
+  id                   String   @id @default("navbar")
+  logoType             String   @default("text")
+  logoText             Json?
+  logoImageUrl         String?
+  logoAlt              String?
+  links                Json     @default("[]")
+  ctaLabel             Json     @default("{}")
+  ctaUrl               String?
+  ctaStyle             String   @default("primary")
+  ctaVisible           Boolean  @default(true)
+  announcementActive   Boolean  @default(false)
+  announcementText     Json     @default("{}")
+  announcementUrl      String?
+  announcementColor    String?
+  announcementClosable Boolean  @default(true)
+  isSticky             Boolean  @default(true)
+  transparentHero      Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
 }
 
 /// Singleton row `id = "footer"`: columns, socials, newsletter block, legal links, theme.
@@ -223,36 +223,36 @@ model NewsletterSubscriber {
 }
 
 model NewsletterCampaign {
-  id             String         @id @default(cuid())
-  status         CampaignStatus @default(DRAFT)
-  subjectAz      String
-  subjectEn      String?
-  subjectRu      String?
-  previewAz      String?
-  previewEn      String?
-  previewRu      String?
-  contentAz      String         @db.Text
-  contentEn      String?        @db.Text
-  contentRu      String?        @db.Text
-  targetLocale   String?
-  scheduledAt    DateTime?
-  sentAt         DateTime?
-  sentCount      Int            @default(0)
-  openCount      Int            @default(0)
-  clickCount     Int            @default(0)
-  resendBatchId  String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  status        CampaignStatus @default(DRAFT)
+  subjectAz     String
+  subjectEn     String?
+  subjectRu     String?
+  previewAz     String?
+  previewEn     String?
+  previewRu     String?
+  contentAz     String         @db.Text
+  contentEn     String?        @db.Text
+  contentRu     String?        @db.Text
+  targetLocale  String?
+  scheduledAt   DateTime?
+  sentAt        DateTime?
+  sentCount     Int            @default(0)
+  openCount     Int            @default(0)
+  clickCount    Int            @default(0)
+  resendBatchId String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@index([status, updatedAt(sort: Desc)])
 }
 
 model Testimonial {
-  id         String              @id @default(cuid())
-  status     TestimonialStatus   @default(PENDING)
-  featured   Boolean             @default(false)
-  sortOrder  Int                 @default(0)
-  rating     Int                 @default(5)
+  id         String            @id @default(cuid())
+  status     TestimonialStatus @default(PENDING)
+  featured   Boolean           @default(false)
+  sortOrder  Int               @default(0)
+  rating     Int               @default(5)
   nameAz     String
   nameEn     String?
   nameRu     String?
@@ -262,14 +262,14 @@ model Testimonial {
   positionAz String?
   positionEn String?
   positionRu String?
-  textAz     String              @db.Text
-  textEn     String?             @db.Text
-  textRu     String?             @db.Text
+  textAz     String            @db.Text
+  textEn     String?           @db.Text
+  textRu     String?           @db.Text
   email      String?
   avatarUrl  String?
   logoUrl    String?
-  createdAt  DateTime            @default(now())
-  updatedAt  DateTime            @updatedAt
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
   approvedAt DateTime?
   approvedBy String?
 }
@@ -296,44 +296,44 @@ enum TestimonialStatus {
 }
 
 model CaseStudy {
-  id        String            @id @default(cuid())
-  slug      String            @unique
-  status    CaseStudyStatus   @default(DRAFT)
-  featured  Boolean           @default(false)
-  sortOrder Int               @default(0)
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  status    CaseStudyStatus @default(DRAFT)
+  featured  Boolean         @default(false)
+  sortOrder Int             @default(0)
 
-  titleAz   String
-  titleEn   String?
-  titleRu   String?
-  summaryAz String
-  summaryEn String?
-  summaryRu String?
-  contentAz String            @db.Text
-  contentEn String?           @db.Text
-  contentRu String?           @db.Text
-  clientAz  String?
-  clientEn  String?
-  clientRu  String?
-  industryAz String?
-  industryEn String?
-  industryRu String?
-  challengeAz String?          @db.Text
-  challengeEn String?        @db.Text
-  challengeRu String?        @db.Text
-  solutionAz  String?        @db.Text
-  solutionEn  String?        @db.Text
-  solutionRu  String?        @db.Text
-  resultAz    String?        @db.Text
-  resultEn    String?        @db.Text
-  resultRu    String?        @db.Text
+  titleAz     String
+  titleEn     String?
+  titleRu     String?
+  summaryAz   String
+  summaryEn   String?
+  summaryRu   String?
+  contentAz   String  @db.Text
+  contentEn   String? @db.Text
+  contentRu   String? @db.Text
+  clientAz    String?
+  clientEn    String?
+  clientRu    String?
+  industryAz  String?
+  industryEn  String?
+  industryRu  String?
+  challengeAz String? @db.Text
+  challengeEn String? @db.Text
+  challengeRu String? @db.Text
+  solutionAz  String? @db.Text
+  solutionEn  String? @db.Text
+  solutionRu  String? @db.Text
+  resultAz    String? @db.Text
+  resultEn    String? @db.Text
+  resultRu    String? @db.Text
 
   coverImage    String?
-  galleryImages String[]     @default([])
+  galleryImages String[] @default([])
 
   duration   String?
   year       Int?
   projectUrl String?
-  services   String[]        @default([])
+  services   String[] @default([])
 
   metaTitle String?
   metaDesc  String?
@@ -435,14 +435,14 @@ model TrustedSectionSettings {
 
 /// Anonymous consent decisions for GDPR audit trail (IP stored as SHA256 hex digest only).
 model ConsentLog {
-  id          String   @id @default(cuid())
-  ipHash      String
-  necessary   Boolean  @default(true)
-  analytics   Boolean  @default(false)
-  marketing   Boolean  @default(false)
-  userAgent   String?
-  locale      String?
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  ipHash    String
+  necessary Boolean  @default(true)
+  analytics Boolean  @default(false)
+  marketing Boolean  @default(false)
+  userAgent String?
+  locale    String?
+  createdAt DateTime @default(now())
 
   @@index([createdAt(sort: Desc)])
 }
@@ -502,15 +502,15 @@ model PageView {
 }
 
 model AnalyticsEvent {
-  id          String   @id @default(cuid())
-  category    String   // e.g. "click", "theme", "engagement"
-  action      String   // e.g. "download_cv", "toggle", "time_on_page"
-  label       String?  // e.g. "Dark Mode", "55s"
-  value       Int?     // e.g. 55 (seconds)
-  path        String
-  ipHash      String?
-  sessionId   String?
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  category  String // e.g. "click", "theme", "engagement"
+  action    String // e.g. "download_cv", "toggle", "time_on_page"
+  label     String? // e.g. "Dark Mode", "55s"
+  value     Int? // e.g. 55 (seconds)
+  path      String
+  ipHash    String?
+  sessionId String?
+  createdAt DateTime @default(now())
 
   @@index([category, action, createdAt])
 }
@@ -527,13 +527,13 @@ model DailyStats {
 }
 
 model CvTemplate {
-  id         String   @id @default(cuid())
-  name       String
-  isDefault  Boolean  @default(false)
-  sections   Json
-  customCss  String?  @db.Text
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String
+  isDefault Boolean  @default(false)
+  sections  Json
+  customCss String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model WebhookConfig {
@@ -546,55 +546,55 @@ model WebhookConfig {
 }
 
 model Project {
-  id           String   @id @default(cuid())
-  titleAz      String
-  titleEn      String?
-  titleRu      String?
+  id            String   @id @default(cuid())
+  titleAz       String
+  titleEn       String?
+  titleRu       String?
   descriptionAz String?  @db.Text
   descriptionEn String?  @db.Text
   descriptionRu String?  @db.Text
-  technologies String[] @default([])
-  status       String   @default("completed") 
-  link         String?
-  imageUrl     String?
-  sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  technologies  String[] @default([])
+  status        String   @default("completed")
+  link          String?
+  imageUrl      String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model Service {
-  id               String   @id @default(cuid())
-  titleAz          String
-  titleEn          String?
-  titleRu          String?
-  descriptionAz    String   @db.Text
-  descriptionEn    String?  @db.Text
-  descriptionRu    String?  @db.Text
-  iconKey          String
-  iconAccent       String   @default("neutral") // 'primary' | 'neutral'
-  bulletsAz        String[] @default([])
-  bulletsEn        String[] @default([])
-  bulletsRu        String[] @default([])
-  categoryAz       String?
-  categoryEn       String?
-  categoryRu       String?
-  emphasis         String   @default("standard")
-  badgeLabelAz     String?
-  badgeLabelEn     String?
-  badgeLabelRu     String?
-  isFeatured       Boolean  @default(false)
-  metricValue      String?
-  metricLabelAz    String?
-  metricLabelEn    String?
-  metricLabelRu    String?
-  linkUrl          String?
-  linkLabelAz      String?
-  linkLabelEn      String?
-  linkLabelRu      String?
-  order            Int      @default(0)
-  isActive         Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id            String   @id @default(cuid())
+  titleAz       String
+  titleEn       String?
+  titleRu       String?
+  descriptionAz String   @db.Text
+  descriptionEn String?  @db.Text
+  descriptionRu String?  @db.Text
+  iconKey       String
+  iconAccent    String   @default("neutral") // 'primary' | 'neutral'
+  bulletsAz     String[] @default([])
+  bulletsEn     String[] @default([])
+  bulletsRu     String[] @default([])
+  categoryAz    String?
+  categoryEn    String?
+  categoryRu    String?
+  emphasis      String   @default("standard")
+  badgeLabelAz  String?
+  badgeLabelEn  String?
+  badgeLabelRu  String?
+  isFeatured    Boolean  @default(false)
+  metricValue   String?
+  metricLabelAz String?
+  metricLabelEn String?
+  metricLabelRu String?
+  linkUrl       String?
+  linkLabelAz   String?
+  linkLabelEn   String?
+  linkLabelRu   String?
+  order         Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model ServicesSectionSettings {
@@ -619,24 +619,24 @@ model ServicesSectionSettings {
 }
 
 model ProcessStep {
-  id              String   @id @default(cuid())
-  titleAz         String
-  titleEn         String?
-  titleRu         String?
-  descriptionAz   String   @db.Text
-  descriptionEn   String?  @db.Text
-  descriptionRu   String?  @db.Text
-  iconKey         String
-  durationAz      String?
-  durationEn      String?
-  durationRu      String?
-  deliverableAz   String?
-  deliverableEn   String?
-  deliverableRu   String?
-  order           Int      @default(0)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id            String   @id @default(cuid())
+  titleAz       String
+  titleEn       String?
+  titleRu       String?
+  descriptionAz String   @db.Text
+  descriptionEn String?  @db.Text
+  descriptionRu String?  @db.Text
+  iconKey       String
+  durationAz    String?
+  durationEn    String?
+  durationRu    String?
+  deliverableAz String?
+  deliverableEn String?
+  deliverableRu String?
+  order         Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([isActive, order])
 }
@@ -647,26 +647,68 @@ enum ProcessLayoutMode {
 }
 
 model ProcessSectionSettings {
-  id                String            @id @default("process_section")
-  eyebrowAz         String            @default("PROSES")
-  eyebrowEn         String?
-  eyebrowRu         String?
-  headingAz         String            @default("Necə işləyirəm?")
-  headingEn         String?
-  headingRu         String?
-  subheadingAz      String?           @db.Text
-  subheadingEn      String?           @db.Text
-  subheadingRu      String?           @db.Text
-  isSectionVisible  Boolean           @default(true)
-  layoutMode        ProcessLayoutMode @default(TIMELINE)
-  showConnector     Boolean           @default(true)
-  showStepNumbers   Boolean           @default(true)
-  showDuration      Boolean           @default(false)
-  showDeliverable   Boolean           @default(false)
-  columnsDesktop    Int               @default(3)
-  ctaLabelAz        String?
-  ctaLabelEn        String?
-  ctaLabelRu        String?
-  ctaUrl            String?
-  updatedAt         DateTime          @updatedAt
+  id               String            @id @default("process_section")
+  eyebrowAz        String            @default("PROSES")
+  eyebrowEn        String?
+  eyebrowRu        String?
+  headingAz        String            @default("Necə işləyirəm?")
+  headingEn        String?
+  headingRu        String?
+  subheadingAz     String?           @db.Text
+  subheadingEn     String?           @db.Text
+  subheadingRu     String?           @db.Text
+  isSectionVisible Boolean           @default(true)
+  layoutMode       ProcessLayoutMode @default(TIMELINE)
+  showConnector    Boolean           @default(true)
+  showStepNumbers  Boolean           @default(true)
+  showDuration     Boolean           @default(false)
+  showDeliverable  Boolean           @default(false)
+  columnsDesktop   Int               @default(3)
+  ctaLabelAz       String?
+  ctaLabelEn       String?
+  ctaLabelRu       String?
+  ctaUrl           String?
+  updatedAt        DateTime          @updatedAt
+}
+
+model StatsSection {
+  id            String   @id @default("stats_section")
+  isActive      Boolean  @default(true)
+  eyebrowAz     String?
+  eyebrowEn     String?
+  eyebrowRu     String?
+  titleAz       String?
+  titleEn       String?
+  titleRu       String?
+  descriptionAz String?  @db.Text
+  descriptionEn String?  @db.Text
+  descriptionRu String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model StatItem {
+  id          String  @id @default(cuid())
+  value       Float
+  decimals    Int     @default(0)
+  useGrouping Boolean @default(false)
+  icon        String?
+  order       Int     @default(0)
+  isActive    Boolean @default(true)
+
+  labelAz  String
+  labelEn  String?
+  labelRu  String?
+  prefixAz String?
+  prefixEn String?
+  prefixRu String?
+  suffixAz String?
+  suffixEn String?
+  suffixRu String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+  @@index([isActive])
 }
