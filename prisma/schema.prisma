@@ -393,25 +393,44 @@ enum TrustedMarqueeDirection {
   RIGHT
 }
 
+enum TrustedHeadingPosition {
+  SIDE
+  TOP
+}
+
+enum TrustedContainerStyle {
+  PLAIN
+  BAND
+}
+
 /// Singleton row `id = "trusted_section"`: Trusted-by home section display settings.
 model TrustedSectionSettings {
-  id                String                  @id @default("trusted_section")
-  titleAz           String                  @default("")
-  titleEn           String?
-  titleRu           String?
-  subtitleAz        String?
-  subtitleEn        String?
-  subtitleRu        String?
-  isSectionVisible  Boolean                 @default(true)
-  displayMode       TrustedDisplayMode      @default(MARQUEE)
-  marqueeSpeed      Int                     @default(30)
-  marqueeDirection  TrustedMarqueeDirection @default(LEFT)
-  pauseOnHover      Boolean                 @default(true)
-  grayscale         Boolean                 @default(true)
-  logosPerRowDesktop Int                    @default(6)
-  logosPerRowTablet  Int                    @default(4)
-  logosPerRowMobile  Int                    @default(2)
-  updatedAt         DateTime                @updatedAt
+  id                     String                  @id @default("trusted_section")
+  titleAz                String                  @default("")
+  titleEn                String?
+  titleRu                String?
+  subtitleAz             String?
+  subtitleEn             String?
+  subtitleRu             String?
+  isSectionVisible       Boolean                 @default(true)
+  displayMode            TrustedDisplayMode      @default(MARQUEE)
+  marqueeSpeed           Int                     @default(30)
+  marqueeDirection       TrustedMarqueeDirection @default(LEFT)
+  pauseOnHover           Boolean                 @default(true)
+  grayscale              Boolean                 @default(true)
+  logosPerRowDesktop     Int                     @default(6)
+  logosPerRowTablet      Int                     @default(4)
+  logosPerRowMobile      Int                     @default(2)
+  // Mobile heading position is always "top" (a side label can't fit under 1024px) — no field for it.
+  headingPositionDesktop TrustedHeadingPosition  @default(SIDE)
+  containerStyleDesktop  TrustedContainerStyle   @default(PLAIN)
+  containerStyleMobile   TrustedContainerStyle   @default(BAND)
+  // Appends "{count}+" after the admin-authored title — never a standalone
+  // auto-generated headline. Off by default so a fresh section with few logos
+  // doesn't blurt out "3+ companies".
+  showCount              Boolean                 @default(false)
+  minCountForCount       Int                     @default(10)
+  updatedAt              DateTime                @updatedAt
 }
 
 /// Anonymous consent decisions for GDPR audit trail (IP stored as SHA256 hex digest only).
@@ -553,6 +572,13 @@ model Service {
   descriptionRu    String?  @db.Text
   iconKey          String
   iconAccent       String   @default("neutral") // 'primary' | 'neutral'
+  bulletsAz        String[] @default([])
+  bulletsEn        String[] @default([])
+  bulletsRu        String[] @default([])
+  categoryAz       String?
+  categoryEn       String?
+  categoryRu       String?
+  emphasis         String   @default("standard")
   badgeLabelAz     String?
   badgeLabelEn     String?
   badgeLabelRu     String?
@@ -587,6 +613,7 @@ model ServicesSectionSettings {
   columnsTablet    Int      @default(2)
   cardStyle        String   @default("bordered") // 'bordered' | 'elevated' | 'soft'
   showBadges       Boolean  @default(true)
+  showBullets      Boolean  @default(true)
   featuredEnabled  Boolean  @default(true)
   updatedAt        DateTime @updatedAt
 }
