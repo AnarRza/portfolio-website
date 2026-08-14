@@ -1,14 +1,4 @@
-/**
- * @file lib/auth/require-permission.ts
- * @description Route HOFs: `requirePermission`, `requireRole` (DB-backed via `getSessionUser`).
- *
- * WHY: API routes need consistent 401/403 + active-user checks beyond the sealed cookie.
- * HOW: `getSessionUser` syncs cookie with Prisma; wrappers return JSON errors before the handler runs.
- * ALTERNATIVES: NextAuth callbacks (rejected: stack already uses iron-session).
- *
- * @dependencies next/server, @/lib/auth/permissions, @/lib/auth/session
- * @sideEffects none in this module (session side effects live in `getSessionUser`)
- */
+
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
