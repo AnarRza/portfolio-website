@@ -1,8 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Turn stored per-locale TipTap JSON into HTML for public blog pages (SSR).
-// ⚡ WHY THIS APPROACH: `@tiptap/html` `generateHTML` + the same extension stack as the editor.
-// 🔄 ALTERNATIVES: Client TipTap `EditorContent` read-only (rejected: layout shift, SEO); hand-written JSON walker (rejected: high bug surface).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import type { JSONContent } from "@tiptap/core";
 import { generateHTML } from "@tiptap/html/server";
@@ -18,9 +14,7 @@ function escapeHtmlAttr(value: string): string {
     .replace(/</g, "&lt;");
 }
 
-/**
- * @description Adds `id` attributes to H2/H3 tags in document order so TOC hash links work.
- */
+
 export function injectHeadingIdsIntoHtml(
   html: string,
   toc: BlogTocItem[],
@@ -85,9 +79,7 @@ function pickDocForLocale(raw: unknown, locale: "az" | "en" | "ru"): JSONContent
   return EMPTY_DOC;
 }
 
-/**
- * @description Renders blog `content` JSON (localized object or single doc) to an HTML fragment for one locale.
- */
+
 export function renderBlogBodyHtml(
   contentJson: unknown,
   locale: string,
@@ -97,9 +89,7 @@ export function renderBlogBodyHtml(
   return generateHTML(doc, getBlogTiptapServerExtensions());
 }
 
-/**
- * @description Renders HTML and returns TOC + HTML with matching `id` anchors on headings.
- */
+
 export function renderBlogBodyHtmlForPublic(
   contentJson: unknown,
   locale: string,
