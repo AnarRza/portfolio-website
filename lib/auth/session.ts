@@ -1,7 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: iron-session helpers + DB-backed `getSessionUser`.
-// ⚡ iron-session options live in `iron-config.ts` so Edge middleware never imports Prisma.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
@@ -26,10 +23,7 @@ export type AdminSessionPayload = {
   totpVerified?: boolean;
 };
 
-/**
- * Reads the sealed cookie and returns a payload when the cookie can be parsed.
- * Prefer `getSessionUser` for API authorization — it enforces `isActive` and role sync.
- */
+
 export async function getSession(
   _request?: NextRequest,
 ): Promise<AdminSessionPayload | null> {
@@ -76,9 +70,7 @@ export async function destroySession(_response?: unknown): Promise<void> {
   await session.save();
 }
 
-/**
- * DB-backed staff identity: inactive users are logged out; role/username drift is resealed.
- */
+
 export async function getSessionUser(): Promise<AdminUser | null> {
   const { prisma } = await import("@/lib/db/prisma");
   const iron = await getIronSession<AdminIronSessionData>(
@@ -126,7 +118,6 @@ export async function getSessionUser(): Promise<AdminUser | null> {
   return user;
 }
 
-/** Session slice for `/api/admin/login/2fa` while `totpPending` is true. */
 export async function getTotpPendingPayload(): Promise<AdminSessionPayload | null> {
   const iron = await getIronSession<AdminIronSessionData>(
     await cookies(),
