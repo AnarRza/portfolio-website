@@ -1,7 +1,3 @@
-/**
- * @file blog-page-settings.shared.ts
- * @description Blog marketing copy types + locale picker — safe for Client Components (no DB).
- */
 
 export type LocalizedBlogCopy = { az: string; en: string; ru: string };
 
