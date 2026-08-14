@@ -1,14 +1,4 @@
-/**
- * @file consent.context.tsx
- * @description Client consent state: localStorage persistence, 365-day expiry, and footer-driven banner reopen.
- *
- * WHY: Keeps marketing scripts and banner UI in sync without SSR hydration drift.
- * HOW: Hydrates from `cookie-consent` key; exposes `useConsent` for scripts + footer triggers.
- * ALTERNATIVES: third-party CMP (rejected: bespoke UX + DB logging requirements).
- *
- * @dependencies react, @/lib/types/gdpr-public
- * @sideEffects localStorage read/write, optional POST /api/consent
- */
+
 
 "use client";
 
@@ -80,7 +70,6 @@ function readStoredConsent(): StoredConsent | null {
     try {
       window.localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
     } catch {
-      /* ignore */
     }
     return null;
   }
@@ -124,7 +113,6 @@ export function ConsentProvider({
       try {
         window.localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(saved));
       } catch {
-        /* quota / private mode */
       }
       setConsent(saved);
       setForceOpen(false);
