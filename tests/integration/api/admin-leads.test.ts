@@ -27,6 +27,14 @@ vi.mock("iron-session", () => ({
   getIronSession: (...a: unknown[]) => mockIron(...a),
 }));
 
+vi.mock("@/lib/auth/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/session")>()),
+  getSessionUser: async () => {
+    const s = await mockIron();
+    return s?.adminId ? { id: s.adminId, username: s.username, role: s.role, isActive: true } : null;
+  },
+}));
+
 vi.mock("@/lib/services/contact.service", () => ({
   contactService: {
     getLeadsForAdmin: (...a: unknown[]) => mockGetLeads(...a),
@@ -171,7 +179,7 @@ describe("admin leads API", () => {
   it("POST /api/admin/leads/bulk 200", async () => {
     mockIron.mockResolvedValue({
       adminId: "u1",
-      role: "EDITOR", username: "ed",
+      role: "ADMIN", username: "ad",
       ...ironStub,
     });
     mockBulk.mockResolvedValue({ affected: 2 });

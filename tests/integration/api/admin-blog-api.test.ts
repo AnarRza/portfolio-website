@@ -22,6 +22,11 @@ vi.mock("@/lib/auth/session", () => ({
     if (!s?.adminId) return null;
     return { adminId: s.adminId, role: s.role, loggedInAt: Date.now() };
   },
+  getSessionUser: async () => {
+    const s = await mockIronSession();
+    if (!s?.adminId) return null;
+    return { id: s.adminId, username: s.username, role: s.role, isActive: true };
+  },
   getIronSessionOptions: () => ({ password: "0".repeat(32), cookieName: "s" }),
 }));
 
