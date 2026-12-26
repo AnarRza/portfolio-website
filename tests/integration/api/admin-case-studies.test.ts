@@ -33,6 +33,14 @@ vi.mock("iron-session", () => ({
   getIronSession: (...a: unknown[]) => mockIron(...a),
 }));
 
+vi.mock("@/lib/auth/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/session")>()),
+  getSessionUser: async () => {
+    const s = await mockIron();
+    return s?.adminId ? { id: s.adminId, username: s.username, role: s.role, isActive: true } : null;
+  },
+}));
+
 vi.mock("@/lib/services/case-study.service", () => ({
   caseStudyService: {
     getCaseStudiesForAdmin: (...a: unknown[]) => mockList(...a),

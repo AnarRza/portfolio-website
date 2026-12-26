@@ -18,6 +18,14 @@ vi.mock("iron-session", () => ({
   getIronSession: (...a: unknown[]) => mockIron(...a),
 }));
 
+vi.mock("@/lib/auth/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/session")>()),
+  getSessionUser: async () => {
+    const s = await mockIron();
+    return s?.adminId ? { id: s.adminId, username: s.username, role: s.role, isActive: true } : null;
+  },
+}));
+
 const mockSvc = vi.hoisted(() => ({
   getNavbarConfig: vi.fn(),
   updateNavbarConfig: vi.fn(),

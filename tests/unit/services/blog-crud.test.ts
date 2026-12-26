@@ -6,6 +6,10 @@ const mockFindById = vi.fn();
 const mockEnsureTagNames = vi.fn();
 const mockIncrementViewCount = vi.fn();
 
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+}));
+
 vi.mock("@/lib/repositories/blog.repository", () => ({
   blogRepository: {
     findBySlug: (...a: unknown[]) => mockFindBySlug(...a),
