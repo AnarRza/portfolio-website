@@ -19,8 +19,10 @@ export const serviceRepository = {
         where: { id: "services_section" },
       });
       if (!settings) {
-        settings = await prisma.servicesSectionSettings.create({
-          data: { id: "services_section" },
+        settings = await prisma.servicesSectionSettings.upsert({
+          where: { id: "services_section" },
+          create: { id: "services_section" },
+          update: {},
         });
       }
       return settings;

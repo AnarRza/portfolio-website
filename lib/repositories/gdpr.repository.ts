@@ -47,7 +47,11 @@ const gdprDefaults: Prisma.GdprConfigCreateInput = {
 async function ensureGdprRow(): Promise<GdprConfig> {
   const existing = await prisma.gdprConfig.findUnique({ where: { id: GDPR_ID } });
   if (existing) return existing;
-  return prisma.gdprConfig.create({ data: gdprDefaults });
+  return prisma.gdprConfig.upsert({
+    where: { id: GDPR_ID },
+    create: gdprDefaults,
+    update: {},
+  });
 }
 
 async function getGdprConfig(): Promise<GdprConfig> {
