@@ -29,7 +29,7 @@ export default async function AdminStatsPage({
           Statistika və Rəqəmlər (Stats)
         </h1>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          Ana səhifədəki "Rəqəmlər" (Metrics) bölməsini buradan idarə edə bilərsiniz.
+          Ana səhifədəki &quot;Rəqəmlər&quot; (Metrics) bölməsini buradan idarə edə bilərsiniz.
         </p>
       </div>
 

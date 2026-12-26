@@ -247,7 +247,7 @@ export default function AdminPricingPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" checked={tier.isPopular} onChange={e => updateTier(idx, 'isPopular', null, e.target.checked)} className="rounded w-5 h-5" />
-                    <label className="font-semibold text-blue-600 dark:text-blue-400">"Populyar" olaraq işarələ</label>
+                    <label className="font-semibold text-blue-600 dark:text-blue-400">&quot;Populyar&quot; olaraq işarələ</label>
                   </div>
                   <div className="flex items-center gap-2 flex-grow max-w-sm">
                     <label className="font-semibold">Buton Linki (URL):</label>
