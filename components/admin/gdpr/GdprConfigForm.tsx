@@ -164,6 +164,10 @@ export default function GdprConfigForm({ onSaved }: Props) {
     }
   }, [form, onSaved, toast]);
 
+  const set = useCallback((patch: Partial<FormState>) => {
+    setForm((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
   if (loading || !form) {
     return (
       <div className="space-y-4 rounded-xl border border-gray-200 p-6 dark:border-gray-700">
@@ -172,10 +176,6 @@ export default function GdprConfigForm({ onSaved }: Props) {
       </div>
     );
   }
-
-  const set = useCallback((patch: Partial<FormState>) => {
-    setForm((prev) => (prev ? { ...prev, ...patch } : prev));
-  }, []);
 
   return (
     <div className="space-y-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-900">
