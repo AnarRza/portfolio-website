@@ -1,6 +1,6 @@
 import type { FooterConfig, NavbarConfig, Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/db/prisma";
+import { createOrGetExisting, prisma } from "@/lib/db/prisma";
 
 const NAVBAR_ID = "navbar";
 const FOOTER_ID = "footer";
@@ -56,21 +56,19 @@ const footerDefaults: Prisma.FooterConfigCreateInput = {
 async function ensureNavbarRow(): Promise<NavbarConfig> {
   const existing = await prisma.navbarConfig.findUnique({ where: { id: NAVBAR_ID } });
   if (existing) return existing;
-  return prisma.navbarConfig.upsert({
-    where: { id: NAVBAR_ID },
-    create: navbarDefaults,
-    update: {},
-  });
+  return createOrGetExisting(
+    () => prisma.navbarConfig.create({ data: navbarDefaults }),
+    () => prisma.navbarConfig.findUniqueOrThrow({ where: { id: NAVBAR_ID } }),
+  );
 }
 
 async function ensureFooterRow(): Promise<FooterConfig> {
   const existing = await prisma.footerConfig.findUnique({ where: { id: FOOTER_ID } });
   if (existing) return existing;
-  return prisma.footerConfig.upsert({
-    where: { id: FOOTER_ID },
-    create: footerDefaults,
-    update: {},
-  });
+  return createOrGetExisting(
+    () => prisma.footerConfig.create({ data: footerDefaults }),
+    () => prisma.footerConfig.findUniqueOrThrow({ where: { id: FOOTER_ID } }),
+  );
 }
 
 async function getNavbarConfig(): Promise<NavbarConfig> {

@@ -1,4 +1,4 @@
-import { prisma } from "../db/prisma";
+import { createOrGetExisting, prisma } from "../db/prisma";
 import { unstable_cache } from "next/cache";
 
 export const statsRepository = {
@@ -8,11 +8,10 @@ export const statsRepository = {
         where: { id: "stats_section" },
       });
       if (!section) {
-        section = await prisma.statsSection.upsert({
-          where: { id: "stats_section" },
-          create: { id: "stats_section" },
-          update: {},
-        });
+        section = await createOrGetExisting(
+          () => prisma.statsSection.create({ data: { id: "stats_section" } }),
+          () => prisma.statsSection.findUniqueOrThrow({ where: { id: "stats_section" } }),
+        );
       }
       return section;
     },
