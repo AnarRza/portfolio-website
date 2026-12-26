@@ -1,5 +1,7 @@
 # portfolio-website
 
+[![CI](https://github.com/AnarRza/portfolio-website/actions/workflows/ci.yml/badge.svg)](https://github.com/AnarRza/portfolio-website/actions/workflows/ci.yml)
+
 My personal site with its own admin panel. Next.js 14 (App Router), PostgreSQL through Prisma, Tailwind. The site is in Azerbaijani, English and Russian.
 
 Most of the public pages (hero, services, projects, case studies, blog, FAQ, pricing, testimonials) are edited from the admin panel, not in code.
