@@ -1,4 +1,4 @@
-import { prisma } from "../db/prisma";
+import { createOrGetExisting, prisma } from "../db/prisma";
 import { unstable_cache } from "next/cache";
 
 export const serviceRepository = {
@@ -19,11 +19,10 @@ export const serviceRepository = {
         where: { id: "services_section" },
       });
       if (!settings) {
-        settings = await prisma.servicesSectionSettings.upsert({
-          where: { id: "services_section" },
-          create: { id: "services_section" },
-          update: {},
-        });
+        settings = await createOrGetExisting(
+          () => prisma.servicesSectionSettings.create({ data: { id: "services_section" } }),
+          () => prisma.servicesSectionSettings.findUniqueOrThrow({ where: { id: "services_section" } }),
+        );
       }
       return settings;
     },

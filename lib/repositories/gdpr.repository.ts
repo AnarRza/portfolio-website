@@ -1,6 +1,6 @@
 import type { ConsentLog, GdprConfig, Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/db/prisma";
+import { createOrGetExisting, prisma } from "@/lib/db/prisma";
 
 const GDPR_ID = "gdpr";
 
@@ -47,11 +47,10 @@ const gdprDefaults: Prisma.GdprConfigCreateInput = {
 async function ensureGdprRow(): Promise<GdprConfig> {
   const existing = await prisma.gdprConfig.findUnique({ where: { id: GDPR_ID } });
   if (existing) return existing;
-  return prisma.gdprConfig.upsert({
-    where: { id: GDPR_ID },
-    create: gdprDefaults,
-    update: {},
-  });
+  return createOrGetExisting(
+    () => prisma.gdprConfig.create({ data: gdprDefaults }),
+    () => prisma.gdprConfig.findUniqueOrThrow({ where: { id: GDPR_ID } }),
+  );
 }
 
 async function getGdprConfig(): Promise<GdprConfig> {
