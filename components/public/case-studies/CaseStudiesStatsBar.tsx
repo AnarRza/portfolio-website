@@ -1,8 +1,3 @@
-/**
- * @file CaseStudiesStatsBar.tsx
- * @description Horizontal stats strip with scroll-triggered count-up for case studies index.
- */
-
 "use client";
 
 import { motion, useInView, useReducedMotion } from "framer-motion";

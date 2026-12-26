@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/testimonials
- * @description Paginated testimonial list and manual create (CRM).
- *
- * WHY: Replaces legacy JSON file admin surface with Prisma-backed rows + Zod validation.
- * HOW: `requireAdmin` → service list/create → `revalidatePath` on POST.
- * ALTERNATIVES: Single GraphQL admin (rejected: REST matches repo).
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/testimonial.service
- * @sideEffects POST: Prisma insert, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

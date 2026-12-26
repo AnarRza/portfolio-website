@@ -1,7 +1,6 @@
 "use client";
 
 
-
 import { useLocale } from "next-intl";
 import AdminLayout from "@/components/layout/AdminLayout";
 

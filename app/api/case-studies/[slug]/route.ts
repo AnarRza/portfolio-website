@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/case-studies/[slug]
- * @description Public single published case study (404 for draft/archived).
- *
- * WHY: Decouples public clients from admin session while keeping shape close to page props.
- * HOW: `getCaseStudyBySlug` → 404 on `not_found`.
- * ALTERNATIVES: GraphQL node (rejected: REST consistency).
- *
- * @dependencies next/server, @/lib/services/case-study.service
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { caseStudyService, type LocaleCode } from "@/lib/services/case-study.service";

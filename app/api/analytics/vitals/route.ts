@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Ingest Core Web Vitals from the client (`WebVitals` component) for RUM-style logging.
-// ⚡ WHY THIS APPROACH: Thin POST handler + Zod validation — swap `console.log` for DB/analytics later without changing the client.
-// 🔄 ALTERNATIVES: Edge function (rejected: unnecessary); auth on vitals (rejected: adds cookie weight + complexity for public metrics).
-// 🔍 SEO IMPACT: Operational visibility into LCP/INP/CLS; correlates deploys with CWV regressions that affect rankings.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 

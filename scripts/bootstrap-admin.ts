@@ -1,15 +1,3 @@
-/**
- * @file scripts/bootstrap-admin.ts
- * @description Seeds admin from `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
- *
- * WHY: Login is DB-only (`/api/admin/login`); ENV creds are not checked at login time.
- * HOW:
- * - Default: create `SUPER_ADMIN` only when `AdminUser` count is 0.
- * - `--upsert`: create or update that username (hash from `ADMIN_PASSWORD`), for local recovery.
- *
- * @sideEffects Prisma write
- */
-
 import bcrypt from "bcryptjs";
 
 import { parseServerEnv } from "@/lib/env";

@@ -1,8 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/settings/team
- * @description SUPER_ADMIN team management (server gate + client table).
- */
-
 import { redirect } from "next/navigation";
 
 import AdminLayout from "@/components/layout/AdminLayout";

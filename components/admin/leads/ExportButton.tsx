@@ -1,15 +1,3 @@
-/**
- * @file ExportButton.tsx
- * @description Triggers CSV download using current list filters (same query string as table fetch).
- *
- * WHY: Marketing needs one-click filtered export without loading all rows into React state.
- * HOW: Opens `GET /api/admin/leads/export?...` with `credentials: "include"` then blob → object URL.
- * ALTERNATIVES: POST body with filter JSON (rejected: GET mirrors list query for shareable URLs).
- *
- * @dependencies react
- * @sideEffects browser download
- */
-
 "use client";
 
 import { useState } from "react";

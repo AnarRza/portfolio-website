@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Collect Core Web Vitals in the browser for production quality monitoring.
-// ⚡ WHY THIS APPROACH: `next/web-vitals` `useReportWebVitals` + `fetch(..., { keepalive })` — reliable JSON POST vs opaque `sendBeacon` parsing.
-// 🔄 ALTERNATIVES: Third-party RUM (rejected: scope); always-on dev noise (rejected: gated to production builds).
-// 🔍 SEO IMPACT: CWV feed ranking-related UX signals; shipping metrics enables regression detection before SEO drops.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useReportWebVitals } from "next/web-vitals";

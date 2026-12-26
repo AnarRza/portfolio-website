@@ -1,15 +1,3 @@
-/**
- * @file contact.repository.ts
- * @description Prisma-only persistence for `ContactSubmission` (PII); no business rules.
- *
- * WHY: Keeps SQL/Prisma out of route handlers and services testable with mocked prisma.
- * HOW: Thin wrappers around `findMany` / `update` / `deleteMany` with typed filter + sort DTOs.
- * ALTERNATIVES: Raw SQL for export (rejected: Prisma covers filters + portability).
- *
- * @dependencies @prisma/client, @/lib/db/prisma
- * @sideEffects database reads/writes
- */
-
 import type {
   ContactSubmission,
   Prisma,

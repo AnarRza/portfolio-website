@@ -1,15 +1,3 @@
-/**
- * @file GdprConfigForm.tsx
- * @description Admin editor for GDPR banner copy, category descriptions, activation toggle, and placement.
- *
- * WHY: Keeps banner messaging DB-driven while matching existing `LocalizedInput` UX.
- * HOW: Client load → local form state → PATCH `/api/admin/gdpr` with `GdprConfigPatchSchema` fields.
- * ALTERNATIVES: Single rich JSON field (rejected: harder to validate + diff in audits).
- *
- * @dependencies @/components/admin/shared/LocalizedInput, @/components/ToastProvider, @/lib/validations/gdpr.schema
- * @sideEffects PATCH `/api/admin/gdpr`
- */
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";

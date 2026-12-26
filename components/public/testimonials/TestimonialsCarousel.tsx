@@ -1,15 +1,3 @@
-/**
- * @file TestimonialsCarousel.tsx
- * @description Auto-advancing testimonial carousel with dots, pause on hover, drag on desktop.
- *
- * WHY: Matches admin-selected `displayMode` for marketing sections.
- * HOW: Index state + `setInterval` 4s; Framer `drag="x"` on inner track (simplified single-card view).
- * ALTERNATIVES: Embla Carousel (rejected: no dependency).
- *
- * @dependencies react, framer-motion, ./TestimonialCard
- * @sideEffects interval timer
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

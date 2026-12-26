@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Serve files from `data/uploads` safely (only UUID filenames) since they are no longer under `public/`.
-// ⚡ WHY THIS APPROACH: Strict filename regex + `fs.createReadStream` would be next step; small files use `readFile` for simplicity.
-// 🔄 ALTERNATIVES: Signed CDN URLs (rejected: Phase 1); Next/Image remotePatterns pointing to API (works with absolute URL).
-// ⚠️  TRADEOFFS: Every image hits Node — add caching headers for performance later.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { join } from "path";
@@ -21,10 +14,7 @@ const MIME: Record<string, string> = {
   ".gif": "image/gif",
 };
 
-/**
- * @description Public read for validated upload names only.
- * @security Rejects `..`, absolute paths, and non-UUID names — prevents path traversal (`../../../etc/passwd` style tricks via filename).
- */
+/** Public read for validated upload names only. */
 export async function GET(
   _request: NextRequest,
   context: { params: { filename: string } }

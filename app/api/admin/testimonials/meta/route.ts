@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/testimonials/meta
- * @description Updates `testimonials.meta` SiteConfig JSON (e.g. `displayMode`).
- *
- * WHY: Keeps presentation flags in existing config store + audit trail (`CONFIG_UPDATE`).
- * HOW: `requireAdmin` → Zod → merge into current meta → `configService.updateConfig`.
- * ALTERNATIVES: Dedicated DB column on singleton row (rejected: meta JSON already used by public API).
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/config.service, @/lib/validations/testimonial.schema
- * @sideEffects SiteConfig write, audit, ISR revalidation
- */
-
 import type { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";

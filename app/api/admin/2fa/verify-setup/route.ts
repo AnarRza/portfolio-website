@@ -1,7 +1,3 @@
-/**
- * @file Confirms TOTP enrollment, enables 2FA, issues backup codes (bcrypt hashed in DB).
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { verifySync } from "otplib";

@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -14,7 +12,7 @@ import type {
 
 type Localized = { az: string; en: string; ru: string };
 
-// Soft limit only — the side-label column is clamp(132px, 14vw, 180px) and wraps
+// Soft limit only - the side-label column is clamp(132px, 14vw, 180px) and wraps
 // (never truncates), so nothing breaks past this; it's just where 2 lines become 3.
 const TITLE_SIDE_LIMIT = 28;
 

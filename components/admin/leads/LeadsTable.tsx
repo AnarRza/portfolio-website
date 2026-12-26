@@ -1,15 +1,3 @@
-/**
- * @file LeadsTable.tsx
- * @description Responsive lead grid: desktop table + mobile stacked cards; sortable headers + selection.
- *
- * WHY: CRM must stay usable on phones without horizontal scroll torture.
- * HOW: `md:table` layout vs `md:hidden` card list; checkbox column uses controlled `Set` in parent.
- * ALTERNATIVES: `react-virtual` (rejected: default page size 20 fits viewport without virtualization).
- *
- * @dependencies react, @/lib/services/contact.service types
- * @sideEffects none (callbacks only)
- */
-
 "use client";
 
 import type { LeadAdminDto } from "@/lib/services/contact.service";

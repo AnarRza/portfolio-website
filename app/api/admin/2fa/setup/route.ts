@@ -1,7 +1,3 @@
-/**
- * @file Begin TOTP enrollment — returns QR + otpauth URL; persists encrypted secret (not yet enabled).
- */
-
 import { NextResponse } from "next/server";
 import { generateSecret, generateURI } from "otplib";
 import QRCode from "qrcode";

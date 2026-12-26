@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Single place for SeoMeta CRUD (page-level + optional blog link)
-// ⚡ WHY THIS APPROACH: upsert on unique pageKey for idempotent admin saves
-// 🔄 ALTERNATIVES: Separate table per page; JSON file (legacy — being replaced)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { Prisma, SeoMeta } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

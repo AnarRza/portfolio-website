@@ -1,15 +1,3 @@
-/**
- * @file CtaEditor.tsx
- * @description CTA block: visibility, localized label, URL, style chips.
- *
- * WHY: Split from `NavbarEditor` for clarity.
- * HOW: Fully controlled; styles map to `NavbarConfig.ctaStyle`.
- * ALTERNATIVES: Shadcn radio-group (rejected: not used elsewhere in admin).
- *
- * @dependencies React, @/components/admin/shared/LocalizedInput
- * @sideEffects none
- */
-
 "use client";
 
 import { cn } from "@/lib/cn";

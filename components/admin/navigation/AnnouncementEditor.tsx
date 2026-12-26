@@ -1,15 +1,3 @@
-/**
- * @file AnnouncementEditor.tsx
- * @description Admin controls for the optional top announcement strip.
- *
- * WHY: Isolated section keeps `NavbarEditor` readable.
- * HOW: Controlled props mirror Prisma `NavbarConfig` announcement fields.
- * ALTERNATIVES: Inline in parent (rejected: file size).
- *
- * @dependencies React, @/components/admin/shared/LocalizedInput
- * @sideEffects none
- */
-
 "use client";
 
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";

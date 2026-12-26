@@ -1,14 +1,3 @@
-/**
- * @file ProcessSettingsForm.tsx
- * @description Form for the `ProcessSectionSettings` singleton + live preview of the real `Process` section.
- *
- * WHY: Admin needs to see exactly what visitors will see (both layout modes) before saving.
- * HOW: Local draft state → `PATCH /api/admin/process/settings`; preview renders the actual public component.
- *
- * @dependencies react, @/components/sections/Process
- * @sideEffects PATCH via fetch
- */
-
 "use client";
 
 import { useMemo, useState } from "react";

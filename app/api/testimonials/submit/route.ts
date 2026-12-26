@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/testimonials/submit
- * @description Public testimonial submission: honeypot, daily IP rate limit, optional reCAPTCHA v3, PENDING row + emails.
- *
- * WHY: Moves pending queue from JSON file into Prisma with the same abuse controls as contact.
- * HOW: Zod → `allowTestimonialSubmit` → `verifyRecaptchaV3` → `testimonialService.submitPublicTestimonial`.
- * ALTERNATIVES: Edge runtime (rejected: align with Node contact route).
- *
- * @dependencies next/server, @/lib/rate-limit/testimonial-submit, @/lib/recaptcha, @/lib/services/testimonial.service, @/lib/utils
- * @sideEffects Prisma insert, audit (`system`), outbound email, in-memory rate limit bucket
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { allowTestimonialSubmit } from "@/lib/rate-limit/testimonial-submit";

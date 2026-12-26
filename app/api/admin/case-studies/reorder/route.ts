@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/case-studies/reorder
- * @description Persist manual ordering for case studies (admin drag result).
- *
- * WHY: Matches testimonial reorder route; keeps sort indices in Prisma.
- * HOW: `requireAdmin` → session → `reorderCaseStudies` → audit + revalidate in service.
- * ALTERNATIVES: Lexorank strings (rejected: integer order matches testimonials).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/case-study.service
- * @sideEffects Prisma updates, audit, ISR revalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

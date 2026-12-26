@@ -1,15 +1,3 @@
-/**
- * @file TestimonialStatCards.tsx
- * @description Dashboard tiles: total / pending / approved / featured with click-to-filter.
- *
- * WHY: Mirrors CRM mental model; pending highlight when backlog exists.
- * HOW: Parent maps `active` to query `status` / `featured` filters.
- * ALTERNATIVES: Sparklines (rejected: not requested).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export type TestimonialStatFilter =

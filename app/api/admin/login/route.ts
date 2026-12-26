@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/login
- * @description DB-backed staff login (bcrypt) with iron-session cookie.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";

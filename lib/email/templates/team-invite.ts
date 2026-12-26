@@ -1,14 +1,3 @@
-/**
- * @file lib/email/templates/team-invite.ts
- * @description Plain HTML string for team invite email (no react-dom/server).
- *
- * WHY: Resend expects HTML; keeps template testable without JSX runtime.
- * HOW: Escape minimal entities for interpolated fields.
- *
- * @dependencies none
- * @sideEffects none
- */
-
 function esc(s: string): string {
   return s
     .replace(/&/g, "&amp;")

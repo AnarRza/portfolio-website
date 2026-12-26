@@ -1,7 +1,3 @@
-/**
- * @file Admin analytics overview — daily series, live 24h counter, locale breakdown.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";

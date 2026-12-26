@@ -1,7 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Homepage blog preview — posts loaded on the server (parallel with other home data).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,9 +14,9 @@ export default async function BlogPreview({
 }: {
   locale: string;
   posts: BlogPostWithRelations[];
-  /** CMS `blog_home.overline` — parent supplies resolved string */
+  /** CMS `blog_home.overline` - parent supplies resolved string */
   sectionOverline?: string;
-  /** CMS `blog_home.heading` — parent supplies resolved string */
+  /** CMS `blog_home.heading` - parent supplies resolved string */
   sectionHeading?: string;
 }) {
   const allLabel =

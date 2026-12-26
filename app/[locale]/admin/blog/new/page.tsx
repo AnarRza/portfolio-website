@@ -1,5 +1,3 @@
-
-
 import { redirect } from "next/navigation";
 
 import BlogPostEditorClient from "@/components/admin/blog/BlogPostEditorClient";

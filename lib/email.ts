@@ -1,15 +1,3 @@
-/**
- * @file lib/email.ts
- * @description Resend-backed outbound email: single send and batch send (max 100 per HTTP call per Resend API).
- *
- * WHY: Newsletter campaigns need `/emails/batch` with throttling between chunks in the service layer.
- * HOW: `fetch` to Resend REST; `NEWSLETTER_FROM_EMAIL` overrides default `EMAIL_FROM` when set.
- * ALTERNATIVES: Official `resend` SDK (rejected: minimal deps, fetch is enough).
- *
- * @dependencies none (env via process.env)
- * @sideEffects outbound HTTP to Resend
- */
-
 export type ResendTag = { name: string; value: string };
 
 export type EmailPayload = {

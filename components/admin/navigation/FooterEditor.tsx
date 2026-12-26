@@ -1,15 +1,3 @@
-/**
- * @file FooterEditor.tsx
- * @description Footer admin: logo, about, columns (max 4), socials, newsletter, copyright, bottom links, style.
- *
- * WHY: Mirrors Prisma `FooterConfig` JSON fields with localized controls.
- * HOW: Zod-safeParse when reading arrays from `Json` fields.
- * ALTERNATIVES: Single mega-form (rejected: same rationale as navbar).
- *
- * @dependencies @prisma/client, shared admin inputs, sub-editors
- * @sideEffects none
- */
-
 "use client";
 
 import { useCallback, useState } from "react";

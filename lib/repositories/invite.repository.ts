@@ -1,14 +1,3 @@
-/**
- * @file lib/repositories/invite.repository.ts
- * @description Prisma access for staff invite tokens.
- *
- * WHY: Isolate invite lifecycle queries for the team service.
- * HOW: create/find/mark used/delete expired.
- *
- * @dependencies @/lib/db/prisma
- * @sideEffects Prisma reads/writes
- */
-
 import type { InviteToken, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

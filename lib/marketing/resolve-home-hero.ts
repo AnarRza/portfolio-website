@@ -1,5 +1,3 @@
-
-
 import type { HeroData } from "@/lib/marketing/hero-types";
 import { configService } from "@/lib/services/config.service";
 import { localizeField, localizeRolesList } from "@/lib/utils/localize";

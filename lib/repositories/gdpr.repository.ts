@@ -1,15 +1,3 @@
-/**
- * @file gdpr.repository.ts
- * @description Prisma persistence for singleton `GdprConfig` and append-only `ConsentLog` rows.
- *
- * WHY: Isolates SQL/Prisma from HTTP handlers and business rules.
- * HOW: `ensureGdprRow` on reads; typed filters for log pagination + aggregate stats.
- * ALTERNATIVES: Raw SQL for stats (rejected: Prisma counts are clear enough at this scale).
- *
- * @dependencies @prisma/client, @/lib/db/prisma
- * @sideEffects Prisma reads/writes
- */
-
 import type { ConsentLog, GdprConfig, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

@@ -1,8 +1,3 @@
-/**
- * @file TeamMembersTable.tsx
- * @description Staff list table with status dots and actions.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

@@ -1,15 +1,3 @@
-/**
- * @file gdpr.service.ts
- * @description GDPR singleton config, localized public DTO, consent logging with IP hashing, and admin stats.
- *
- * WHY: Centralizes audit + ISR revalidation after config mutations.
- * HOW: Repository I/O → Prisma update mapping → `logAction` → `revalidatePath` for all locales.
- * ALTERNATIVES: Edge-only consent logging (rejected: needs Prisma + crypto SHA256).
- *
- * @dependencies node:crypto, next/cache, @prisma/client, @/lib/repositories/gdpr.repository, @/lib/audit/*
- * @sideEffects DB writes, audit log, revalidatePath
- */
-
 import { createHash } from "node:crypto";
 
 import { revalidatePath } from "next/cache";

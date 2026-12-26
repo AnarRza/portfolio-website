@@ -1,15 +1,3 @@
-/**
- * @file PolicyEditor.tsx
- * @description AZ/EN/RU TipTap HTML editors for cookie or privacy policy fields on `GdprConfig`.
- *
- * WHY: Reuses `BlogEditor` HTML variant to match existing CMS authoring patterns.
- * HOW: Per-locale tab + `BlogEditor` remount; PATCH only the three columns for the selected policy.
- * ALTERNATIVES: Markdown textarea (rejected: WYSIWYG parity with requirements).
- *
- * @dependencies @/components/admin/blog/BlogEditor, @/components/ToastProvider
- * @sideEffects PATCH `/api/admin/gdpr`
- */
-
 "use client";
 
 import { useCallback, useMemo, useState } from "react";

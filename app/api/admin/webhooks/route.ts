@@ -1,7 +1,3 @@
-/**
- * @file Webhook integration config (singleton row) — GET/PATCH with audit.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuditAction } from "@/lib/audit/actions";

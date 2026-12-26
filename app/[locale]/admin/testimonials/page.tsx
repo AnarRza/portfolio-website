@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/testimonials
- * @description Server entry for testimonial CRM: auth gate + parallel stats/list prefetch.
- *
- * WHY: Fast first paint for moderation queues without client-only spinners.
- * HOW: `getSession` → redirect; `Promise.all` stats + first page list.
- * ALTERNATIVES: Client-only admin (rejected: skeleton/SSR pattern from leads).
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/testimonial.service
- * @sideEffects redirect when unauthenticated
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

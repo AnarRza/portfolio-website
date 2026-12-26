@@ -1,5 +1,3 @@
-
-
 import type { FooterConfig, NavbarConfig, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

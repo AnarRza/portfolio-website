@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Long-running saves/uploads need deterministic feedback — indeterminate spinners feel “stuck”.
-// ⚡ DESIGN DECISION: Linear uses native `<progress>`; circular uses SVG stroke-dashoffset (no canvas).
-// 🔄 ALTERNATIVES: Radix Progress primitive (rejected: extra dep for Step 1).
-// ♿ ACCESSIBILITY: `role="progressbar"` + `aria-valuenow` / `aria-valuetext` + `aria-busy` on linear indeterminate.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { cn } from "@/lib/cn";
 
 export interface LinearProgressProps {
@@ -15,9 +8,6 @@ export interface LinearProgressProps {
   size?: "sm" | "md";
 }
 
-/**
- * @pattern Determinate vs indeterminate — parent supplies `value` when known (upload %).
- */
 export function LinearProgress({ value, className, size = "md" }: LinearProgressProps) {
   const indeterminate = value === undefined;
   const h = size === "sm" ? "h-1" : "h-2";
@@ -30,7 +20,7 @@ export function LinearProgress({ value, className, size = "md" }: LinearProgress
         aria-busy
         aria-valuetext="Loading"
       >
-        {/* indeterminate shimmer — translates a narrow bar across the track */}
+        {/* indeterminate shimmer - translates a narrow bar across the track */}
         <div
           className={cn(
             "h-full w-1/3 rounded-full bg-accent motion-safe:animate-[ds-indeterminate_1.2s_ease-in-out_infinite] will-change-transform"
@@ -62,9 +52,6 @@ export interface CircularProgressProps {
   className?: string;
 }
 
-/**
- * @pattern SVG ring — `strokeDashoffset` maps to percent for crisp scaling on HiDPI.
- */
 export function CircularProgress({
   value,
   size = 40,

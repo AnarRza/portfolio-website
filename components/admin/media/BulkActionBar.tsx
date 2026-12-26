@@ -1,15 +1,3 @@
-/**
- * @file BulkActionBar.tsx
- * @description Slide-down bulk toolbar when ≥1 file is selected (select all page / clear / delete).
- *
- * WHY: Keeps destructive actions discoverable but out of the way until selection exists.
- * HOW: `AnimatePresence` + `motion.div` height/opacity; delete uses `window.confirm`.
- * ALTERNATIVES: Fixed footer (rejected: spec wants slide-down).
- *
- * @dependencies framer-motion, react
- * @sideEffects user confirm + parent delete callback
- */
-
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";

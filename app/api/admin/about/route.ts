@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin CRUD for About page sections stored in SiteConfig
-// ⚡ WHY THIS APPROACH: configService.updateConfig with audit log; revalidatePath for ISR
-// 🔄 ALTERNATIVES: File-based JSON (rejected: no audit, no multi-instance)
-// 🗄️ DB KEY: about.*
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

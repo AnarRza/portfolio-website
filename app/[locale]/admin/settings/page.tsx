@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -169,7 +167,7 @@ export default function AdminSettingsPage() {
   );
 }
 
-/* ──────── Colors Tab ──────── */
+/* Colors Tab */
 
 const COLOR_FIELDS = [
   { key: "primary", label: "Primary", desc: "Əsas brand rəngi" },
@@ -244,7 +242,7 @@ function ColorsTab({
   );
 }
 
-/* ──────── Texts Tab ──────── */
+/* Texts Tab */
 
 function TextsTab({
   value,
@@ -304,7 +302,7 @@ function TextsTab({
   );
 }
 
-/* ──────── Fonts Tab ──────── */
+/* Fonts Tab */
 
 function FontsTab({
   value,

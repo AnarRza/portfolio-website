@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/leads/bulk
- * @description Bulk archive / hard-delete / mark-read for selected lead IDs.
- *
- * WHY: One round-trip for table multi-select vs N sequential PATCH calls.
- * HOW: Zod `leadBulkActionSchema.parse` → `contactService.processBulkAction` → `revalidatePath` all locales.
- * ALTERNATIVES: Temporal workflow with idempotency keys (rejected: not needed at this scale).
- *
- * @dependencies next/server, next/cache, @/lib/auth/*, @/lib/services/contact.service, @/lib/validations/lead.schema
- * @sideEffects Prisma writes, audit log, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

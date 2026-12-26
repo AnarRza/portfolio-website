@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Dense admin UIs need compact menus (actions, filters) without navigating away.
-// ⚡ DESIGN DECISION: Controlled `open` + `onOpenChange` for command palette integration later.
-// 🔄 ALTERNATIVES: Native `<select>` (rejected: poor multi-action UX); `details/summary` (rejected: weak keyboard model).
-// ♿ ACCESSIBILITY: Menu role, `aria-expanded`, arrow-key roving (minimal: Home/End + Escape).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import {
@@ -29,13 +22,10 @@ export interface DropdownProps {
   items: DropdownItem[];
   align?: "left" | "right";
   className?: string;
-  /** Optional filter for many items — client-side contains match */
+  /** Optional filter for many items - client-side contains match */
   searchable?: boolean;
 }
 
-/**
- * @pattern Mini composite: trigger + menu list — not a full combobox (no aria-activedescendant ID sync in v1).
- */
 export function Dropdown({
   trigger,
   items,

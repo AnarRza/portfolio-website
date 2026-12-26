@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/case-studies/[id]/edit
- * @description Server entry for editing a case study with Prisma-backed initial payload.
- *
- * WHY: SSR supplies full metrics graph for the editor without an extra client waterfall.
- * HOW: `getSession` → `getCaseStudyById` → 404 if missing; hydrate `CaseStudyForm`.
- * ALTERNATIVES: Client fetch by id (rejected: slower first paint).
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/case-study.service
- * @sideEffects redirect when unauthenticated; notFound when missing row
- */
-
 import { notFound, redirect } from "next/navigation";
 
 import { CaseStudyForm } from "@/components/admin/case-studies/CaseStudyForm";

@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Shared JSON-LD helpers (hero name, locale picks, admin `jsonLd` merge) for Schema.org output.
-// ⚡ WHY THIS APPROACH: Pure functions + single `@graph` bundle where possible — fewer conflicting duplicate entities.
-// 🔄 ALTERNATIVES: Only admin-pasted JSON (rejected: no Person/WebSite baseline); multiple unrelated script tags (harder to dedupe).
-// 🔍 SEO IMPACT: Valid graph + optional rich-result types (Article, FAQPage, LocalBusiness) when data exists.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export function pickLocalizedString(
   value: unknown,
   locale: string,

@@ -1,15 +1,3 @@
-/**
- * @file TestimonialCard.tsx
- * @description Public testimonial card: avatar fallback, expandable text, optional logo.
- *
- * WHY: Shared by grid + carousel layouts on `/testimonials`.
- * HOW: `next/image` when URL is http(s); otherwise initial letter chip.
- * ALTERNATIVES: Always unoptimized img (rejected: prefer Next image when remote allowed).
- *
- * @dependencies react, next/image, framer-motion, ./StarRating
- * @sideEffects none
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

@@ -1,15 +1,3 @@
-/**
- * @file recaptcha.ts
- * @description Optional Google reCAPTCHA v3 server verification.
- *
- * WHY: When `RECAPTCHA_SECRET` is set, verify tokens from the browser widget.
- * HOW: POST `https://www.google.com/recaptcha/api/siteverify` with `secret` + `response`.
- * ALTERNATIVES: Cloudflare Turnstile (rejected: user asked reCAPTCHA v3).
- *
- * @dependencies none (fetch)
- * @sideEffects network call to Google
- */
-
 export async function verifyRecaptchaV3(
   token: string | undefined,
   remoteIp?: string,
@@ -18,7 +6,7 @@ export async function verifyRecaptchaV3(
   if (!secret) {
     return { ok: true, skipped: true };
   }
-  // Secret is set but visitor did not submit a token (legacy forms) — allow; verify only when token exists.
+  // Secret is set but visitor did not submit a token (legacy forms) - allow; verify only when token exists.
   if (!token || token.length < 10) {
     return { ok: true, skipped: true };
   }

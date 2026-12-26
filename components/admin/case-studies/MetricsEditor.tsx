@@ -1,15 +1,3 @@
-/**
- * @file MetricsEditor.tsx
- * @description Localized metric rows with SortableList ordering and live card preview.
- *
- * WHY: Metrics are relational rows; drag order maps to `sortOrder`.
- * HOW: `SortableList` for reorder; each row uses compact localized fields.
- * ALTERNATIVES: Single JSON column (rejected: task specifies relational metrics).
- *
- * @dependencies @/components/admin/shared/SortableList, @/components/admin/shared/LocalizedInput
- * @sideEffects none
- */
-
 "use client";
 
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";

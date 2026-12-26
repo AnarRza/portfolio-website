@@ -1,15 +1,3 @@
-/**
- * @file ImageUploadModal.tsx
- * @description Reusable admin modal: tab “Yüklə” (multipart → `/api/admin/media`) vs “Kitabxanadan seç” (mini picker).
- *
- * WHY: Blog / testimonials / case studies need the same UX without duplicating FormData + list fetch logic.
- * HOW: `Modal` shell + local tab state; upload uses `XMLHttpRequest` for progress (optional future UI).
- * ALTERNATIVES: Only legacy `/api/admin/upload` (rejected: does not populate Media Library).
- *
- * @dependencies @/components/ui/modal, @/components/admin/media/MediaLibraryPicker
- * @sideEffects POST `/api/admin/media`, credentials included
- */
-
 "use client";
 
 import { useParams } from "next/navigation";

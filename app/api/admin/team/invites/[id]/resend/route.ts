@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/team/invites/[id]/resend
- * @description Regenerates invite token and resends email.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/auth/require-permission";

@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/navbar-config
- * @description Public localized navbar payload for client fetch + SSR alignment.
- *
- * WHY: Header can hydrate from CDN-cached JSON without admin credentials.
- * HOW: `?locale=` → `navFooterService.getNavbarForPublicAsync`.
- * ALTERNATIVES: Embed full config in HTML (rejected: larger HTML + harder cache tuning).
- *
- * @dependencies next/server, @/lib/services/nav-footer.service, @/i18n
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { locales } from "@/i18n";

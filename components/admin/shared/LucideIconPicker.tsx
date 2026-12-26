@@ -1,16 +1,3 @@
-/**
- * @file LucideIconPicker.tsx
- * @description Grid picker over the shared Lucide icon allowlist (`lib/icons/service-icons.ts`).
- *
- * WHY: Emoji-based `IconPicker.tsx` is being retired — SVG icons render consistently
- * across platforms and match the design-token accent color, emoji do not.
- * HOW: Stores the allowlist KEY (e.g. "LuSearch"), not the icon itself; renders the
- * live SVG in the trigger button and in the grid so admins pick visually.
- *
- * @dependencies react, @/lib/icons/service-icons
- * @sideEffects none
- */
-
 "use client";
 
 import { useState } from "react";

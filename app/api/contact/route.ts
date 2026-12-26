@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/contact
- * @description Public contact form endpoint: honeypot, hourly rate limit, optional reCAPTCHA v3, DB persist, emails.
- *
- * WHY: Keeps marketing site submissions out of flat JSON files and aligns with CRM `ContactSubmission` rows.
- * HOW: FormData → Zod (`contactFormSchema`) → `contactService.submitContact` → Resend (staff + thank-you).
- * ALTERNATIVES: Edge runtime (rejected: file size + crypto hashing tested on Node).
- *
- * @dependencies next/server, @/lib/services/contact.service, @/lib/rate-limit/contact-submission, @/lib/recaptcha, @/lib/utils
- * @sideEffects Prisma insert, outbound email, in-memory rate limit bucket
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { allowContactSubmission } from "@/lib/rate-limit/contact-submission";

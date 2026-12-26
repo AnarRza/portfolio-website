@@ -1,4 +1,3 @@
-
 export const AuditAction = {
   AUTH_LOGIN: "auth.login",
   AUTH_LOGIN_FAILURE: "auth.login_failure",

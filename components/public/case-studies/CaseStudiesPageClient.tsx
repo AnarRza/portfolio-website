@@ -1,8 +1,3 @@
-/**
- * @file CaseStudiesPageClient.tsx
- * @description Client shell for `/case-studies` index: stats, filters, masonry grid, load-more, empty states.
- */
-
 "use client";
 
 import { useTranslations } from "next-intl";

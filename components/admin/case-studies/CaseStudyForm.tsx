@@ -1,15 +1,3 @@
-/**
- * @file CaseStudyForm.tsx
- * @description Five-tab admin editor for case studies (localized fields, TipTap HTML, media, metrics, SEO).
- *
- * WHY: Centralizes create/edit flows with auto-save on existing drafts.
- * HOW: Client state → POST create or PATCH update; `BlogEditor` `variant="html"` for rich sections.
- * ALTERNATIVES: Separate new/edit components (rejected: duplicated validation wiring).
- *
- * @dependencies @/components/admin/blog/BlogEditor, @/components/ToastProvider
- * @sideEffects admin API writes, optional auto-save interval
- */
-
 "use client";
 
 import type { CaseStudyStatus } from "@prisma/client";

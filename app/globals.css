@@ -2,12 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Phase 4 Step 1 — Marketing design tokens
-   Headings: Instrument Serif (--font-display via next/font in layout)
-   Body: Geist Sans (--font-geist-sans via geist/font in layout)
-   Dark: [data-theme="dark"] (Step 4 toggle) + .dark (Tailwind dark: + next-themes class fallback)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* Design tokens. Fonts come from layout: Instrument Serif (--font-display), Geist Sans (--font-geist-sans). */
 
 /* Blob Animation */
 @keyframes blob {
@@ -37,7 +32,7 @@
   animation-delay: 4s;
 }
 
-/* Header mobile menu — staggered reveal (Part 1) */
+/* Header mobile menu - staggered reveal */
 @keyframes header-mobile-nav-in {
   from {
     opacity: 0;
@@ -68,7 +63,7 @@
   }
 }
 
-/* ━━━ Canonical marketing tokens + bridge to --ds-* (Tailwind theme.extend) ━━━ */
+/* Canonical marketing tokens + bridge to --ds-* (Tailwind theme.extend) */
 :root {
   --color-primary: #0f172a;
   --color-accent: #7c3aed;
@@ -305,7 +300,7 @@ body {
 }
 
 @layer components {
-  /* Editorial type scale — pair with lib/design/typography.ts `textStyles` */
+  /* Editorial type scale - pair with lib/design/typography.ts `textStyles` */
   .ds-text-h1 {
     font-family: var(--font-heading);
     font-size: 3.75rem;
@@ -391,7 +386,7 @@ body {
     @apply py-16 md:py-24;
   }
   
-  /* ═══ PRIMARY — accent-based, always visible on any bg ═══ */
+  /* PRIMARY - accent-based, always visible on any bg */
   .btn-primary {
     display: inline-flex;
     align-items: center;
@@ -418,7 +413,7 @@ body {
     transform: translateY(0);
   }
 
-  /* ═══ SECONDARY — outline, adapts to dark/light ═══ */
+  /* SECONDARY - outline, adapts to dark/light */
   .btn-secondary {
     display: inline-flex;
     align-items: center;
@@ -440,7 +435,7 @@ body {
     transform: translateY(-2px);
   }
 
-  /* ═══ GHOST ON DARK BG — white outline, always for dark sections ═══ */
+  /* GHOST ON DARK BG - white outline, always for dark sections */
   .btn-ghost-dark {
     display: inline-flex;
     align-items: center;
@@ -462,7 +457,7 @@ body {
     transform: translateY(-2px);
   }
 
-  /* ═══ OUTLINE ACCENT ═══ */
+  /* OUTLINE ACCENT */
   .btn-outline-accent {
     display: inline-flex;
     align-items: center;
@@ -484,11 +479,11 @@ body {
     transform: translateY(-2px);
   }
 
-  /* ═══ SIZES ═══ */
+  /* SIZES */
   .btn-sm { padding: 0.5rem 1.125rem; font-size: 0.875rem; }
   .btn-lg { padding: 1rem 2.25rem; font-size: 1.0625rem; }
 
-  /* ═══ ON COLORED/GRADIENT BG — white button on purple gradient ═══ */
+  /* ON COLORED/GRADIENT BG - white button on purple gradient */
   .btn-on-colored {
     display: inline-flex;
     align-items: center;
@@ -532,7 +527,7 @@ body {
     transform: translateY(-2px);
   }
 
-  /* ═══ LOADING STATE ═══ */
+  /* LOADING STATE */
   .btn-loading {
     position: relative;
     pointer-events: none;
@@ -635,7 +630,7 @@ body {
   }
 }
 
-/* Focus visible — keyboard users always see where they are */
+/* Focus visible - keyboard users always see where they are */
 :focus-visible {
   outline: 2px solid var(--ds-color-ring);
   outline-offset: 2px;
@@ -734,9 +729,7 @@ body {
 }
 
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Hero — split dark (Linear / Vercel style)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* Hero */
 
 .hero-split {
   --hero-orb-purple: #7c3aed;
@@ -888,7 +881,7 @@ body {
   mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
 }
 
-/* Hero — subtle floating particles (transform + opacity only) */
+/* Hero - subtle floating particles (transform + opacity only) */
 .hero-split__particles {
   position: absolute;
   inset: 0;
@@ -1374,9 +1367,7 @@ body {
   animation: hero-scroll-bounce 1.8s ease-in-out infinite;
 }
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Marketing site — section rhythm, scroll reveal, micro-interactions
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* Sections, scroll reveal, hover effects */
 
 .section-padding-y {
   padding-top: 5rem;
@@ -1735,7 +1726,7 @@ body {
   }
 }
 
-/* Skills bento — featured gradient + icon bounce (Part 9) */
+/* Skills bento - featured gradient + icon bounce */
 @keyframes skills-icon-bounce {
   0%,
   100% {
@@ -1752,7 +1743,7 @@ body {
   }
 }
 
-/* Custom cursor (desktop): hide system cursor (Part 10) */
+/* Custom cursor (desktop): hide system cursor */
 @media (min-width: 1024px) {
   body.custom-cursor-active,
   body.custom-cursor-active button,
@@ -1822,7 +1813,7 @@ body {
   }
 }
 
-/* ━━━ Error pages (404 / 500) — subtle glitch + SVG wave ━━━ */
+/* Error pages (404 / 500) - subtle glitch + SVG wave */
 @keyframes error-glitch-shift {
   0%,
   90%,
@@ -1949,7 +1940,7 @@ body {
   }
 }
 
-/* Shimmer sweep — used by `motion-safe:animate-shimmer` on skeleton overlays */
+/* Shimmer sweep - used by `motion-safe:animate-shimmer` on skeleton overlays */
 @keyframes shimmer {
   0% {
     transform: translateX(-100%);
@@ -2042,7 +2033,7 @@ body {
   }
 }
 
-/* Admin live preview — section highlight in iframe */
+/* Admin live preview - section highlight in iframe */
 @layer utilities {
   .preview-section-live {
     @apply rounded-lg ring-2 ring-violet-500 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950;

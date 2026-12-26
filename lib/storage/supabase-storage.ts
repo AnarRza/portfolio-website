@@ -1,15 +1,3 @@
-/**
- * @file supabase-storage.ts
- * @description Server-side Supabase Storage helpers for the `media` public bucket.
- *
- * WHY: Routes must not call the SDK directly; uploads/deletes stay in one place for testing and policy.
- * HOW: `createClient` with service role → `storage.from("media").upload/remove/getPublicUrl`.
- * ALTERNATIVES: AWS S3 SDK (rejected: project targets Supabase per stack).
- *
- * @dependencies @supabase/supabase-js, @/lib/env
- * @sideEffects Network calls to Supabase Storage
- */
-
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { getEnv } from "@/lib/env";

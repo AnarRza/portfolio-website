@@ -1,5 +1,3 @@
-
-
 import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n";

@@ -104,9 +104,7 @@ function TrackerInner() {
   return null;
 }
 
-/**
- * @description Sends anonymous page views to `/api/analytics/track` (skipped on `/admin` routes).
- */
+/** Sends anonymous page views to `/api/analytics/track` (skipped on `/admin` routes). */
 export default function AnalyticsTracker() {
   return (
     <Suspense fallback={null}>

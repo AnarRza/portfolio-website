@@ -1,15 +1,3 @@
-/**
- * @file trusted-company.service.ts
- * @description "Trusted by" section CRM: logos CRUD/reorder + singleton section settings.
- *
- * WHY: Routes stay thin; mutations stay consistent with `AuditAction` + revalidation at edges.
- * HOW: Zod at boundaries → repository → `logAction` on admin writes.
- * ALTERNATIVES: Reuse generic `SiteConfig` JSON blob (rejected: no per-row validation/reorder/CRUD).
- *
- * @dependencies @prisma/client, @/lib/repositories/trusted-company.repository, @/lib/audit/*
- * @sideEffects Prisma writes, AuditLog
- */
-
 import type {
   Prisma,
   TrustedCompany,

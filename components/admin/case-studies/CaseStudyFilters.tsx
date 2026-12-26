@@ -1,15 +1,3 @@
-/**
- * @file CaseStudyFilters.tsx
- * @description Secondary filters (service/industry) for case study admin table.
- *
- * WHY: Keeps URL/query construction out of the table component.
- * HOW: Controlled fields call `onApply` with partial patch objects.
- * ALTERNATIVES: Full-text search (rejected: not in task scope).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 type Props = {

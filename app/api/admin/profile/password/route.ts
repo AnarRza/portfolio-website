@@ -1,7 +1,3 @@
-/**
- * @file Change admin password — bcrypt, audit, destroys session (client must re-login).
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 

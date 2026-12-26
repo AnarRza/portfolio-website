@@ -1,15 +1,3 @@
-/**
- * @file MediaUploadZone.tsx
- * @description Dashed drag-and-drop target + hidden file input; surfaces busy + “drop” hover state.
- *
- * WHY: Primary affordance for multi-file ingest on the media page.
- * HOW: `dragenter/over/leave` toggles `dragOver`; `drop` prevents default and calls `onFiles`.
- * ALTERNATIVES: Button-only upload (rejected: spec requires DnD).
- *
- * @dependencies react-icons, react
- * @sideEffects none
- */
-
 "use client";
 
 import { useCallback, useState } from "react";

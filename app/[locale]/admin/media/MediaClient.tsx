@@ -1,15 +1,3 @@
-/**
- * @file MediaClient.tsx
- * @description Client shell for `/admin/media`: filters, uploads w/ XHR progress, grid/list, selection, slide-over, infinite scroll.
- *
- * WHY: Keeps the route server-light while preserving responsive admin UX (toasts, optimistic-ish prepend).
- * HOW: URLSearchParams → `/api/admin/media`; uploads via `XMLHttpRequest` for `upload.onprogress`; `IO` sentinel loads next cursor page.
- * ALTERNATIVES: React Query (rejected: not yet a project-wide dependency).
- *
- * @dependencies framer-motion, react
- * @sideEffects network, localStorage view mode, confirm() on bulk delete
- */
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /admin/settings/gdpr
- * @description GDPR admin hub: banner config, policy editors, consent stats + logs.
- *
- * WHY: Centralizes legal/compliance tooling away from generic brand settings.
- * HOW: Tabbed client UI calling `/api/admin/gdpr*` routes with cookies + toast feedback.
- * ALTERNATIVES: Separate routes per tab (rejected: user spec requests single hub).
- *
- * @dependencies @/components/layout/AdminLayout, admin/gdpr/*
- * @sideEffects fetch (reads/writes) against admin APIs
- */
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";

@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/testimonials/reorder
- * @description Persists drag-sorted order for all APPROVED testimonials.
- *
- * WHY: Public/home surfaces read `sortOrder` for stable ordering.
- * HOW: `requireAdmin` → Zod `{ ids }` → service validates full approved set → Prisma transaction.
- * ALTERNATIVES: Lexorank strings (rejected: integer order is enough at this scale).
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/testimonial.service
- * @sideEffects Prisma updates, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

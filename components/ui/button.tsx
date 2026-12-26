@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Every CTA and form action needs consistent affordance, loading, and disabled states — avoids one-off gradient buttons that break brand trust.
-// ⚡ DESIGN DECISION: Accent used only on `primary` and `danger`; `secondary` is neutral slate — “premium SaaS” restraint.
-// 🔄 ALTERNATIVES: Icon-only ghost everywhere (rejected: marketing needs clear hierarchy); raw `<button className=…>` (rejected: duplicates loading/a11y).
-// ♿ ACCESSIBILITY: `aria-busy` when loading; `disabled` removes from click; focus ring from global `:focus-visible`.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -64,10 +57,7 @@ function Spinner({ className }: { className?: string }) {
   );
 }
 
-/**
- * @description Primary interactive control for marketing + admin surfaces.
- * @pattern Controlled props (`isLoading`) + uncontrolled native button — no compound children required for simple cases.
- */
+/** Primary interactive control for marketing + admin surfaces. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
     {

@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Fast publish/unpublish toggle for marketing without re-posting full TipTap JSON.
-// ⚡ WHY THIS APPROACH: `togglePublishPost` centralizes audit + `publishedAt` rules.
-// 🔄 ALTERNATIVES: Client sends full PUT body (rejected: heavier payload + merge bugs).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

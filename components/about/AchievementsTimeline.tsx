@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useScrollReveal } from "@/hooks/useScrollReveal";

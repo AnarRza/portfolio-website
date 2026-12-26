@@ -1,8 +1,3 @@
-/**
- * @file PendingInvites.tsx
- * @description Table of pending invite tokens with resend.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

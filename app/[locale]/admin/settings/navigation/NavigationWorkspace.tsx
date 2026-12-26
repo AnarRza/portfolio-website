@@ -1,15 +1,3 @@
-/**
- * @file NavigationWorkspace.tsx
- * @description Client shell: Navbar/Footer tabs, dirty tracking, dual PATCH save, scaled previews.
- *
- * WHY: Server page only fetches Prisma rows; all interaction stays client-side.
- * HOW: Local state + `buildPublicNavbarDto` / `buildPublicFooterDto` for preview; `useToast` on save.
- * ALTERNATIVES: React Query mutations (rejected: not used in sibling admin settings).
- *
- * @dependencies @prisma/client, @/components/layout/AdminLayout, @/lib/nav-footer/public-dto
- * @sideEffects fetch PATCH to admin APIs
- */
-
 "use client";
 
 import { usePathname } from "next/navigation";

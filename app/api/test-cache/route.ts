@@ -1,5 +1,3 @@
-
-
 import { NextRequest, NextResponse } from 'next/server';
 import { cache } from '@/lib/cache-manager';
 import { withCache } from '@/lib/api-cache-middleware';

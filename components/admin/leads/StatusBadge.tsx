@@ -1,15 +1,3 @@
-/**
- * @file StatusBadge.tsx
- * @description Color-coded pill for `SubmissionStatus` in the leads CRM table and slide-over.
- *
- * WHY: Operators scan pipelines faster with consistent chroma + border cues than raw enum strings.
- * HOW: `switch(status)` → Tailwind utility classes; left border accent on `NEW` for “inbox” affordance.
- * ALTERNATIVES: Single `variant` prop from a design-token map (rejected: explicit switch keeps tree-shaking obvious).
- *
- * @dependencies react, @prisma/client SubmissionStatus (as string union at call sites)
- * @sideEffects none
- */
-
 import type { SubmissionStatus } from "@prisma/client";
 
 const styles: Record<

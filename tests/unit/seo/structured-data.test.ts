@@ -1,8 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Lock Schema.org baseline nodes built from hero + site URL (JSON-LD regressions break rich-result eligibility).
-// ⚡ WHY THIS APPROACH: Pure `buildPersonJsonLd` / `buildWebSiteJsonLd` — no DB, no Next runtime.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { describe, expect, it } from "vitest";
 
 import {

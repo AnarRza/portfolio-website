@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Confirmations, editors, and media viewers need focus containment — users must not tab “behind” the dialog.
-// ⚡ DESIGN DECISION: Lightweight modal without Radix — `createPortal` + Escape + scroll lock keeps bundle small.
-// 🔄 ALTERNATIVES: `@radix-ui/react-dialog` (rejected for Step 1 bundle); native `<dialog>` (rejected: inconsistent scroll lock across browsers).
-// ♿ ACCESSIBILITY: `role="dialog"` `aria-modal` `aria-labelledby`; initial focus on first control; restore focus on close.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import {
@@ -27,9 +20,6 @@ export interface ModalProps {
   footer?: ReactNode;
 }
 
-/**
- * @pattern Headless shell + slots (`children`, `footer`) — consumer owns form state inside.
- */
 export function Modal({
   open,
   onClose,

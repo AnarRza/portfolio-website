@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Public SEO document consumed by layout / meta (legacy JSON shape).
-// ⚡ WHY THIS APPROACH: seoService reads `SeoMeta` row `site` (jsonLd holds full admin blob).
-// 🗄️ DATA FLOW: Route → seoService → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextResponse } from "next/server";
 
 import { seoService } from "@/lib/services/seo.service";

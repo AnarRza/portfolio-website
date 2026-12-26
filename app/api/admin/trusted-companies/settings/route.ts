@@ -1,11 +1,3 @@
-/**
- * @file route.ts — /api/admin/trusted-companies/settings
- * @description Read/update the singleton `TrustedSectionSettings` row.
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/trusted-company.service
- * @sideEffects PATCH: Prisma upsert, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

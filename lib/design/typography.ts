@@ -1,4 +1,3 @@
-
 export const fontSizesPx = {
   xs: 12,
   sm: 14,

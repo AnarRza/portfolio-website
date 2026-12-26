@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: `contact/page.tsx` is a client component — metadata must live in a parent server `layout`.
-// ⚡ WHY THIS APPROACH: Thin layout + `generateMetadata` using `seoService` ("contact" pageKey).
-// 🔍 SEO IMPACT: Contact route gets DB-driven title/OG/canonical/robots like other marketing pages.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { absoluteUrl } from "@/lib/seo/site-url";

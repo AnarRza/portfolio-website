@@ -1,8 +1,3 @@
-/**
- * @file page.tsx — /[locale]/auth/invite/[token]
- * @description Accept staff invite: display name + password + strength meter.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

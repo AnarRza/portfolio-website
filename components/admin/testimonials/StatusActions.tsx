@@ -1,15 +1,3 @@
-/**
- * @file StatusActions.tsx
- * @description One-click approve / reject controls for PENDING testimonial rows (no confirm).
- *
- * WHY: Spec asks fast moderation without extra dialogs for non-destructive approve/reject.
- * HOW: Parent wires `fetch` + toast; this component stays presentational.
- * ALTERNATIVES: Dropdown menu (rejected: slower for high-volume triage).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export function StatusActions({

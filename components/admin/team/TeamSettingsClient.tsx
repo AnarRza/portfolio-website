@@ -1,8 +1,3 @@
-/**
- * @file TeamSettingsClient.tsx
- * @description Client shell for /admin/settings/team (list + invites + modal).
- */
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";

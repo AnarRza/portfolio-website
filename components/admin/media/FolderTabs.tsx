@@ -1,15 +1,3 @@
-/**
- * @file FolderTabs.tsx
- * @description Vertical folder navigation with counts (Hamısı + each `MediaFolder`).
- *
- * WHY: Primary navigation for the library matches mental model of Supabase prefixes.
- * HOW: Controlled `active` + `onChange`; badges from `stats.folderCounts`.
- * ALTERNATIVES: Dropdown-only folder picker (rejected: spec wants vertical tabs).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 import { cn } from "@/lib/cn";

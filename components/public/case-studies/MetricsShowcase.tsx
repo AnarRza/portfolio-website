@@ -1,15 +1,3 @@
-/**
- * @file MetricsShowcase.tsx
- * @description Animated metric grid for public case study detail (respects reduced motion).
- *
- * WHY: Highlights quantitative outcomes with brand styling.
- * HOW: CSS grid + optional `motion-safe` transitions; numbers render as static when reduced motion.
- * ALTERNATIVES: CountUp library (rejected: dependency + prefers-reduced-motion handling).
- *
- * @dependencies @prisma/client (type-only for metric shape)
- * @sideEffects none
- */
-
 "use client";
 
 import type { CaseStudyMetric } from "@prisma/client";

@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Dashboard “at a glance” metrics reduce cognitive load vs raw tables.
-// ⚡ DESIGN DECISION: Trend chip + optional sparkline — sparkline is inline SVG (no chart library).
-// 🔄 ALTERNATIVES: Recharts sparkline (rejected for base UI weight; admin dashboard can use Recharts later).
-// ♿ ACCESSIBILITY: `aria-label` on figure summarizing value + trend direction.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,9 +49,6 @@ const trendColor: Record<NonNullable<StatCardProps["trendDirection"]>, string> =
   neutral: "text-subtle",
 };
 
-/**
- * @pattern Presentational card — data fetching stays in route/page (RSC or SWR).
- */
 export function StatCard({
   title,
   value,

@@ -1,8 +1,3 @@
-/**
- * @file CaseStudyFilters.tsx
- * @description Sticky glass filter bar: services, industry pills, search, active count, horizontal scroll controls.
- */
-
 "use client";
 
 import { FaChevronLeft, FaChevronRight, FaSearch, FaTimes } from "react-icons/fa";

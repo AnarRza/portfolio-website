@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Forms are the main conversion surface — consistent validation chrome reduces anxiety and errors.
-// ⚡ DESIGN DECISION: Icon slot + `error`/`success` variants map to semantic CSS vars (not raw red/green hex in JSX).
-// 🔄 ALTERNATIVES: Floating labels only (rejected: harder with i18n + long translations); unstyled headless (rejected: we need a default premium look).
-// ♿ ACCESSIBILITY: Visible `<label>` or `aria-label`; `aria-invalid`; error in `role="alert"`; `aria-describedby` links help + error.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import {
@@ -36,9 +29,6 @@ function fieldVariant(variant: InputVariant, hasError: boolean, ok: boolean) {
   return "border-border focus-visible:border-accent focus-visible:ring-accent/25";
 }
 
-/**
- * @pattern Controlled-friendly `forwardRef` input — parent owns value for validation libraries (Zod, RHF).
- */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     label,

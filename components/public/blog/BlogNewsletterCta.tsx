@@ -1,8 +1,3 @@
-/**
- * @file BlogNewsletterCta.tsx
- * @description Mid-page newsletter CTA for blog index (public subscribe API).
- */
-
 "use client";
 
 import { useState } from "react";

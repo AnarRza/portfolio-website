@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Dense tables fail without search — users scan by keyword before sort.
-// ⚡ DESIGN DECISION: Debounce-free controlled input — parent debounces if API-backed (avoids surprise latency in UI kit).
-// 🔄 ALTERNATIVES: Built-in debounce (rejected: magic delay harms local-only filters).
-// ♿ ACCESSIBILITY: Search field has visible label via `label` prop; `role="search"` on container.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { type ReactNode } from "react";
@@ -21,9 +14,6 @@ export interface TableToolbarProps {
   className?: string;
 }
 
-/**
- * @pattern Controlled filter bar — compose above `<Table>`; filter logic stays in parent.
- */
 export function TableToolbar({
   searchLabel = "Filter rows",
   searchPlaceholder = "Search…",

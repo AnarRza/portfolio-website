@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/testimonials/[id]
- * @description Single testimonial read, partial update, approve/reject/toggleFeatured, delete.
- *
- * WHY: Matches CRM row + drawer patterns; keeps mutations auditable.
- * HOW: `requireAdmin` → Zod union (action vs fields) → service → `revalidatePath`.
- * ALTERNATIVES: RPC-style POST per action (rejected: PATCH body union is fewer routes).
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/testimonial.service, @/lib/validations/testimonial.schema
- * @sideEffects Prisma writes on PATCH/DELETE, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

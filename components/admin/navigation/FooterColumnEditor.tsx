@@ -1,15 +1,3 @@
-/**
- * @file FooterColumnEditor.tsx
- * @description One footer column: localized title + sortable links list.
- *
- * WHY: Reused up to four times from `FooterEditor`.
- * HOW: Controlled `FooterColumnInput`.
- * ALTERNATIVES: Inline-only in parent (rejected: readability).
- *
- * @dependencies SortableList, LocalizedInput
- * @sideEffects none
- */
-
 "use client";
 
 import LocalizedInput from "@/components/admin/shared/LocalizedInput";

@@ -1,4 +1,3 @@
-
 import type { LegacyBlogPostJson } from "@/lib/mappers/blog-api";
 
 export type BlogIndexPost = {

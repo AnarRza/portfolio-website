@@ -1,11 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Leads, posts, and logs are scanned in tables — typography + zebra contrast reduce eye strain.
-// ⚡ DESIGN DECISION: Headless primitives + `SortableTh` helper — sort state stays in parent (CSV export reuse).
-// 🔄 ALTERNATIVES: Full AG Grid (rejected: heavy for marketing admin Phase 1).
-// ♿ ACCESSIBILITY: `<th scope="col">`; sort buttons expose `aria-sort`.
-// 📎 COMPOSITION: Pair with `TableToolbar` (search) + `Pagination` for filterable, paged lists; `DataTable` adds selection/resize/export.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
@@ -72,9 +64,6 @@ export interface SortableThProps {
   className?: string;
 }
 
-/**
- * @pattern Controlled sorting — parent owns `sortKey` / `sortDir` for DataTable + API fetch alignment.
- */
 export function SortableTh({
   label,
   columnKey,

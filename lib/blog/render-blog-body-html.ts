@@ -1,5 +1,3 @@
-
-
 import type { JSONContent } from "@tiptap/core";
 import { generateHTML } from "@tiptap/html/server";
 

@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Async feedback (save, upload, API errors) must be non-blocking yet noticeable.
-// ⚡ DESIGN DECISION: Stacked bottom-right, token-driven borders (semantic tint), dismiss control.
-// 🔄 ALTERNATIVES: Sonner / react-hot-toast (rejected: Step 1 keeps provider in-repo).
-// ♿ ACCESSIBILITY: `role="status"` for success/info; `role="alert"` for error/warning; live region polite.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
@@ -43,9 +36,6 @@ const toneStyles: Record<ToastTone, string> = {
   info: "border-border bg-elevated text-foreground shadow-ds-lg [&_.toast-accent]:bg-accent",
 };
 
-/**
- * @pattern Atomic toast row — `ToastProvider` maps queue → `<Toast />`.
- */
 export function Toast({
   tone,
   title,

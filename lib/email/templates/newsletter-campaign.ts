@@ -1,15 +1,3 @@
-/**
- * @file newsletter-campaign.ts
- * @description Campaign blast HTML wrapper: injected TipTap body + mandatory unsubscribe + “view in browser”.
- *
- * WHY: Client inbox safety: raw HTML from editor is wrapped with footer controls.
- * HOW: Outer table shell; inner HTML fragment must be trusted (admin-authored).
- * ALTERNATIVES: Sanitize with DOMPurify server-side (deferred: trusted admin content only).
- *
- * @dependencies none
- * @sideEffects none
- */
-
 export type NewsletterCampaignEmailProps = {
   /** Trusted HTML body from editor (already stored). */
   bodyHtml: string;

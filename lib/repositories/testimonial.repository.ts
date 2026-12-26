@@ -1,15 +1,3 @@
-/**
- * @file testimonial.repository.ts
- * @description Prisma-only persistence for `Testimonial` rows (localized CRM + public moderation).
- *
- * WHY: Keeps SQL/Prisma out of route handlers; services own business rules and audits.
- * HOW: Typed filters + pagination for admin; ordered reads for public/featured surfaces.
- * ALTERNATIVES: Raw SQL aggregations (rejected: Prisma covers counts + filters at this scale).
- *
- * @dependencies @prisma/client, @/lib/db/prisma
- * @sideEffects database reads/writes
- */
-
 import type { Prisma, Testimonial, TestimonialStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

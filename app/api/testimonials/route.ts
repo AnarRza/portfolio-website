@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/testimonials
- * @description Public testimonials payload: SiteConfig meta + Prisma APPROVED rows (optional `featuredOnly`).
- *
- * WHY: Home + `/testimonials` share one JSON shape; replaces flat-file fallback.
- * HOW: Read `testimonials.meta` → map DB rows to legacy card objects for existing section.
- * ALTERNATIVES: Per-locale API (rejected: client already uses `next-intl` for copy).
- *
- * @dependencies next/server, @/lib/services/config.service, @/lib/services/testimonial.service
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { configService } from "@/lib/services/config.service";

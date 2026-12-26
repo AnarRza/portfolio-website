@@ -1,15 +1,3 @@
-/**
- * @file ProcessStepForm.tsx
- * @description Modal create/edit form for a single process step: localized fields with live
- * character counters, Lucide icon picker, duration/deliverable meta fields.
- *
- * WHY: Mirrors `TrustedCompanyForm` UX (in-modal, `LocalizedInput`-style tabs).
- * HOW: `POST /api/admin/process` vs `PATCH .../[id]` based on `initial`.
- *
- * @dependencies react, @/components/admin/shared/LucideIconPicker
- * @sideEffects POST/PATCH via `onSaved` callback
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

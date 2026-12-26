@@ -1,15 +1,3 @@
-/**
- * @file LeadStatCards.tsx
- * @description Four dashboard tiles: total / new / replied / this week — click applies list filter hints.
- *
- * WHY: Mirrors marketing KPI mental model; clicking a card is faster than opening filter dropdowns.
- * HOW: Parent passes counts + `onPick` with a partial filter key; cards are keyboard-focusable buttons.
- * ALTERNATIVES: Recharts sparkline (rejected: user asked counters + click-to-filter only).
- *
- * @dependencies react
- * @sideEffects none (callback to parent)
- */
-
 "use client";
 
 import type { LeadStatsDto } from "@/lib/services/contact.service";

@@ -1,11 +1,3 @@
-/**
- * @file route.ts — /api/admin/process/reorder
- * @description Persists sorted order for all process steps; step numbers are derived from position.
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/process.service
- * @sideEffects Prisma updates, audit, cache tag invalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

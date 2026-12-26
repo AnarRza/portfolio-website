@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Press/media mentions with left border accent
-// ⚡ WHY THIS APPROACH: useScrollReveal stagger, conditional render if data exists
-// 🗄️ DB KEY: about.press
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useScrollReveal } from "@/hooks/useScrollReveal";

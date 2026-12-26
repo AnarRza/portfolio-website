@@ -1,8 +1,3 @@
-/**
- * @file route.ts — POST /api/admin/auth/reset-password
- * @description Completes admin password reset with token validation + bcrypt.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 

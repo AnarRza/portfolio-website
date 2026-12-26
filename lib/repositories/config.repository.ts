@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: SiteConfig key/value store for brand, hero, and app settings.
-// ⚡ WHY THIS APPROACH: upsert for config keys by string id.
-// 🔄 ALTERNATIVES: Single JSON document per group (rejected: existing keys already granular).
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { Prisma, SiteConfig } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

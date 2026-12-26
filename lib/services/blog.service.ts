@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Blog use-cases — publish rules, view counts, audit on mutations
-// ⚡ WHY THIS APPROACH: Orchestrate repository + SEO sidecar + logAction; no Prisma in routes
-// 🔄 ALTERNATIVES: Fat controllers; GraphQL resolvers with inline DB (rejected)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { BlogPost, Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -88,9 +81,7 @@ async function getPostBySlug(
   return post;
 }
 
-/**
- * @description Resolves a post by canonical slug for staff preview (`?preview=true`) — includes drafts; no view increment.
- */
+/** Resolves a post by canonical slug for staff preview (`?preview=true`) - includes drafts; no view increment. */
 async function getPostBySlugForPreview(
   slug: string,
   locale: string,
@@ -135,9 +126,7 @@ async function getRelatedPublishedPosts(
   });
 }
 
-/**
- * @description Up to `limit` published peers in the same legacy `category` (from SEO jsonLd); falls back to recent posts in locale.
- */
+/** Up to `limit` published peers in the same legacy `category` (from SEO jsonLd); falls back to recent posts in locale. */
 async function getRelatedPublishedPostsByCategory(
   locale: string,
   excludePostId: string,
@@ -172,9 +161,7 @@ async function getRelatedPublishedPostsByCategory(
   });
 }
 
-/**
- * @description Validates + persists a new `BlogPost` from admin JSON (slug from field or generated from title).
- */
+/** Validates + persists a new `BlogPost` from admin JSON (slug from field or generated from title). */
 async function createPost(
   body: Record<string, unknown>,
   adminId: string,
@@ -238,9 +225,7 @@ async function createPost(
   return full;
 }
 
-/**
- * @description Full admin update — Prisma row + SEO sidecar + `blog.update` audit (matches legacy `PUT` shape).
- */
+/** Full admin update - Prisma row + SEO sidecar + `blog.update` audit (matches legacy `PUT` shape). */
 async function updatePost(
   id: string,
   body: Record<string, unknown>,

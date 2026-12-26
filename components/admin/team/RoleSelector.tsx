@@ -1,8 +1,3 @@
-/**
- * @file RoleSelector.tsx
- * @description Radio cards for picking an `AdminRole` on invite.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

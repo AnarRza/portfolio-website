@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: About-page-specific FAQ accordion
-// ⚡ WHY THIS APPROACH: Simple accordion, no categories — cleaner than homepage FAQ
-// 🗄️ DB KEY: about.faq
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useState } from "react";

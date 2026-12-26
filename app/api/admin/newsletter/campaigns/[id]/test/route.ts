@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns/[id]/test
- * @description Sends a one-off preview email to the admin/test inbox.
- *
- * WHY: Validates Resend + HTML rendering before blasting subscribers.
- * HOW: `requireAdmin` → optional `email` in JSON → `sendTestCampaignEmail`.
- * ALTERNATIVES: Litmus integration (rejected: not requested).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects outbound email, audit
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

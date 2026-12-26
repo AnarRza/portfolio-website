@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/case-studies
- * @description Server entry for case study CRM list with auth gate and parallel prefetch.
- *
- * WHY: Fast first paint for admin without client-only spinners.
- * HOW: `getSession` → redirect; `Promise.all` stats + first page.
- * ALTERNATIVES: Client-only admin (rejected: matches testimonials/leads pattern).
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/case-study.service
- * @sideEffects redirect when unauthenticated
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

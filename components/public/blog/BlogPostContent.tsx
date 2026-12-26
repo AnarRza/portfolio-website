@@ -1,8 +1,3 @@
-/**
- * @file BlogPostContent.tsx
- * @description Public blog article layout: progress bar, two-column shell, prose, share, related.
- */
-
 import Image from "next/image";
 import Link from "next/link";
 

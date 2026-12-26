@@ -1,15 +1,3 @@
-/**
- * @file media.schema.ts
- * @description Zod schemas for admin Media Library query/body validation (server + shared shapes).
- *
- * WHY: Single source of truth for filters and mutations; routes call `.safeParse` / `.parse`.
- * HOW: Native enums aligned with Prisma `MediaFolder`; cursor pagination via optional `cursor` id.
- * ALTERNATIVES: JSON Schema (rejected: stack uses Zod).
- *
- * @dependencies zod, @prisma/client
- * @sideEffects none
- */
-
 import { MediaFolder } from "@prisma/client";
 import { z } from "zod";
 

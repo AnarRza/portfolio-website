@@ -1,15 +1,3 @@
-/**
- * @file LeadSlideOver.tsx
- * @description Right-hand 480px drawer: full lead, inline status/priority, admin note (blur-save), audit list.
- *
- * WHY: Keeps list context while editing one record (vs full-page navigation).
- * HOW: `AnimatePresence` + `motion.aside`; admin note saves on blur to avoid effect/`patch` dependency loops.
- * ALTERNATIVES: Debounced PATCH via `useEffect` (rejected: easy to create unstable dependency cycles with `patch`).
- *
- * @dependencies framer-motion, react, @/components/ToastProvider, @/lib/validations/lead.schema
- * @sideEffects fetch PATCH/GET, toast on error
- */
-
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";

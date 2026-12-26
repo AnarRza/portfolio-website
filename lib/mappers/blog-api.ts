@@ -1,5 +1,3 @@
-
-
 import type { Prisma } from "@prisma/client";
 
 import type { BlogPostWithRelations } from "@/lib/repositories/blog.repository";

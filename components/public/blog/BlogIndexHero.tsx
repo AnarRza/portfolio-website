@@ -1,8 +1,3 @@
-/**
- * @file BlogIndexHero.tsx
- * @description Blog index hero: gradient, animated heading, count badge, featured preview.
- */
-
 "use client";
 
 import Image from "next/image";

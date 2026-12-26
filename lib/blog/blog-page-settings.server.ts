@@ -1,5 +1,3 @@
-
-
 import {
   BLOG_PAGE_CONFIG_KEYS,
   type LocalizedBlogCopy,

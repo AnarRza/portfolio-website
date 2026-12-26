@@ -1,8 +1,3 @@
-/**
- * @file CaseStudyCardSkeleton.tsx
- * @description Loading placeholder for case study cards (no spinner).
- */
-
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 

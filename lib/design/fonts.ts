@@ -1,5 +1,3 @@
-
-
 export type FontOption = {
   key: string;
   label: string;

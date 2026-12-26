@@ -1,15 +1,3 @@
-/**
- * @file media.repository.ts
- * @description Prisma persistence for `MediaFile` rows (cursor list, stats, hash lookup, bulk delete).
- *
- * WHY: Keeps SQL/Prisma out of services and routes for easier testing and reuse.
- * HOW: Keyset pagination on `(createdAt, id)` with optional folder/type/search/date filters.
- * ALTERNATIVES: Offset pagination (rejected: large libraries degrade).
- *
- * @dependencies @prisma/client, @/lib/db/prisma
- * @sideEffects Database reads/writes
- */
-
 import { Prisma, type MediaFile, type MediaFolder } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

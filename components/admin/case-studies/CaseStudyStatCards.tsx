@@ -1,15 +1,3 @@
-/**
- * @file CaseStudyStatCards.tsx
- * @description Clickable stat tiles for case study admin list filtering.
- *
- * WHY: Mirrors testimonial stat UX for fast queue triage.
- * HOW: Controlled `active` prop drives parent querystring rebuild.
- * ALTERNATIVES: Chart.js sparkline (rejected: unnecessary complexity).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export type CaseStudyStatFilter =

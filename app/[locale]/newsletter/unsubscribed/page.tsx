@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/newsletter/unsubscribed
- * @description Post-unsubscribe acknowledgement with soft illustration and re-subscribe path.
- *
- * WHY: Confirms the unsubscribe action landed; reduces support anxiety.
- * HOW: Motion-safe icon + CTA back to home (where subscribe forms live).
- * ALTERNATIVES: Hard redirect only (rejected: poor UX).
- *
- * @dependencies next/link, framer-motion
- * @sideEffects none
- */
-
 "use client";
 
 import Link from "next/link";

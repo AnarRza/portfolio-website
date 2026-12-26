@@ -1,15 +1,3 @@
-/**
- * @file GalleryLightbox.tsx
- * @description Fullscreen image gallery with keyboard and swipe-friendly navigation.
- *
- * WHY: Case study galleries need accessible focus trapping without a heavy dependency.
- * HOW: Overlay + `next/image`; keydown ←/→/ESC; touch uses simple horizontal delta threshold.
- * ALTERNATIVES: yet-another-react-lightbox (rejected: bundle size for one surface).
- *
- * @dependencies next/image, react
- * @sideEffects focus/keyboard listeners on open state
- */
-
 "use client";
 
 import Image from "next/image";

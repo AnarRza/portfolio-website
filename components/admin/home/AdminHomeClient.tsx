@@ -139,7 +139,6 @@ function newId(): string {
 }
 
 
-
 function mapSkillFromUnknown(row: unknown, index: number): SkillRow {
   const o = isRecord(row) ? row : {};
   const id =
@@ -1191,7 +1190,6 @@ export default function AdminHomeClient({
                   </div>
                 </PreviewLayout>
               ) : null}
-
 
 
               {activeTab === "skills" ? (

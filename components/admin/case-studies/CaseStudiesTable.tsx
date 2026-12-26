@@ -1,15 +1,3 @@
-/**
- * @file CaseStudiesTable.tsx
- * @description Admin table for case studies with status styling and row actions.
- *
- * WHY: Dense overview for editors; mirrors leads/testimonials table density.
- * HOW: Pure presentation; parent supplies `rows` + callbacks.
- * ALTERNATIVES: Card grid (rejected: user asked for columns + operations).
- *
- * @dependencies next/image, next/link, react-icons/fa
- * @sideEffects none
- */
-
 "use client";
 
 import type { CaseStudyStatus } from "@prisma/client";

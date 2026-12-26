@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/case-studies
- * @description Paginated case study list and create endpoint.
- *
- * WHY: Mirrors testimonial/blog admin REST style with `requireAdmin` + Zod + service.
- * HOW: GET query → `getCaseStudiesForAdmin`; POST body → `createCaseStudy` + audit inside service.
- * ALTERNATIVES: tRPC (rejected: not used elsewhere in repo).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/case-study.service
- * @sideEffects POST: Prisma insert, audit, ISR revalidation (via service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

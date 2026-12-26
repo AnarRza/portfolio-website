@@ -1,15 +1,3 @@
-/**
- * @file SubmitForm.tsx
- * @description Two-step public testimonial form with honeypot + optional reCAPTCHA token passthrough.
- *
- * WHY: Spec asks progressive disclosure + spam field hidden via CSS.
- * HOW: Client state machine → `POST /api/testimonials/submit` JSON.
- * ALTERNATIVES: Single long page (rejected: UX requirement).
- *
- * @dependencies react
- * @sideEffects fetch submit
- */
-
 "use client";
 
 import { useState } from "react";
@@ -44,7 +32,7 @@ export function SubmitForm() {
         try {
           recaptchaToken = await g.execute(key, "submit");
         } catch {
-          // ignore — server may skip when secret unset
+          // ignore - server may skip when secret unset
         }
       }
 

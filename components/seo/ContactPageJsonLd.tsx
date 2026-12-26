@@ -1,5 +1,3 @@
-
-
 import { contactFAQs } from "@/lib/validation";
 import { extractHeroProfileName, mergeSchemaOrgGraph } from "@/lib/seo/json-ld";
 import { absoluteUrl } from "@/lib/seo/site-url";

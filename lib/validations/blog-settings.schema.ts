@@ -1,8 +1,3 @@
-/**
- * @file blog-settings.schema.ts
- * @description Zod schema for admin blog marketing copy (SiteConfig JSON).
- */
-
 import { z } from "zod";
 
 const localized = z.object({

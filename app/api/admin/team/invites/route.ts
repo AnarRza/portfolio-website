@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/team/invites
- * @description Pending invite list (SUPER_ADMIN).
- */
-
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/auth/require-permission";

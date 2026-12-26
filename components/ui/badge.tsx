@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Compact status labels (New, Pro, Beta, SEO fixed) without stealing vertical rhythm from headings.
-// ⚡ DESIGN DECISION: Semantic colors map to CSS vars — custom variant allows brand one-offs from admin tokens later.
-// 🔄 ALTERNATIVES: Colored dot + text only (rejected: too subtle in dense admin tables).
-// ♿ ACCESSIBILITY: Use `span` with text content; for live status pair with `aria-label` on parent row.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { type HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
@@ -36,9 +29,6 @@ const styles: Record<BadgeVariant, string> = {
   custom: "bg-transparent",
 };
 
-/**
- * @pattern Stateless presentation component — no internal state.
- */
 export function Badge({
   className,
   variant = "default",

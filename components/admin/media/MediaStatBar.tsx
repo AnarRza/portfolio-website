@@ -1,15 +1,3 @@
-/**
- * @file MediaStatBar.tsx
- * @description Compact 40px-ish stats row: file count, total storage, uploads this month.
- *
- * WHY: Gives admins immediate library health without opening filters.
- * HOW: Props from server initial fetch + client refresh after mutations.
- * ALTERNATIVES: Inline charts (rejected: spec wants compact bar).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 import type { MediaStatsPayload } from "@/lib/types/media";

@@ -1,15 +1,3 @@
-/**
- * @file testimonial.service.ts
- * @description Testimonial CRM + public ingestion: validation, Prisma via repository, audit, Resend emails.
- *
- * WHY: Routes stay thin; mutations stay consistent with `AuditAction` + revalidation at edges.
- * HOW: Zod at boundaries → repository → `logAction` on admin writes; public submit logs `AUDIT_ACTOR_SYSTEM`.
- * ALTERNATIVES: Queue workers for email (rejected: fire-and-forget Resend matches contact flow).
- *
- * @dependencies @prisma/client, @/lib/repositories/testimonial.repository, @/lib/audit/*, @/lib/email
- * @sideEffects Prisma writes, AuditLog, outbound email
- */
-
 import type { Prisma, Testimonial, TestimonialStatus } from "@prisma/client";
 import { ZodError } from "zod";
 

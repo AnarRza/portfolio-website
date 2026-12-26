@@ -1,8 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Regression tests for canonical site origin + absolute URL composition (SEO + OG + sitemap).
-// ⚡ WHY THIS APPROACH: Direct `process.env` mutation with restore — `getSiteUrl` reads env at call time (no stale module cache).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { afterEach, describe, expect, it } from "vitest";
 
 import { absoluteUrl, getSiteUrl } from "@/lib/seo/site-url";

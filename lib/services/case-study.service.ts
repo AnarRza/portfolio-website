@@ -1,15 +1,3 @@
-/**
- * @file case-study.service.ts
- * @description Case study admin/public orchestration: Zod, repository, slug collision, audit, revalidation.
- *
- * WHY: Routes stay thin; mutations stay consistent with `AuditAction` + `revalidatePath`.
- * HOW: Validate → repository → `logAction` on writes; SEO strings may use `__i18n__:` JSON prefix.
- * ALTERNATIVES: Dedicated SEO JSON columns (rejected until schema migration).
- *
- * @dependencies @prisma/client, zod, @/lib/repositories/case-study.repository, @/lib/audit/*
- * @sideEffects Prisma writes, audit log, Next.js cache revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import type {
   CaseStudy,

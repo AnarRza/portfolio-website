@@ -1,8 +1,3 @@
-/**
- * @file route.ts — POST /api/admin/auth/forgot-password
- * @description Starts admin password reset flow; always 200 to avoid email enumeration.
- */
-
 import { randomBytes } from "crypto";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -24,7 +19,7 @@ export async function POST(request: NextRequest) {
     try {
       body = await request.json();
     } catch {
-      /* ignore invalid JSON — respond neutrally */
+      /* ignore invalid JSON - respond neutrally */
     }
 
     const parsed = ForgotPasswordSchema.safeParse(body);

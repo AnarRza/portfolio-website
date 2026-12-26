@@ -1,15 +1,3 @@
-/**
- * @file BulkActionBar.tsx
- * @description Sticky bulk toolbar when ≥1 row selected (archive / mark read / delete with confirm).
- *
- * WHY: Reduces accidental destructive clicks vs per-row menus alone.
- * HOW: `AnimatePresence` + `motion.div` slide-down; delete opens `window.confirm` gate.
- * ALTERNATIVES: Headless modal component (rejected: `confirm` matches existing admin simplicity).
- *
- * @dependencies framer-motion, react
- * @sideEffects POST `/api/admin/leads/bulk`, user confirm dialog
- */
-
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";

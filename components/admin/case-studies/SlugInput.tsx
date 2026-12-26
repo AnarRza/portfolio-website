@@ -1,15 +1,3 @@
-/**
- * @file SlugInput.tsx
- * @description Admin slug field with optional auto-generation from English title.
- *
- * WHY: Keeps uniqueness checks server-side while allowing manual overrides.
- * HOW: Debounced POST `/api/admin/case-studies/slug` when auto mode and title change.
- * ALTERNATIVES: Client-only slugify (rejected: collisions).
- *
- * @dependencies react, @/components/ui/button
- * @sideEffects network calls to admin slug API
- */
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";

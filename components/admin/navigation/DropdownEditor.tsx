@@ -1,15 +1,3 @@
-/**
- * @file DropdownEditor.tsx
- * @description Sortable sub-links for a single top-level nav item (one dropdown level).
- *
- * WHY: Keeps parent `NavLinkEditor` smaller; reuses `SortableList` pattern.
- * HOW: `SortableList` of `NavLinkInput` rows without further nesting.
- * ALTERNATIVES: Nested `NavLinkEditor` with full features (rejected: max depth 1).
- *
- * @dependencies React, @/components/admin/shared/SortableList, @/lib/admin/nav-footer-form
- * @sideEffects none
- */
-
 "use client";
 
 import SortableList from "@/components/admin/shared/SortableList";

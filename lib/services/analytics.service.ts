@@ -1,7 +1,3 @@
-/**
- * @description Public page tracking + admin analytics aggregates.
- */
-
 import { createHash } from "crypto";
 import { UAParser } from "ua-parser-js";
 

@@ -1,15 +1,3 @@
-/**
- * @file MediaCard.tsx
- * @description Single media tile: `next/image` thumbnail, hover overlay, selection checkbox, lazy viewport observer.
- *
- * WHY: Grid performance relies on intersection-observer lazy mounts + image optimization.
- * HOW: `ref` + `IO` toggles `showImage`; selected state draws ring + checked box.
- * ALTERNATIVES: Native `loading=lazy"` only (rejected: need stagger + IO control).
- *
- * @dependencies next/image, react
- * @sideEffects IntersectionObserver
- */
-
 "use client";
 
 import Image from "next/image";

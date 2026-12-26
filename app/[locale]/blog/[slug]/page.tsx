@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Blog article route; metadata merges per-slug SEO (`blog:${slug}`) with post fields.
-// ⚡ WHY THIS APPROACH: Parallel fetch post + SEO row; absolute canonicals/OG for crawlers and shares.
-// 🔍 SEO IMPACT: Article OG type, locale alternates per slug, optional noindex from admin.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";

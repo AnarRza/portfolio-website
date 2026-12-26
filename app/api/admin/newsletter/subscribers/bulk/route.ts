@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/subscribers/bulk
- * @description Bulk unsubscribe or bulk delete subscribers.
- *
- * WHY: Table multi-select operations need one audited endpoint.
- * HOW: `requireAdmin` → Zod `{ ids, action }` → `newsletterService.bulkSubscriberAction`.
- * ALTERNATIVES: GraphQL batch mutation (rejected: REST consistency).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
- * @sideEffects Prisma writes, audit, revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

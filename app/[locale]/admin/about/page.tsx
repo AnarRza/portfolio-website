@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -272,7 +270,7 @@ export default function AdminAboutPage() {
   );
 }
 
-/* ──────── Hero Tab ──────── */
+/* Hero Tab */
 
 type HeroStat = { number: string; label: L };
 type HeroData = {
@@ -367,7 +365,7 @@ function HeroTab({
   );
 }
 
-/* ──────── Value Props Tab ──────── */
+/* Value Props Tab */
 
 type ValueProp = { icon: string; title: L; desc: L };
 
@@ -410,7 +408,7 @@ function ValuePropsTab({
   );
 }
 
-/* ──────── Skills Tab ──────── */
+/* Skills Tab */
 
 type HardSkill = { name: L; percent: number };
 type SoftSkill = { icon: string; name: L };
@@ -481,7 +479,7 @@ function SkillsTab({
   );
 }
 
-/* ──────── Achievements Tab ──────── */
+/* Achievements Tab */
 
 type Achievement = { number: string; label: L; detail: L; icon: string };
 
@@ -534,7 +532,7 @@ function AchievementsTab({
   );
 }
 
-/* ──────── Timeline Tab ──────── */
+/* Timeline Tab */
 
 type TimelineItem = { year: string; title: L; company: L; desc: L };
 
@@ -585,7 +583,7 @@ function TimelineTab({
   );
 }
 
-/* ──────── Philosophy Tab ──────── */
+/* Philosophy Tab */
 
 type Principle = { icon: string; title: L; desc: L };
 type PhilosophyData = { quote: L; author: string; principles: Principle[] };
@@ -637,7 +635,7 @@ function PhilosophyTab({
   );
 }
 
-/* ──────── Tools Tab ──────── */
+/* Tools Tab */
 
 type ToolItem = { name: string; icon: string; level: string };
 const LEVELS = ["beginner", "intermediate", "advanced", "expert"];
@@ -918,7 +916,7 @@ function EducationTab({
   );
 }
 
-/* ──────── Languages Tab ──────── */
+/* Languages Tab */
 
 function LanguagesTab({
   value,
@@ -976,7 +974,7 @@ function LanguagesTab({
   );
 }
 
-/* ──────── Press Tab ──────── */
+/* Press Tab */
 
 function PressTab({
   value,
@@ -1073,7 +1071,7 @@ function AboutFaqTab({
   );
 }
 
-/* ──────── Booking Tab ──────── */
+/* Booking Tab */
 
 function BookingTab({
   value,

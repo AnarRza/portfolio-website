@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Isolate all BlogPost + tag reads/writes for services and routes
-// ⚡ WHY THIS APPROACH: Prisma delegate calls only; JSON `title` path filter for locale
-// 🔄 ALTERNATIVES: Raw SQL everywhere; Prisma in route handlers (rejected: harder to test)
-// 🗄️ DATA FLOW: Route → Service → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import type { BlogPost, Prisma } from "@prisma/client";
 import { Prisma as PrismaNamespace } from "@prisma/client";
 
