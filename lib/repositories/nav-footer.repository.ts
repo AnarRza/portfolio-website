@@ -56,13 +56,21 @@ const footerDefaults: Prisma.FooterConfigCreateInput = {
 async function ensureNavbarRow(): Promise<NavbarConfig> {
   const existing = await prisma.navbarConfig.findUnique({ where: { id: NAVBAR_ID } });
   if (existing) return existing;
-  return prisma.navbarConfig.create({ data: navbarDefaults });
+  return prisma.navbarConfig.upsert({
+    where: { id: NAVBAR_ID },
+    create: navbarDefaults,
+    update: {},
+  });
 }
 
 async function ensureFooterRow(): Promise<FooterConfig> {
   const existing = await prisma.footerConfig.findUnique({ where: { id: FOOTER_ID } });
   if (existing) return existing;
-  return prisma.footerConfig.create({ data: footerDefaults });
+  return prisma.footerConfig.upsert({
+    where: { id: FOOTER_ID },
+    create: footerDefaults,
+    update: {},
+  });
 }
 
 async function getNavbarConfig(): Promise<NavbarConfig> {

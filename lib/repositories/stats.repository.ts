@@ -8,8 +8,10 @@ export const statsRepository = {
         where: { id: "stats_section" },
       });
       if (!section) {
-        section = await prisma.statsSection.create({
-          data: { id: "stats_section" },
+        section = await prisma.statsSection.upsert({
+          where: { id: "stats_section" },
+          create: { id: "stats_section" },
+          update: {},
         });
       }
       return section;

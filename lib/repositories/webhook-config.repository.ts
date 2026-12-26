@@ -19,11 +19,13 @@ async function get(): Promise<WebhookConfig | null> {
 async function ensureRow(): Promise<WebhookConfig> {
   const existing = await get();
   if (existing) return existing;
-  return prisma.webhookConfig.create({
-    data: {
+  return prisma.webhookConfig.upsert({
+    where: { id: SINGLETON_ID },
+    create: {
       id: SINGLETON_ID,
       events: [...DEFAULT_EVENTS],
     },
+    update: {},
   });
 }
 
