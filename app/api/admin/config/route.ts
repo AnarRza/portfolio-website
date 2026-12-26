@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Site-wide marketing toggles (WhatsApp, floating CTA, live-visitors, GA, Yandex) — must not be readable/writable anonymously.
-// ⚡ WHY THIS APPROACH: Persists via `configService` (Prisma `SiteConfig`), same store `/api/site-config` reads — a prior file-based store (`lib/site-config.ts` / `data/site-config.json`) meant saves never reappeared on reload.
-// 🔄 ALTERNATIVES: Keep the JSON file (rejected: not writable/durable on serverless hosts, and diverged from the DB-backed GET).
-// ⚠️  TRADEOFFS: GET now requires login — admin UI must send cookies (fine for staff).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/middleware";
 import { requirePermission } from "@/lib/auth/require-permission";
@@ -25,17 +18,11 @@ function adminClientIp(request: NextRequest): string | undefined {
   );
 }
 
-/**
- * @security Prevents leaking internal feature flags / integration keys.
- */
 async function handleGET(_request: NextRequest) {
   const config = await configService.getSiteConfig();
   return NextResponse.json(config);
 }
 
-/**
- * @security Stops outsiders rewriting marketing toggles.
- */
 async function handlePOST(request: NextRequest) {
   try {
     const session = await getSession(request);

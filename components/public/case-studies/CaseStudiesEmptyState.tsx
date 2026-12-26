@@ -1,8 +1,3 @@
-/**
- * @file CaseStudiesEmptyState.tsx
- * @description Branded empty states for case study index (global, filtered, or search).
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

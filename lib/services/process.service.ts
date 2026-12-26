@@ -1,16 +1,3 @@
-/**
- * @file process.service.ts
- * @description "Necə işləyirəm?" process-steps CRM: steps CRUD/reorder + singleton section settings.
- *
- * WHY: Routes stay thin; mutations stay consistent with `AuditAction` + cache invalidation at edges.
- * HOW: Zod at boundaries → repository → `logAction` on admin writes → `revalidateTag("process")`.
- * ALTERNATIVES: Reuse generic `SiteConfig` JSON blob (rejected: no per-row validation/reorder/CRUD;
- * this replaces the old `process.steps` SiteConfig key entirely).
- *
- * @dependencies @prisma/client, next/cache, @/lib/repositories/process.repository, @/lib/audit/*
- * @sideEffects Prisma writes, AuditLog, `revalidateTag("process")`
- */
-
 import type {
   Prisma,
   ProcessStep,
@@ -134,7 +121,7 @@ function toSettingsDto(row: ProcessSectionSettings): ProcessSectionSettingsDto {
   };
 }
 
-/** Numbering is derived from list position (1-based), never stored — matches "order dəyişəndə nömrələr özü yenilənir". */
+/** Numbering is derived from list position (1-based), never stored - matches "order dəyişəndə nömrələr özü yenilənir". */
 function toDtoList(rows: ProcessStep[]): ProcessStepDto[] {
   return rows.map((r, i) => toDto(r, i + 1));
 }

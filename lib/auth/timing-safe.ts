@@ -1,4 +1,3 @@
-
 import { randomBytes, timingSafeEqual } from "crypto";
 
 export function timingSafeStringEqual(a: string, b: string): boolean {

@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/case-studies
- * @description Public case study index with SSR first page + client filters/load-more.
- *
- * WHY: SEO-friendly shell from server while interactive pagination stays client-driven.
- * HOW: `getPublishedCaseStudies` → props to `CaseStudiesPageClient`.
- * ALTERNATIVES: Infinite scroll observer (rejected: explicit “load more” button).
- *
- * @dependencies next-intl/server, @/lib/services/case-study.service
- * @sideEffects none (read-only)
- */
-
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 

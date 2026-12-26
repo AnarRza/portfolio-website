@@ -1,15 +1,3 @@
-/**
- * @file media.service.ts
- * @description Admin Media Library orchestration: validation, hashing, Sharp WebP, Supabase upload, Prisma rows, audit, ISR.
- *
- * WHY: Keeps API routes thin and centralizes storage + DB invariants (duplicate hash, MIME/size caps).
- * HOW: Zod query parse → repository keyset list; upload pipeline → hash → duplicate check → Sharp → `uploadToStorage` → `create` → `logAction` → `revalidatePath`.
- * ALTERNATIVES: Client-side direct Supabase upload (rejected: bypasses audit + validation).
- *
- * @dependencies sharp, crypto, zod, next/cache, @/lib/repositories/media.repository, @/lib/storage/supabase-storage
- * @sideEffects Supabase Storage, Prisma, audit log, revalidatePath
- */
-
 import { createHash, randomBytes } from "crypto";
 import { basename, extname } from "path";
 
@@ -203,7 +191,7 @@ async function pipelineBuffer(
       width = meta.width ?? null;
       height = meta.height ?? null;
     } catch {
-      /* ignore — SVG may not rasterize for metadata */
+      /* ignore - SVG may not rasterize for metadata */
     }
     return { outBuffer, outMime: mime, ext: ".svg", width, height };
   }

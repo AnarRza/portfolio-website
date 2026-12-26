@@ -1,8 +1,3 @@
-/**
- * @file InviteMemberModal.tsx
- * @description Modal to invite a new staff member by email + role.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

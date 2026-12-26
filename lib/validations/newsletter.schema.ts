@@ -1,15 +1,3 @@
-/**
- * @file newsletter.schema.ts
- * @description Zod schemas for newsletter subscribers, campaigns, CSV import, and Resend webhook payloads.
- *
- * WHY: Shared validation for admin APIs, public subscribe, and webhook boundary parsing.
- * HOW: `safeParse` in routes; services receive already-validated shapes where applicable.
- * ALTERNATIVES: JSON Schema (rejected: Zod already standard in repo).
- *
- * @dependencies zod
- * @sideEffects none
- */
-
 import { z } from "zod";
 
 const localeEnum = z.enum(["az", "en", "ru"]);
@@ -17,7 +5,7 @@ const localeEnum = z.enum(["az", "en", "ru"]);
 export const PublicSubscribeSchema = z
   .object({
     email: z.string().trim().email(),
-    /** Honeypot — must be empty (bots often fill hidden fields). */
+    /** Honeypot - must be empty (bots often fill hidden fields). */
     website: z.string().optional(),
     source: z.string().max(64).optional(),
     locale: localeEnum.optional().default("az"),
@@ -104,7 +92,7 @@ export const ImportCsvSchema = z.object({
   csvText: z.string().min(1).max(5_000_000),
 });
 
-/** Resend webhook payload (post-Svix verify) — tolerant for forward compatibility. */
+/** Resend webhook payload (post-Svix verify) - tolerant for forward compatibility. */
 export const WebhookEventSchema = z.object({
   type: z.string(),
   data: z.record(z.string(), z.unknown()).optional(),

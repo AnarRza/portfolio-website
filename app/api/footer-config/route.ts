@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/footer-config
- * @description Public localized footer payload (replaces legacy JSON file writes).
- *
- * WHY: Footer is dynamic per locale and must stay cacheable separately from admin.
- * HOW: `?locale=` → `navFooterService.getFooterForPublicAsync`.
- * ALTERNATIVES: Continue `fs.readFile` (rejected: Prisma is source of truth now).
- *
- * @dependencies next/server, @/lib/services/nav-footer.service, @/i18n
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { locales } from "@/i18n";

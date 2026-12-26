@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * Thin top bar during client navigations (App Router — pathname changes).
+ * Thin top bar during client navigations (App Router - pathname changes).
  */
 export default function RouteProgress() {
   const pathname = usePathname();

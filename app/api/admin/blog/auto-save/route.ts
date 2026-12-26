@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Frequent draft checkpoints from TipTap without full `parseLegacyBlogWrite` validation.
-// ⚡ WHY THIS APPROACH: Partial Prisma `update` on whitelisted JSON columns only.
-// 🔄 ALTERNATIVES: Debounced full PUT (rejected: slug/meta validation noise on half-written posts).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

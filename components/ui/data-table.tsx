@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: CRM-style bulk actions (mark contacted, export) need row selection + column control in one surface.
-// ⚡ DESIGN DECISION: Resize handles on `th` (mouse drag) — no external grid engine.
-// 🔄 ALTERNATIVES: TanStack Table (rejected: Step 1 keeps deps minimal; can adopt later).
-// ♿ ACCESSIBILITY: Select-all + row checkbox `aria-label`; table `caption` optional via prop.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -30,9 +23,6 @@ export interface DataTableProps<T extends { id: string }> {
   getRowId?: (row: T) => string;
 }
 
-/**
- * @pattern Controlled selection set in local state — parent can lift state if server mutations needed.
- */
 export function DataTable<T extends { id: string }>({
   columns,
   rows,

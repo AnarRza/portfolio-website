@@ -1,7 +1,3 @@
-/**
- * @file Public analytics ingest — rate limited per IP, stores `PageView`, rolls up `DailyStats`.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { allowAnalyticsTrack } from "@/lib/rate-limit/analytics-track";

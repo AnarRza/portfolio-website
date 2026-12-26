@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/subscribers/[id]
- * @description Update subscriber status or hard-delete a subscriber row.
- *
- * WHY: Row actions in admin table + GDPR deletion.
- * HOW: `requireAdmin` → Zod PATCH body → service → audit inside service paths.
- * ALTERNATIVES: Soft-delete flag (rejected: explicit DELETE matches spec).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
- * @sideEffects Prisma writes, audit, revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

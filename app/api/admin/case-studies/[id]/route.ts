@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/case-studies/[id]
- * @description Single case study read, partial update with actions, and delete.
- *
- * WHY: REST shape matches edit page + row actions; DELETE uses confirm in UI only.
- * HOW: `requireAdmin` → Zod on PATCH → service mutations (audit + revalidate inside service).
- * ALTERNATIVES: RPC `updateCaseStudy` only (rejected: explicit publish/archive actions).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/case-study.service
- * @sideEffects Prisma writes on PATCH/DELETE, audit, ISR revalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

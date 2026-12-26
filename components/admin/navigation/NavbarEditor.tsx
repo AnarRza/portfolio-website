@@ -1,15 +1,3 @@
-/**
- * @file NavbarEditor.tsx
- * @description Full navbar admin form: logo, sortable links, CTA, announcement, behavior flags.
- *
- * WHY: Groups all navbar sections for the left editor column.
- * HOW: Controlled `NavbarConfig` state lifted in parent; JSON arrays parsed with Zod.
- * ALTERNATIVES: React Hook Form + ZodResolver (rejected: existing admin uses controlled state).
- *
- * @dependencies @prisma/client, @/components/admin/shared/*
- * @sideEffects none
- */
-
 "use client";
 
 import { useCallback, useState } from "react";

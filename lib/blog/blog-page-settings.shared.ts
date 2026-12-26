@@ -1,4 +1,3 @@
-
 export type LocalizedBlogCopy = { az: string; en: string; ru: string };
 
 export const BLOG_PAGE_CONFIG_KEYS = {

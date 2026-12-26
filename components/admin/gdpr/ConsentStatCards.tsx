@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import type { ConsentStatsDto } from "@/lib/services/gdpr.service";

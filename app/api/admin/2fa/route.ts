@@ -1,7 +1,3 @@
-/**
- * @file Disable TOTP for the current admin (password + TOTP or backup code required).
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { verifySync } from "otplib";

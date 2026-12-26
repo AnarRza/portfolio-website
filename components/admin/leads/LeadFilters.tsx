@@ -1,15 +1,3 @@
-/**
- * @file LeadFilters.tsx
- * @description Toolbar: debounced search, status, priority, date range, include-archived toggle.
- *
- * WHY: Keeps `LeadsClient` smaller and isolates controlled-input + debounce concerns.
- * HOW: Local state for text input + 300ms `setTimeout` debounce before calling `onChange` with full filter object.
- * ALTERNATIVES: URL query as single source of truth (rejected: would require `useRouter` churn for every keystroke).
- *
- * @dependencies react
- * @sideEffects timer debounce only
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

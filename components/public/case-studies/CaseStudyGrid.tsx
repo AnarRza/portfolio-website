@@ -1,8 +1,3 @@
-/**
- * @file CaseStudyGrid.tsx
- * @description Masonry-style columns with staggered motion for case study cards.
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

@@ -1,15 +1,3 @@
-/**
- * @file MediaFilters.tsx
- * @description Secondary filters: MIME class, date range, sort, filename search.
- *
- * WHY: Folder tabs handle coarse partition; these refine within a folder.
- * HOW: Controlled inputs bubble changes to parent query builder.
- * ALTERNATIVES: Single omnibar (rejected: harder for date + sort).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export type MediaTypeFilter = "" | "image" | "video" | "doc";

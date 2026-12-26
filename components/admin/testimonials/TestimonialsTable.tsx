@@ -1,15 +1,3 @@
-/**
- * @file TestimonialsTable.tsx
- * @description Admin testimonial grid: status-colored rows, sortable headers, per-row actions.
- *
- * WHY: Central surface for moderation + edits; mirrors leads table responsiveness patterns.
- * HOW: Desktop `table` + stacked cards on small screens; truncation for long `textAz`.
- * ALTERNATIVES: Virtualized grid (rejected: default page size fits viewport).
- *
- * @dependencies react, @/lib/services/testimonial.service types
- * @sideEffects none (callbacks only)
- */
-
 "use client";
 
 import type { TestimonialAdminRow } from "@/lib/services/testimonial.service";

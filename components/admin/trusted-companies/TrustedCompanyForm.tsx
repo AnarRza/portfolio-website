@@ -1,14 +1,3 @@
-/**
- * @file TrustedCompanyForm.tsx
- * @description Modal create/edit form for a single "Trusted by" logo: localized fields, light/dark logo uploads, live preview.
- *
- * WHY: Mirrors `TestimonialForm` UX (in-modal, `LocalizedInput` + `ImageUploadModal`).
- * HOW: `POST /api/admin/trusted-companies` vs `PATCH .../[id]` based on `initial`.
- *
- * @dependencies react, @/components/admin/shared/LocalizedInput, @/components/admin/shared/ImageUploadModal
- * @sideEffects POST/PATCH via `onSaved` callback
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

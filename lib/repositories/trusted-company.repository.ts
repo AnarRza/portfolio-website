@@ -1,5 +1,3 @@
-
-
 import type { Prisma, TrustedCompany, TrustedSectionSettings } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

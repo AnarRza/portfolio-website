@@ -101,7 +101,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 // Admin-selectable heading/body fonts (app/[locale]/admin/settings "Şriftlər" tab).
 // Every catalogue entry is preloaded here so switching the DB selection never
-// requires a rebuild — see HEADING_FONTS/BODY_FONTS in lib/design/fonts.ts.
+// requires a rebuild - see HEADING_FONTS/BODY_FONTS in lib/design/fonts.ts.
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair-display",

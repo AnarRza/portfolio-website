@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/subscribers
- * @description Paginated subscriber list and CSV import (multipart).
- *
- * WHY: Primary admin surface for subscriber CRM + bulk import.
- * HOW: GET query → service; POST `multipart/form-data` → `file` text → `importSubscribersCsv` + audit.
- * ALTERNATIVES: Presigned S3 import (rejected: overkill).
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects POST: Prisma writes, audit, `revalidatePath` (inside service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

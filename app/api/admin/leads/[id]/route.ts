@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/leads/[id]
- * @description Single-lead read, partial update, and soft/hard delete for CRM.
- *
- * WHY: REST shape matches UI slide-over + row actions; DELETE `?hard=true` keeps one route.
- * HOW: `requireAdmin` → Zod on PATCH body → `contactService` mutations → audit inside service → `revalidatePath`.
- * ALTERNATIVES: PATCH-only tombstone (rejected: explicit DELETE matches admin mental model).
- *
- * @dependencies next/server, next/cache, @/lib/auth/*, @/lib/services/contact.service, @/lib/validations/lead.schema
- * @sideEffects Prisma writes on PATCH/DELETE, audit log, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

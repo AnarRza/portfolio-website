@@ -1,11 +1,3 @@
-/**
- * @file route.ts — /api/admin/process/settings
- * @description Read/update the singleton `ProcessSectionSettings` row.
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/process.service
- * @sideEffects PATCH: Prisma upsert, audit, cache tag invalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

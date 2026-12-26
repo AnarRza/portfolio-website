@@ -1,15 +1,3 @@
-/**
- * @file contact.service.ts
- * @description Contact form ingestion, Resend notifications, and CRM lead operations with audit logging.
- *
- * WHY: Routes stay thin; all PII + business rules live here for reuse by `/api/contact` and admin APIs.
- * HOW: Zod at boundary → repository → `logAction` on admin mutations; HTML emails via `renderToStaticMarkup` templates.
- * ALTERNATIVES: Temporal workflows for email retries (rejected: fire-and-forget + Resend idempotency is enough at this scale).
- *
- * @dependencies @prisma/client, @/lib/repositories/contact.repository, @/lib/audit/*, @/lib/email, templates
- * @sideEffects Prisma writes, AuditLog (async), outbound email (Resend)
- */
-
 import { createHash } from "crypto";
 
 import type {

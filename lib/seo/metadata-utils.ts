@@ -1,5 +1,3 @@
-
-
 import type { Metadata } from "next";
 
 import { absoluteUrl } from "@/lib/seo/site-url";

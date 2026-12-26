@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Map `configService.getHeroDocumentJson()` into author-card fields for blog pages (server-safe).
-// ⚡ WHY THIS APPROACH: Duplicates minimal Hero social normalization without importing the client `Hero` bundle.
-// 🔄 ALTERNATIVES: Public API route returning author DTO (rejected: extra hop); hardcoded author (rejected: marketing wants CMS hero).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { pickLocalizedString } from "@/lib/seo/json-ld";
 
 type L = { az: string; en: string; ru: string };
@@ -53,9 +47,7 @@ function normalizeSocial(raw: unknown): HeroAuthorPublic["social"] {
   };
 }
 
-/**
- * @description Best-effort author profile from hero config JSON (falls back when keys missing).
- */
+/** Best-effort author profile from hero config JSON (falls back when keys missing). */
 export function parseHeroAuthorFromDoc(
   hero: Record<string, unknown>,
   locale: string,

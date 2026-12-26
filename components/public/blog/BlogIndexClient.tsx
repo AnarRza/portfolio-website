@@ -1,8 +1,3 @@
-/**
- * @file BlogIndexClient.tsx
- * @description Blog index: filters, debounced search, sort, grid with stagger, newsletter CTA, load more.
- */
-
 "use client";
 
 import { useTranslations } from "next-intl";

@@ -206,7 +206,7 @@ export type BlogEditorProps = {
   variant?: "json" | "html";
   /** Initial TipTap JSON (`BlogPost.content`). Parent should remount with `key` when replacing document. */
   initialContent?: JSONContent | null;
-  /** Used when `variant="html"` — TipTap accepts an HTML fragment string. */
+  /** Used when `variant="html"` - TipTap accepts an HTML fragment string. */
   initialHtml?: string | null;
   onChange?: (doc: JSONContent) => void;
   onHtmlChange?: (html: string) => void;

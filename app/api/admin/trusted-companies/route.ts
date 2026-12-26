@@ -1,14 +1,3 @@
-/**
- * @file route.ts — /api/admin/trusted-companies
- * @description List + create for "Trusted by" logos (CRM).
- *
- * WHY: Dedicated Prisma-backed CRUD replaces the old `social_proof` SiteConfig blob.
- * HOW: `requireAdmin` → service list/create → `revalidatePath` on POST.
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/trusted-company.service
- * @sideEffects POST: Prisma insert, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

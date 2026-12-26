@@ -1,8 +1,3 @@
-/**
- * @file CaseStudiesHero.tsx
- * @description Full-bleed marketing hero for /case-studies with motion and decorative cards.
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

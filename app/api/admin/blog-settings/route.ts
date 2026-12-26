@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/blog-settings
- * @description Read/update SiteConfig keys for public blog index marketing copy.
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

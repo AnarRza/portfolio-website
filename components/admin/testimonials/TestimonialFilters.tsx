@@ -1,15 +1,3 @@
-/**
- * @file TestimonialFilters.tsx
- * @description Secondary filters: explicit status + featured toggles for testimonial admin table.
- *
- * WHY: Stat cards set primary filter; this row offers precise combos without cluttering cards.
- * HOW: Controlled selects calling parent `onChange`.
- * ALTERNATIVES: Single mega-dropdown (rejected: worse discoverability).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export function TestimonialFilters({

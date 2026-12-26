@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns/[id]/schedule
- * @description Schedule a campaign for future send, or cancel a scheduled campaign.
- *
- * WHY: Separates scheduling from content edits and send batches.
- * HOW: POST Zod `{ scheduledAt }` → `scheduleCampaign`; DELETE → `cancelSchedule`.
- * ALTERNATIVES: Single PATCH on campaign (rejected: explicit routes in spec).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
- * @sideEffects Prisma updates, audit, revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

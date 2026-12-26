@@ -1,15 +1,3 @@
-/**
- * @file case-study.schema.ts
- * @description Zod schemas for case study admin/public query and write payloads.
- *
- * WHY: Single validation source for API routes and optional client reuse.
- * HOW: `safeParse` on query strings; `parse` on JSON bodies in route handlers.
- * ALTERNATIVES: Prisma-level validation only (rejected: Zod matches repo patterns).
- *
- * @dependencies zod
- * @sideEffects none
- */
-
 import { z } from "zod";
 
 export const caseStudyStatusSchema = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);

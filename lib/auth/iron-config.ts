@@ -1,5 +1,3 @@
-
-
 import type { SessionOptions } from "iron-session";
 import type { AdminRole } from "@prisma/client";
 

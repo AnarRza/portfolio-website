@@ -1,15 +1,3 @@
-/**
- * @file MediaLibraryPicker.tsx
- * @description Compact picker grid for `ImageUploadModal`: search + folder filter + “load more” pagination.
- *
- * WHY: Reuses the same list API as the full library without mounting the heavy admin page.
- * HOW: `useEffect` refetches when folder/search changes; “Daha çox” appends using `nextCursor` from API.
- * ALTERNATIVES: Embed full `MediaClient` (rejected: too heavy for a modal).
- *
- * @dependencies next/image, react
- * @sideEffects fetch
- */
-
 "use client";
 
 import Image from "next/image";

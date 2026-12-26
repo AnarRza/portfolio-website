@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/case-studies/slug
- * @description Propose a unique URL slug from a human title (admin editor helper).
- *
- * WHY: Keeps slug collision logic in the service layer with Prisma checks.
- * HOW: `requireAdmin` → Zod body → `caseStudyService.resolveSlugFromTitle`.
- * ALTERNATIVES: Client-only slugify (rejected: cannot guarantee uniqueness).
- *
- * @dependencies next/server, @/lib/auth/middleware, @/lib/services/case-study.service, zod
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 

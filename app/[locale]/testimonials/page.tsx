@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/testimonials
- * @description Public testimonials index: approved list + JSON-LD aggregate rating.
- *
- * WHY: SEO + dedicated URL for social proof beyond the home section.
- * HOW: Server-loads Prisma-backed legacy DTOs + `testimonials.meta` for headings.
- * ALTERNATIVES: Client-only fetch (rejected: weaker SEO).
- *
- * @dependencies next, @/lib/services/config.service, @/lib/services/testimonial.service, public testimonial components
- * @sideEffects none (read-only)
- */
-
 import type { Metadata } from "next";
 
 import { TestimonialsCarousel } from "@/components/public/testimonials/TestimonialsCarousel";

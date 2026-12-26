@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/team/[id]
- * @description Single staff member read + PATCH (role / active flag).
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

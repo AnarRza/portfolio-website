@@ -1,4 +1,3 @@
-
 import type { JSONContent } from "@tiptap/core";
 
 import type { BlogPostWithRelations } from "@/lib/repositories/blog.repository";
@@ -16,7 +15,7 @@ export type BlogEditorInitialPayload = {
   coverImage: string;
   published: boolean;
   publishedAt: string | null;
-  /** When `!published` but `publishedAt` is in the future — editor shows planlaşdırılmış. */
+  /** When `!published` but `publishedAt` is in the future - editor shows planlaşdırılmış. */
   scheduledAtInput: string;
   tags: string[];
   seoMetaTitle: LocalizedStrings;

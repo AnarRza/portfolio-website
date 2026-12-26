@@ -1,6 +1,6 @@
 /**
  * Centralized Azerbaijani copy for admin errors (what / why / fix).
- * Used by uploads, forms, and fetch surfaces — keep messages consistent.
+ * Used by uploads, forms, and fetch surfaces - keep messages consistent.
  */
 
 export const IMAGE_MAX_MB = 10;

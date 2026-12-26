@@ -29,7 +29,6 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 
-
 export function normalizePricingDoc(raw: unknown): PricingDoc {
   if (Array.isArray(raw) && raw.length > 0) {
     return {
@@ -84,7 +83,6 @@ export function normalizeCaseStudiesDoc(raw: unknown): CaseStudiesFile {
   }
   return DEFAULT_CASE_STUDIES;
 }
-
 
 
 export async function getPricingResolved(): Promise<PricingDoc> {

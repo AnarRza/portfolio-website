@@ -1,15 +1,3 @@
-/**
- * @file lead.schema.ts
- * @description Zod schemas for CRM leads admin API and public contact submissions.
- *
- * WHY: Single source of truth for server-side validation; prevents invalid enums/filters reaching Prisma.
- * HOW: Composed objects + enums as z.enum; filter query parsed from string query params via coerce helpers.
- * ALTERNATIVES: Colocate tiny schemas per route (rejected: drift between list/export/stats filters).
- *
- * @dependencies zod, @prisma/client SubmissionStatus (values mirrored as strings)
- * @sideEffects none
- */
-
 import { z } from "zod";
 
 export const LEAD_PRIORITIES = ["low", "medium", "high", "urgent"] as const;

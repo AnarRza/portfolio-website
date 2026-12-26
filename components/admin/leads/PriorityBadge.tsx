@@ -1,15 +1,3 @@
-/**
- * @file PriorityBadge.tsx
- * @description Visual priority indicator (low → urgent) with optional pulse for `urgent`.
- *
- * WHY: Aligns ops triage with color semantics used across admin (danger/warning/neutral).
- * HOW: Maps known strings to classes; `animate-pulse` only when urgent + motion not reduced.
- * ALTERNATIVES: Icon-only priority (rejected: text label improves a11y with color as enhancement).
- *
- * @dependencies react
- * @sideEffects reads `prefers-reduced-motion` on client
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

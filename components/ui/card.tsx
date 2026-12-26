@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Cards group related UI (pricing, stats, settings sections) — elevation communicates hierarchy vs flat lists.
-// ⚡ DESIGN DECISION: `glass` uses blur + translucent bg for hero overlays later; default is warm elevated surface.
-// 🔄 ALTERNATIVES: Borderless stacks (rejected: weak scannability on long admin pages).
-// ♿ ACCESSIBILITY: Optional `as` article/section for landmark semantics when card is a standalone content block.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { type HTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/cn";
 
@@ -22,9 +15,6 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
 }
 
-/**
- * @pattern Compound components (`CardHeader` / `CardContent`) — flexible composition without prop explosion.
- */
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   { className, variant = "default", ...props },
   ref

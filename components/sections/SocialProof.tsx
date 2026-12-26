@@ -10,7 +10,7 @@ import type { TrustedSectionPublicPayload } from "@/lib/services/trusted-company
 type Locale = "az" | "en" | "ru";
 type TriLang = { az: string; en: string; ru: string };
 type Company = TrustedSectionPublicPayload["companies"][number];
-/** Admin preview only — forces one breakpoint's layout regardless of the real
+/** Admin preview only - forces one breakpoint's layout regardless of the real
  * viewport, since `@media` queries can't be triggered by resizing a `<div>`.
  * Never passed on the public site, where responsiveness stays pure-CSS. */
 type ForceDevice = "mobile" | "desktop" | undefined;
@@ -178,7 +178,7 @@ function TrustedGrid({
 }
 
 /** Non-scrolling fallback: `prefers-reduced-motion`, or a marquee whose single
- * (non-duplicated) set is narrower than its own container — in that case
+ * (non-duplicated) set is narrower than its own container - in that case
  * `translateX(-50%)` would show a gap instead of looping seamlessly. */
 function TrustedStaticRow({
   companies,
@@ -231,7 +231,7 @@ function TrustedMarquee({
   const styleId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const clipRef = useRef<HTMLDivElement>(null);
   const singleSetRef = useRef<HTMLDivElement>(null);
-  // DÜZƏLİŞ 7: if one (non-duplicated) set of logos is narrower than the
+  // If one (non-duplicated) set of logos is narrower than the
   // visible strip, `translateX(-50%)` leaves a gap before the loop restarts.
   // Measure on mount/resize and fall back to a static centered row instead of
   // guessing from the logo count.
@@ -345,7 +345,7 @@ export default function SocialProof({
     return null;
   }
 
-  // DÜZƏLİŞ 5: title is 100% admin-authored, no auto "N+ companies" template.
+  // Title is 100% admin-authored, no auto "N+ companies" template.
   // The count is an optional suffix, shown only when explicitly enabled and
   // the active count clears the configured floor.
   const titleRaw = pick(
@@ -363,7 +363,7 @@ export default function SocialProof({
     locale,
   );
 
-  // DÜZƏLİŞ 1: displayMode is the admin's explicit choice — no silent
+  // `displayMode` is the admin's explicit choice - no silent
   // "auto-grid under N logos" override. Reduced motion (or a marquee set too
   // narrow to loop, checked live inside TrustedMarquee) falls back to a
   // static row, never to the admin's GRID column settings.

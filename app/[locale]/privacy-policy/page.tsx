@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/privacy-policy
- * @description Public privacy policy page sourced from `GdprConfig` TipTap HTML (localized).
- *
- * WHY: Privacy copy must be CMS-editable and localized like cookie policy.
- * HOW: Server-read `gdprService.getGdprConfig` → localized HTML + JSON-LD `WebPage`.
- * ALTERNATIVES: External hosted policy (rejected: same-site SEO + admin UX).
- *
- * @dependencies next, next-intl/server, @/lib/services/gdpr.service, @/lib/seo/site-url
- * @sideEffects none (read-only)
- */
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";

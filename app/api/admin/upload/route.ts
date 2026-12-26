@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin image uploads must be authenticated, typed, sized, and stored with non-guessable names.
-// ⚡ WHY THIS APPROACH: Files live under `data/uploads` (not `public/`) so `public/` is not a writable attack surface; serve via read-only `GET /api/uploads/[filename]`.
-// 🔄 ALTERNATIVES: S3 presigned uploads (rejected: Phase 1 avoids cloud coupling); store in `public/uploads` (rejected: serverless disks are ephemeral + direct exposure).
-// ⚠️  TRADEOFFS: Extra hop through Next for images; magic-byte sniffing not implemented yet (MIME can lie — we still require extension alignment).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import { join, basename, extname } from "path";
@@ -22,11 +15,7 @@ const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-/**
- * @description Accepts multipart `file` field, validates type/size/name, writes to `data/uploads/<uuid>.<ext>`.
- * @security Mitigates path traversal (basename), MIME spoofing (paired with extension policy), and predictable filenames (enumeration / overwrite guesses).
- * @throws {Error} Never — returns JSON errors.
- */
+/** Accepts multipart `file` field, validates type/size/name, writes to `data/uploads/<uuid>.<ext>`. */
 async function handlePOST(request: NextRequest) {
   try {
     const formData = await request.formData();

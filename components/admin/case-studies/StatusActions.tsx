@@ -1,15 +1,3 @@
-/**
- * @file StatusActions.tsx
- * @description Status transition buttons for case study CRM rows and editor toolbar.
- *
- * WHY: Centralizes allowed transitions (draft/published/archived) per product rules.
- * HOW: PATCH `/api/admin/case-studies/[id]` with `{ action }`.
- * ALTERNATIVES: Single `status` enum PATCH (rejected: explicit actions match audit semantics).
- *
- * @dependencies react
- * @sideEffects fetch PATCH
- */
-
 "use client";
 
 import type { CaseStudyStatus } from "@prisma/client";

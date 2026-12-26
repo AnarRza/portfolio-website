@@ -1,15 +1,3 @@
-/**
- * @file process.repository.ts
- * @description Prisma persistence for `ProcessStep` rows and the `ProcessSectionSettings` singleton.
- *
- * WHY: Keeps SQL/Prisma out of route handlers; mirrors the `service.repository.ts` read-cache shape.
- * HOW: `unstable_cache(fn, [key], { tags: ["process"] })` for reads; mutations call
- * `revalidateTag("process")` from the service layer, not here (repository stays cache-agnostic on writes).
- *
- * @dependencies @prisma/client, next/cache, @/lib/db/prisma
- * @sideEffects database reads/writes
- */
-
 import type { Prisma, ProcessStep, ProcessSectionSettings } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 

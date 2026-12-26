@@ -1,8 +1,3 @@
-/**
- * @file CaseStudyCard.tsx
- * @description Public marketing card for a single case study in grids.
- */
-
 "use client";
 
 import Image from "next/image";

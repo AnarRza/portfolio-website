@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Humans trust humans — avatars in testimonials and admin reduce anonymous “black box” feeling.
-// ⚡ DESIGN DECISION: Initials fallback uses deterministic contrast on accent ring (not random pastel).
-// 🔄 ALTERNATIVES: Always gray placeholder (rejected: feels unfinished on marketing pages).
-// ♿ ACCESSIBILITY: `alt` required when `src` set; initials-only gets `aria-label` from consumer.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { type HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,9 +18,7 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   isLoading?: boolean;
 }
 
-/**
- * @description Image with graceful initials fallback; `isLoading` shows circular skeleton.
- */
+/** Image with graceful initials fallback; `isLoading` shows circular skeleton. */
 export function Avatar({
   className,
   src,

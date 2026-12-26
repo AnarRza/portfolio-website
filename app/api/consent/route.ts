@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/consent
- * @description Public POST to persist anonymized consent rows (IP hashed with SHA256).
- *
- * WHY: GDPR logging without storing raw IP addresses.
- * HOW: Rate limit → Zod → `gdprService.logConsent`.
- * ALTERNATIVES: Client-only logging (rejected: not auditable server-side).
- *
- * @dependencies next/server, @/lib/rate-limit/consent-log, @/lib/services/gdpr.service, @/lib/validations/gdpr.schema
- * @sideEffects Prisma insert on `ConsentLog`
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 

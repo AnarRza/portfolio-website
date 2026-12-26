@@ -1,15 +1,3 @@
-/**
- * @file MediaSlideOver.tsx
- * @description 520px right slide-over: preview, metadata, URL copy, alt text + folder edits, usage links, delete.
- *
- * WHY: Matches testimonials-style deep inspection without leaving the library route.
- * HOW: `GET /api/admin/media/:id` on open; `PATCH` on blur / folder change; `DELETE` with confirm.
- * ALTERNATIVES: Full-page `/media/[id]` (rejected: slower context switch).
- *
- * @dependencies next/image, next/link, react
- * @sideEffects fetch PATCH/DELETE, clipboard write
- */
-
 "use client";
 
 import Image from "next/image";

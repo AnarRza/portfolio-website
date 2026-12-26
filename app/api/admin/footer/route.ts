@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/footer
- * @description Authenticated read/update for singleton footer configuration.
- *
- * WHY: Footer content is site-wide and must not be writable anonymously.
- * HOW: Same flow as navbar admin route; mutations audit + revalidate via service.
- * ALTERNATIVES: File-based `data/footer-config.json` (rejected: replaced by Prisma).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/nav-footer.service
- * @sideEffects PATCH: Prisma update, audit log, revalidatePath (via service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 

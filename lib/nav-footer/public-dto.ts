@@ -1,15 +1,3 @@
-/**
- * @file public-dto.ts
- * @description Pure functions: DB-shaped navbar/footer rows → localized public DTOs (no Prisma client / no next/cache).
- *
- * WHY: Client preview + server service must share identical mapping without bundling server-only deps.
- * HOW: Zod-safeParse for JSON arrays; recursive nav link mapping with hidden filter.
- * ALTERNATIVES: Duplicate mapping in service vs client (rejected: drift risk).
- *
- * @dependencies zod, @/lib/validations/nav-footer.schema, @/lib/types/nav-footer-public
- * @sideEffects none
- */
-
 import { z } from "zod";
 
 import type {

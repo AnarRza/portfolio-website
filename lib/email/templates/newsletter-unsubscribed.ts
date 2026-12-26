@@ -1,15 +1,3 @@
-/**
- * @file newsletter-unsubscribed.ts
- * @description Acknowledgement email after unsubscribe (HTML string).
- *
- * WHY: Optional courtesy message; keeps parity with other string templates.
- * HOW: Static HTML with brand interpolation.
- * ALTERNATIVES: Skip email on GET unsubscribe (rejected: spec lists template file).
- *
- * @dependencies none
- * @sideEffects none
- */
-
 export type NewsletterUnsubscribedEmailProps = {
   brandName?: string;
 };

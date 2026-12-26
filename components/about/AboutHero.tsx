@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import Image from "next/image";
@@ -12,11 +10,11 @@ type Stat = { number: string; label: L };
 
 export type AboutHeroData = {
   headline?: L;
-  /** Legacy / alternate CMS field — mapped to headline in UI */
+  /** Legacy / alternate CMS field - mapped to headline in UI */
   title?: L;
   subtitle?: L;
   bio?: L;
-  /** Legacy / alternate CMS field — mapped to bio in UI */
+  /** Legacy / alternate CMS field - mapped to bio in UI */
   description?: L;
   cv_url?: string;
   image?: string;
@@ -81,7 +79,6 @@ export default function AboutHero({
   locale: string;
 }) {
   const { ref, isVisible } = useScrollReveal<HTMLElement>();
-
 
 
   const normalizeStats = (

@@ -1,15 +1,3 @@
-/**
- * @file TestimonialsGrid.tsx
- * @description Masonry-style responsive columns for approved testimonial cards.
- *
- * WHY: Spec asks 3 / 2 / 1 columns with stagger handled in `TestimonialCard`.
- * HOW: CSS `columns-*` with `break-inside-avoid` on children.
- * ALTERNATIVES: `react-masonry-css` (rejected: avoid new dependency).
- *
- * @dependencies react, ./TestimonialCard
- * @sideEffects none
- */
-
 "use client";
 
 import { TestimonialCard } from "./TestimonialCard";

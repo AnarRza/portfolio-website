@@ -1,15 +1,3 @@
-/**
- * @file nav-footer-public.ts
- * @description Public DTO shapes for navbar/footer (shared by server service + client layout components).
- *
- * WHY: `nav-footer.service` imports Prisma; client components should import types from here only.
- * HOW: Mirror of `PublicNavbarDto` / `PublicFooterDto` in service — keep in sync manually.
- * ALTERNATIVES: z.infer from Zod public schema (rejected: extra parse layer on hot path).
- *
- * @dependencies none
- * @sideEffects none
- */
-
 export type PublicNavLink = {
   id: string;
   label: string;

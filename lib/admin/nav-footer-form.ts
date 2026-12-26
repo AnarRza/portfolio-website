@@ -1,5 +1,3 @@
-
-
 import type {
   FooterColumnInput,
   FooterLinkInput,

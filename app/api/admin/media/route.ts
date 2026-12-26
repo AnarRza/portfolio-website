@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/media
- * @description Cursor-paginated media list and authenticated multipart upload.
- *
- * WHY: Primary admin surface for the Media Library grid/infinite scroll.
- * HOW: GET → Zod query via service; POST → `FormData` + `uploadFile` (Sharp + Supabase + Prisma + audit).
- * ALTERNATIVES: Presigned browser uploads (rejected: duplicate hash + audit must stay server-side).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/media.service
- * @sideEffects POST: Storage upload, Prisma insert, audit log, revalidatePath
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

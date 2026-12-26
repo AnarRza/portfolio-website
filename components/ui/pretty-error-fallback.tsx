@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Raw stack traces erode trust — calm recovery UI keeps users in the product narrative.
-// ⚡ DESIGN DECISION: Editorial typography + two paths (retry home, reload) — no stack in production UI.
-// 🔄 ALTERNATIVES: Next.js default error.tsx only (rejected: marketing needs branded fallback in boundaries).
-// ♿ ACCESSIBILITY: `role="alert"` on message; buttons are real `<button>` with visible focus.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { type ReactNode } from "react";
@@ -26,9 +19,6 @@ export interface PrettyErrorFallbackProps {
   className?: string;
 }
 
-/**
- * @pattern Error boundary UI — class boundary passes `reset` into `onRetry` when available.
- */
 export function PrettyErrorFallback({
   title = "Something went wrong",
   message = "We couldn’t load this section. Your work is safe — try again in a moment.",

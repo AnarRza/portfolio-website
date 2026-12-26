@@ -1,15 +1,3 @@
-/**
- * @file case-study.repository.ts
- * @description Prisma persistence for `CaseStudy` and nested `CaseStudyMetric` rows.
- *
- * WHY: Keeps SQL/Prisma out of route handlers; supports admin filters and public reads.
- * HOW: Typed where builders, cursor pagination on `(publishedAt, id)`, metrics replace on update.
- * ALTERNATIVES: Single JSON column for metrics (rejected: harder to query/sort).
- *
- * @dependencies @prisma/client, @/lib/db/prisma
- * @sideEffects database reads/writes
- */
-
 import type {
   CaseStudy,
   CaseStudyMetric,

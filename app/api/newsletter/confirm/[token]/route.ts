@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/newsletter/confirm/[token]
- * @description Double opt-in confirmation link handler → redirect to public thank-you page.
- *
- * WHY: Email clients open GET links; token stays out of the marketing pages.
- * HOW: Validate token window → mark `ACTIVE` → 307 redirect to `/[locale]/newsletter/confirmed`.
- * ALTERNATIVES: POST + form (rejected: email UX requires GET).
- *
- * @dependencies next/server, @/lib/services/newsletter.service
- * @sideEffects Prisma update, optional welcome email (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getEnv } from "@/lib/env";

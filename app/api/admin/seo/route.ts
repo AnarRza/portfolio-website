@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Admin SEO API — per-page `SeoMeta` rows + global `site` JSON document (legacy admin tabs).
-// ⚡ WHY THIS APPROACH: GET `?global=1` vs `?pageKey=`; PUT discriminates `global` vs page payload; `revalidatePath` after writes.
-// 🔄 ALTERNATIVES: Split routes (rejected: user asked one route); file-based seo-config.json (removed).
-// 🔍 SEO IMPACT: Edits hit DB and invalidate cached metadata/layouts so `generateMetadata` picks up changes.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -154,7 +147,7 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-/** @deprecated Use PUT with `{ global: true, document }` — kept for older admin clients. */
+/** @deprecated Use PUT with `{ global: true, document }` - kept for older admin clients. */
 export async function POST(req: NextRequest) {
   if (!(await verifyAdmin(req))) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

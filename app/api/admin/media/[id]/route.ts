@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/media/[id]
- * @description Single media asset read, metadata patch, and delete (Storage + DB).
- *
- * WHY: Slide-over panel + inline alt text / folder moves without reloading the grid.
- * HOW: `requireAdmin` → session on writes → Zod PATCH → `mediaService` (audit + revalidate inside service).
- * ALTERNATIVES: GraphQL node (rejected: REST matches the rest of admin APIs).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/media.service
- * @sideEffects PATCH/DELETE: Prisma + Storage + audit + revalidatePath
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

@@ -1,15 +1,3 @@
-/**
- * @file CookieSettings.tsx
- * @description Expanded GDPR cookie preferences panel with three category toggles.
- *
- * WHY: Separates dense controls from the compact banner shell for readability + a11y.
- * HOW: Controlled draft toggles; necessary row is always on and disabled per policy.
- * ALTERNATIVES: Native `<details>` only (rejected: need consistent toggle UX + motion).
- *
- * @dependencies react, framer-motion
- * @sideEffects none (presentational; parent persists)
- */
-
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";

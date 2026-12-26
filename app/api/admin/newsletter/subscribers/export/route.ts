@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/subscribers/export
- * @description CSV export of subscribers with optional status filter.
- *
- * WHY: Marketing ops need portable subscriber dumps matching current filters.
- * HOW: `requireAdmin` → service builds CSV string → `text/csv` response.
- * ALTERNATIVES: XLSX (rejected: extra dependency).
- *
- * @dependencies next/server, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";

@@ -1,11 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/trusted-companies
- * @description Server entry for "Trusted by" logos CRM: auth gate + parallel list/settings prefetch.
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/trusted-company.service
- * @sideEffects redirect when unauthenticated
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

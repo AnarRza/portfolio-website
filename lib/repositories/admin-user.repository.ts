@@ -1,15 +1,3 @@
-/**
- * @file lib/repositories/admin-user.repository.ts
- * @description Prisma data access for `AdminUser` (team + auth).
- *
- * WHY: Keeps services free of raw Prisma delegates.
- * HOW: Thin `findMany` / `findUnique` / `update` wrappers.
- * ALTERNATIVES: Prisma in route handlers (rejected: duplicates queries).
- *
- * @dependencies @/lib/db/prisma, @prisma/client
- * @sideEffects Prisma reads/writes
- */
-
 import type { AdminRole, AdminUser, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

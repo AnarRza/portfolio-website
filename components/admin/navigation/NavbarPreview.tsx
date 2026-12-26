@@ -1,15 +1,3 @@
-/**
- * @file NavbarPreview.tsx
- * @description Scaled read-only navbar preview for admin workspace (matches public DTO).
- *
- * WHY: Editors need immediate visual feedback without iframe.
- * HOW: Tailwind-only mock bar + `framer-motion` entrance when reduced-motion is off.
- * ALTERNATIVES: Live `Header` embed (rejected: `position:fixed` breaks scaled layout).
- *
- * @dependencies framer-motion, @/lib/types/nav-footer-public
- * @sideEffects none
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

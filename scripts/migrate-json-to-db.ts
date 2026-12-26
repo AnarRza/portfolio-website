@@ -1,5 +1,3 @@
-
-
 import "dotenv/config";
 import { createHash } from "crypto";
 import { readFileSync, existsSync } from "fs";
@@ -71,7 +69,7 @@ async function upsertSiteConfigRow(
   });
 }
 
-/** Create row only if missing — preserves admin edits. */
+/** Create row only if missing - preserves admin edits. */
 async function ensureSiteConfigIfMissing(
   key: string,
   value: Prisma.InputJsonValue,

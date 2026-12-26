@@ -1,15 +1,3 @@
-/**
- * @file CookieBanner.tsx
- * @description GDPR cookie consent banner (client-only) with compact + expandable flows.
- *
- * WHY: Avoids SSR/client HTML drift while honoring admin copy + placement from `ConsentProvider`.
- * HOW: Framer Motion slide-up; persists via `setConsentAndPersist`; hidden on `/admin` routes.
- * ALTERNATIVES: Headless CMP iframe (rejected: custom logging + DB-driven copy).
- *
- * @dependencies framer-motion, next/link, next-intl, @/lib/context/consent.context, @/components/ToastProvider
- * @sideEffects localStorage + POST /api/consent via context
- */
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

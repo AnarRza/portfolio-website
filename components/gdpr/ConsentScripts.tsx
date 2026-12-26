@@ -1,15 +1,3 @@
-/**
- * @file ConsentScripts.tsx
- * @description Loads GA4 / Hotjar / Meta Pixel / optional Yandex Metrica after consent via `next/script` (`afterInteractive`).
- *
- * WHY: Marketing tags must not run before analytics/marketing consent is granted.
- * HOW: `useConsent()` gates `<Script>`; `useEffect` removes injected nodes when toggled off.
- * ALTERNATIVES: GTM container (rejected: env-driven IDs are enough for this portfolio).
- *
- * @dependencies next/script, react, @/lib/context/consent.context
- * @sideEffects DOM `<script>` insert/remove; third-party network requests when allowed
- */
-
 "use client";
 
 import Script from "next/script";

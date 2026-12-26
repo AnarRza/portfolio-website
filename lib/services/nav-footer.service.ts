@@ -1,15 +1,3 @@
-/**
- * @file nav-footer.service.ts
- * @description Navbar/footer singleton business logic, localization for public reads, audit + cache revalidation on writes.
- *
- * WHY: Keeps route handlers thin; centralizes merge rules for PATCH payloads.
- * HOW: Repository → Zod parse → Prisma update → `logAction` → `revalidatePath` for locales + public API paths.
- * ALTERNATIVES: GraphQL (rejected: REST already established in codebase).
- *
- * @dependencies @/lib/repositories/nav-footer.repository, @/lib/validations/nav-footer.schema, @/lib/audit/log, next/cache
- * @sideEffects DB update, audit log, revalidatePath
- */
-
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import type { FooterConfig, NavbarConfig } from "@prisma/client";

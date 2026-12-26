@@ -1,5 +1,3 @@
-
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { buildAdminNavItems } from "@/lib/auth/admin-nav";

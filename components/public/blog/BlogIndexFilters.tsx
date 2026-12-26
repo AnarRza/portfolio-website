@@ -1,8 +1,3 @@
-/**
- * @file BlogIndexFilters.tsx
- * @description Sticky tag pills, search, and sort for blog index.
- */
-
 "use client";
 
 import { FaSearch } from "react-icons/fa";

@@ -1,8 +1,3 @@
-/**
- * @file BlogSidebarNewsletter.tsx
- * @description Compact newsletter signup for blog article sidebar.
- */
-
 "use client";
 
 import { useState } from "react";

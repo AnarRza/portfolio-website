@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/media/bulk
- * @description Bulk delete many media files (parallel Storage removal + single Prisma deleteMany).
- *
- * WHY: Admin grid multi-select actions must not N+1 the API with sequential DELETEs.
- * HOW: `requireAdmin` → Zod `{ ids }` → `mediaService.bulkDeleteMedia` (Promise.all Storage via batched `remove`).
- * ALTERNATIVES: Synchronous sequential deletes (rejected: slow for large selections).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, zod, @/lib/services/media.service
- * @sideEffects Storage delete, Prisma deleteMany, audit, revalidatePath
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

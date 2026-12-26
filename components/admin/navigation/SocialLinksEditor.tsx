@@ -1,15 +1,3 @@
-/**
- * @file SocialLinksEditor.tsx
- * @description Sortable social rows: platform name, emoji icon, URL.
- *
- * WHY: Footer admin section isolated.
- * HOW: `SortableList` + `IconPicker`.
- * ALTERNATIVES: Fixed platform enum (rejected: IconPicker already free-form).
- *
- * @dependencies SortableList, IconPicker
- * @sideEffects none
- */
-
 "use client";
 
 import IconPicker from "@/components/admin/shared/IconPicker";

@@ -1,15 +1,3 @@
-/**
- * @file ConsentLogTable.tsx
- * @description Paginated consent log grid (no raw IP; DB stores hash only).
- *
- * WHY: Admin visibility into consent choices without exposing visitor IPs.
- * HOW: Client fetch with `page`/`limit`; CSV export from the currently loaded page set.
- * ALTERNATIVES: Server-side CSV stream (rejected: client export matches existing admin UX).
- *
- * @dependencies react
- * @sideEffects fetch to `/api/admin/gdpr/logs`
- */
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";

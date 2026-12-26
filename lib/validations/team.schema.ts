@@ -1,14 +1,3 @@
-/**
- * @file lib/validations/team.schema.ts
- * @description Zod schemas for team invites and member updates.
- *
- * WHY: Shared validation for API bodies (server `safeParse`).
- * HOW: Strict strings + native enums from Prisma.
- *
- * @dependencies zod, @prisma/client
- * @sideEffects none
- */
-
 import { AdminRole } from "@prisma/client";
 import { z } from "zod";
 

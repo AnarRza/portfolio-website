@@ -1,15 +1,3 @@
-/**
- * @file StarRatingInput.tsx
- * @description Clickable 1–5 star control with hover preview for admin testimonial forms.
- *
- * WHY: Keeps rating input consistent across create/edit and public submit.
- * HOW: Controlled `value` + `onChange`; keyboard focusable star buttons.
- * ALTERNATIVES: Native `<input type=range>` (rejected: poor UX for discrete stars).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 import { cn } from "@/lib/cn";

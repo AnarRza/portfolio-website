@@ -1,15 +1,3 @@
-/**
- * @file newsletter-welcome.ts
- * @description Post-confirmation welcome email (HTML string) including mandatory unsubscribe footer.
- *
- * WHY: Confirms ACTIVE state and offers one-click unsubscribe (legal + deliverability).
- * HOW: Plain HTML string with escaped dynamic parts.
- * ALTERNATIVES: MJML pipeline (rejected: extra build tooling).
- *
- * @dependencies none
- * @sideEffects none
- */
-
 export type NewsletterWelcomeEmailProps = {
   unsubscribeUrl: string;
   brandName?: string;

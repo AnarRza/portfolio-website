@@ -1,5 +1,3 @@
-
-
 export const HOME_ADMIN_SECTIONS = [
   "hero",
   "skills",

@@ -1,15 +1,3 @@
-/**
- * @file lib/services/team.service.ts
- * @description Team management: invites, role changes, activation — SUPER_ADMIN workflows.
- *
- * WHY: Centralizes invariants (last SUPER_ADMIN) + audit + Resend.
- * HOW: Repositories + `logAction` + `sendEmail` + `renderTeamInviteEmail`.
- * ALTERNATIVES: Server Actions (rejected: project uses REST route handlers).
- *
- * @dependencies @/lib/repositories/*, @/lib/audit/log, @/lib/email, bcryptjs, zod schemas
- * @sideEffects Prisma writes, outbound email, audit log
- */
-
 import bcrypt from "bcryptjs";
 import type { AdminRole, AdminUser, InviteToken } from "@prisma/client";
 

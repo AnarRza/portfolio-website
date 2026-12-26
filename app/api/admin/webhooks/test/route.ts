@@ -1,7 +1,3 @@
-/**
- * @file Send a test notification to the configured Telegram/Slack/Discord integration.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";

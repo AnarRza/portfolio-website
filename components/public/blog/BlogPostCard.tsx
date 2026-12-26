@@ -1,8 +1,3 @@
-/**
- * @file BlogPostCard.tsx
- * @description Marketing blog card for index grid.
- */
-
 "use client";
 
 import Image from "next/image";

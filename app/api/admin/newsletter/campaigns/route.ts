@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns
- * @description Campaign list and create.
- *
- * WHY: Campaign tab loads this endpoint; POST creates drafts or scheduled rows.
- * HOW: `requireAdmin` → Zod on POST → `newsletterService`.
- * ALTERNATIVES: tRPC (rejected: not in stack).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects POST: Prisma insert + audit + revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

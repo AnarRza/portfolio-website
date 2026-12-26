@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/case-studies/[slug]
- * @description Public case study detail from Prisma with optional admin preview.
- *
- * WHY: Replaces legacy JSON-driven case page with CMS-backed HTML + metrics + gallery.
- * HOW: `preview=true` + admin session loads any status; otherwise published-only + nav.
- * ALTERNATIVES: Draft preview via signed token (rejected: session gate is enough).
- *
- * @dependencies next-intl/server, @/lib/auth/session, @/lib/services/case-study.service
- * @sideEffects none (read-only)
- */
-
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";

@@ -1,13 +1,13 @@
 FROM node:20-alpine AS base
 
-# ─── Dependencies ───────────────────────────────────────────────
+# Dependencies
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-# ─── Builder ────────────────────────────────────────────────────
+# Builder
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
@@ -21,7 +21,7 @@ ENV NODE_ENV=production
 
 RUN npm run build
 
-# ─── Runner ─────────────────────────────────────────────────────
+# Runner
 FROM base AS runner
 WORKDIR /app
 

@@ -1,15 +1,3 @@
-/**
- * @file NavLinkEditor.tsx
- * @description Single navigation link row: localized labels, URL, toggles, optional icon, optional dropdown children.
- *
- * WHY: Card UI used inside `SortableList` on navbar admin page.
- * HOW: Controlled `NavLinkInput`; `depth` 1 hides “add dropdown” to enforce max depth.
- * ALTERNATIVES: Modal editor (rejected: slower iteration for many links).
- *
- * @dependencies React, LocalizedInput, IconPicker, DropdownEditor
- * @sideEffects none
- */
-
 "use client";
 
 import { useState } from "react";

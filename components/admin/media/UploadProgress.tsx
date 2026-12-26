@@ -1,15 +1,3 @@
-/**
- * @file UploadProgress.tsx
- * @description Per-file upload row: filename label + percent fill bar (reduced-motion aware).
- *
- * WHY: Multi-file drag/drop needs clear per-item progress without blocking the whole grid.
- * HOW: Controlled `percent` (0–100) drives a `div` width; `useReducedMotion` shortens transitions.
- * ALTERNATIVES: Circular per-file spinners (rejected: spec asks bar + %).
- *
- * @dependencies framer-motion, react
- * @sideEffects none
- */
-
 "use client";
 
 import { useReducedMotion } from "framer-motion";

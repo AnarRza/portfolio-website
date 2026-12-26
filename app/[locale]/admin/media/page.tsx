@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/media
- * @description Server entry for Media Library: auth gate + initial stats/list via `mediaService`.
- *
- * WHY: First paint gets real counts + first grid page without client-side waterfall.
- * HOW: `getSession` redirect; `Promise.all` stats + list query defaults.
- * ALTERNATIVES: Client-only first fetch (rejected: slower TTFB for admins).
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/media.service
- * @sideEffects none (read-only)
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

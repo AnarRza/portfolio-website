@@ -1,7 +1,3 @@
-/**
- * @file Stream PDF CV for admins (`@react-pdf/renderer`).
- */
-
 import React from "react";
 import { NextRequest, NextResponse } from "next/server";
 

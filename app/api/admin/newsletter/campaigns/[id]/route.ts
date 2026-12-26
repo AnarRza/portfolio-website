@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns/[id]
- * @description Single campaign read, update, delete.
- *
- * WHY: Editor page hydration + autosave PATCH + destructive DELETE.
- * HOW: `requireAdmin` → Zod on PATCH → service guards `SENT` immutability + `SENDING` delete lock.
- * ALTERNATIVES: PATCH-only archive (rejected: explicit DELETE in spec).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects PATCH/DELETE: Prisma + audit + revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

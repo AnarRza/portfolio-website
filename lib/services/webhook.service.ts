@@ -1,7 +1,3 @@
-/**
- * @description Outbound admin notifications (Telegram, Slack, Discord) with encrypted tokens in DB.
- */
-
 import type { WebhookConfig } from "@prisma/client";
 
 import { encryptAesGcm, decryptAesGcm } from "@/lib/crypto/field-crypto";
@@ -180,7 +176,7 @@ export async function sendWebhook(
       const token = decryptSecretField(tg.botTokenEnc);
       await sendTelegram(token, tg.chatId, text);
     } catch {
-      /* swallow — never break primary flow */
+      /* swallow - never break primary flow */
     }
   }
 

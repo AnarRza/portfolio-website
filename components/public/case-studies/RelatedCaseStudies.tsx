@@ -1,15 +1,3 @@
-/**
- * @file RelatedCaseStudies.tsx
- * @description Sidebar block linking to related published case studies.
- *
- * WHY: Keeps readers in the case study funnel without bespoke SQL in the page file.
- * HOW: Maps `PublicCaseStudyCard` to compact links.
- * ALTERNATIVES: “Random” related (rejected: industry match is more coherent).
- *
- * @dependencies next/link
- * @sideEffects none
- */
-
 import Link from "next/link";
 
 import type { PublicCaseStudyCard } from "@/lib/services/case-study.service";

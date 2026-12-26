@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/newsletter/confirmed
- * @description Post double opt-in confirmation thank-you surface with motion-safe animation.
- *
- * WHY: Human-readable outcome instead of raw JSON from the API redirect target.
- * HOW: Framer Motion entrance + link back to localized home.
- * ALTERNATIVES: Inline message on homepage (rejected: dedicated URL is shareable/bookmarkable).
- *
- * @dependencies next/link, framer-motion, next/navigation
- * @sideEffects none
- */
-
 "use client";
 
 import Link from "next/link";

@@ -1,15 +1,3 @@
-/**
- * @file FooterPreview.tsx
- * @description Scaled footer preview (columns + newsletter block) for admin.
- *
- * WHY: Matches public footer structure without fetching.
- * HOW: Tailwind grid mock + `framer-motion` (respects reduced motion).
- * ALTERNATIVES: iframe to public page (rejected: spec says no iframe).
- *
- * @dependencies framer-motion, @/lib/types/nav-footer-public
- * @sideEffects none
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";

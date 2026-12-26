@@ -1,5 +1,3 @@
-
-
 import { z } from "zod";
 
 export const bannerPositionSchema = z.enum(["bottom", "bottom-left", "bottom-right"]);

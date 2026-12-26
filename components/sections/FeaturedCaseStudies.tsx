@@ -1,15 +1,3 @@
-/**
- * @file FeaturedCaseStudies.tsx
- * @description Homepage case study rail backed by Prisma `featured` + `PUBLISHED` rows.
- *
- * WHY: Replaces legacy JSON marketing doc for this section per product direction.
- * HOW: Server passes `items`; empty state mirrors prior marketing empty UX.
- * ALTERNATIVES: Keep CMS JSON (rejected: task requires DB-backed featured list).
- *
- * @dependencies next-intl, @/components/public/case-studies/CaseStudyGrid
- * @sideEffects none
- */
-
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";

@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/newsletter/subscribe
- * @description Public double opt-in subscribe: rate limit, honeypot, PENDING row, confirmation email.
- *
- * WHY: Footer/popup forms post here without admin auth.
- * HOW: IP rate limit → Zod → `newsletterService.subscribePublic`.
- * ALTERNATIVES: Edge middleware rate limit (rejected: keep logic colocated).
- *
- * @dependencies next/server, @/lib/rate-limit/newsletter-subscribe, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
- * @sideEffects Prisma upsert path, Resend email
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { allowNewsletterSubscribe } from "@/lib/rate-limit/newsletter-subscribe";

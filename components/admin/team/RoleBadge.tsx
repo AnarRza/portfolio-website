@@ -1,8 +1,3 @@
-/**
- * @file RoleBadge.tsx
- * @description Colored role pill for admin team UI.
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

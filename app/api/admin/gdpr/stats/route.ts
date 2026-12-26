@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/gdpr/stats
- * @description Aggregate consent statistics for GDPR admin dashboard.
- *
- * WHY: Cheap derived metrics without client-side scanning of full logs.
- * HOW: `requireAdmin` → `gdprService.getConsentStats`.
- * ALTERNATIVES: Materialized view (rejected: overkill for portfolio traffic).
- *
- * @dependencies next/server, @/lib/auth/middleware, @/lib/services/gdpr.service
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";

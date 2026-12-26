@@ -1,11 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Public blog reads; mutating methods must not be anonymous (previously anyone could POST/PUT/DELETE).
-// ⚡ WHY THIS APPROACH: Export bare `GET`, wrap mutators with `requireAdmin`; persistence via blogService + DB.
-// 🔄 ALTERNATIVES: Separate `/api/admin/blog-posts` only (rejected: would require large admin UI refactor now).
-// ⚠️  TRADEOFFS: Same URL serves public + admin verbs — ensure CDN caches only GET.
-// 🗄️ DATA FLOW: Route → blogService → Repository → DB
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";
@@ -41,9 +33,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * @security Prevents SEO spam / defacement by posting arbitrary posts as your brand.
- */
 async function handlePOST(request: NextRequest) {
   try {
     const session = await getSession(request);
@@ -73,9 +62,6 @@ async function handlePOST(request: NextRequest) {
   }
 }
 
-/**
- * @security Stops attackers mutating competitor links or injecting malware into post bodies served from your domain.
- */
 async function handlePUT(request: NextRequest) {
   try {
     const session = await getSession(request);
@@ -111,9 +97,6 @@ async function handlePUT(request: NextRequest) {
   }
 }
 
-/**
- * @security Prevents total content wipe (DELETE all) that would nuke organic traffic overnight.
- */
 async function handlePATCH(request: NextRequest) {
   try {
     const session = await getSession(request);

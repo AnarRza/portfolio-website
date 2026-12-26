@@ -1,15 +1,3 @@
-/**
- * @file newsletter-confirm.ts
- * @description HTML string template for double opt-in confirmation email (no React server render).
- *
- * WHY: Keeps email rendering free of `react-dom/server` per project constraint.
- * HOW: Interpolate escaped URLs and copy into a single HTML document string.
- * ALTERNATIVES: React Email (rejected: would pull react-dom/server patterns).
- *
- * @dependencies none
- * @sideEffects none
- */
-
 export type NewsletterConfirmEmailProps = {
   confirmUrl: string;
   brandName?: string;

@@ -1,5 +1,3 @@
-
-
 import type { Prisma, SiteConfig } from "@prisma/client";
 
 import { AuditAction } from "@/lib/audit/actions";

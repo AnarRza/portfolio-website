@@ -1,15 +1,3 @@
-/**
- * @file ServicesInput.tsx
- * @description Tag-like multi-value input for `CaseStudy.services` string array.
- *
- * WHY: Matches public filter chips and keeps values as plain strings (no join table).
- * HOW: Controlled array + text input on Enter/comma; removable pills.
- * ALTERNATIVES: Multi-select from fixed taxonomy (rejected: free-form services requested).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 import { useCallback, useState } from "react";

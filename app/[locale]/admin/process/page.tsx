@@ -1,13 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/process
- * @description Server entry for the "Necə işləyirəm?" process-steps CRM: auth gate + prefetch.
- *
- * WHY: Replaces the old free-form `process.steps` SiteConfig editor with typed CRUD.
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/process.service
- * @sideEffects redirect when unauthenticated
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

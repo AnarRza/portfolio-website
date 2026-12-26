@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/process
- * @description List + create for process steps (CRM).
- *
- * WHY: Dedicated Prisma-backed CRUD replaces the old `process.steps` SiteConfig blob
- * (previously read/written straight through `configService` here).
- * HOW: `requireAdmin` → service list/create → `revalidateTag("process")` (done in service layer).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/process.service
- * @sideEffects POST: Prisma insert, audit, cache tag invalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

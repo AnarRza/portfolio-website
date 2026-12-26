@@ -1,15 +1,3 @@
-/**
- * @file TestimonialForm.tsx
- * @description Modal create/edit form: localized fields, stars, uploads, live card preview.
- *
- * WHY: Keeps admin UX consistent with other CMS drawers (LocalizedInput + toasts upstream).
- * HOW: `POST /api/admin/testimonials` vs `PATCH` without `action` based on `initial`.
- * ALTERNATIVES: Dedicated `/edit` route (rejected: faster in-modal iteration).
- *
- * @dependencies react, @/components/admin/shared/LocalizedInput, ./StarRatingInput
- * @sideEffects POST/PATCH via `onSaved` callback performing `fetch` (parent may own toast)
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

@@ -1,8 +1,3 @@
-/**
- * @file password-reset.ts
- * @description HTML email for admin password reset (plain string, no react-dom/server).
- */
-
 export type PasswordResetEmailProps = {
   resetUrl: string;
   brandName?: string;

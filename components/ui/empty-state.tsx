@@ -1,12 +1,5 @@
 "use client";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Empty lists feel like failures — guided recovery (CTA) restores momentum.
-// ⚡ DESIGN DECISION: Neutral bordered card + illustration slot (SVG or image) + primary CTA.
-// 🔄 ALTERNATIVES: Full-page empty (rejected: reusable inside tables/modals).
-// ♿ ACCESSIBILITY: Heading level defaults to `h2` via `title`; description is paragraph text.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -23,9 +16,6 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-/**
- * @pattern Stateless presentation — actions wired by parent (router.push, modal open).
- */
 export function EmptyState({
   title,
   description,

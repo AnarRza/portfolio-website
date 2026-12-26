@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/cron/newsletter-dispatch
- * @description Processes due `SCHEDULED` newsletter campaigns in bounded chunks (intended for Vercel Cron).
- *
- * WHY: Serverless cannot rely on a long-running sender; cron + chunked send drains the queue safely.
- * HOW: `x-revalidate-secret` timing-safe compare → `dispatchDueScheduledCampaigns`.
- * ALTERNATIVES: Dedicated worker container (rejected: ops overhead).
- *
- * @dependencies next/server, @/lib/auth/timing-safe, @/lib/env, @/lib/audit/actions, @/lib/services/newsletter.service
- * @sideEffects Resend batches, Prisma, audit (via service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { AUDIT_ACTOR_SYSTEM } from "@/lib/audit/actions";

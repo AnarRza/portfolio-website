@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Long tables need chunked navigation — infinite scroll hides totals (bad for admin audits).
-// ⚡ DESIGN DECISION: Numeric window with ellipsis-free simple range (first/prev/next/last) to limit complexity.
-// 🔄 ALTERNATIVES: Cursor pagination (rejected for generic table UI; API-specific).
-// ♿ ACCESSIBILITY: `nav` landmark + `aria-label`; current page `aria-current="page"`.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 "use client";
 
 import { cn } from "@/lib/cn";
@@ -18,9 +11,6 @@ export interface PaginationProps {
   className?: string;
 }
 
-/**
- * @pattern Controlled pagination — parent owns page state + fetches slice.
- */
 export function Pagination({ page, totalPages, onPageChange, className }: PaginationProps) {
   const safeTotal = Math.max(1, totalPages);
   const current = Math.min(Math.max(1, page), safeTotal);

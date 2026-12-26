@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/leads
- * @description Paginated, filterable lead list for the CRM admin UI.
- *
- * WHY: Separates read-heavy list from detail/mutation routes for caching and simpler RBAC tests.
- * HOW: `requireAdmin` → `leadFilterQuerySchema.safeParse` → `contactService.getLeadsForAdmin`.
- * ALTERNATIVES: GraphQL single endpoint (rejected: REST matches existing admin API style).
- *
- * @dependencies next/server, @/lib/auth/middleware, @/lib/services/contact.service, @/lib/validations/lead.schema
- * @sideEffects none (read-only)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { requireAdmin } from "@/lib/auth/middleware";

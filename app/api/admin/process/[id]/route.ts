@@ -1,11 +1,3 @@
-/**
- * @file route.ts — /api/admin/process/[id]
- * @description Single process-step read, partial update, delete.
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/process.service
- * @sideEffects Prisma writes on PATCH/DELETE, audit, cache tag invalidation
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

@@ -1,15 +1,3 @@
-/**
- * @file MediaList.tsx
- * @description Dense list/table layout for power users (sortable columns implied by header labels).
- *
- * WHY: Complements grid view for comparing filenames/sizes/dates in one scan column.
- * HOW: `next/image` thumb column + checkbox + meta columns.
- * ALTERNATIVES: Virtualized list (rejected until list sizes justify `react-window`).
- *
- * @dependencies next/image, react
- * @sideEffects none
- */
-
 "use client";
 
 import Image from "next/image";

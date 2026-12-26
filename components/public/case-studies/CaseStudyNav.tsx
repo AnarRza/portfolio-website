@@ -1,15 +1,3 @@
-/**
- * @file CaseStudyNav.tsx
- * @description Prev/next navigation between published case studies by timeline order.
- *
- * WHY: Encourages sequential reading without duplicating Prisma queries in JSX.
- * HOW: Renders optional links when `older` / `newer` slugs exist.
- * ALTERNATIVES: Infinite “read next” carousel (rejected: spec asked for prev/next).
- *
- * @dependencies next/link
- * @sideEffects none
- */
-
 import Link from "next/link";
 
 type NavItem = { slug: string; title: string };

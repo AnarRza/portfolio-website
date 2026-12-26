@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Global Person + WebSite JSON-LD for the locale layout (replaces hardcoded StructuredData).
-// ⚡ WHY THIS APPROACH: Server component loads hero + home `SeoMeta`; merges admin `jsonLd` into one `@graph`.
-// 🔍 SEO IMPACT: Knowledge graph baseline; admin can extend graph without losing Person/WebSite.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import {
   buildPersonJsonLd,
   buildWebSiteJsonLd,

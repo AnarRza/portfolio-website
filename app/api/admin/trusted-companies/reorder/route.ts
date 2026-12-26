@@ -1,14 +1,3 @@
-/**
- * @file route.ts — /api/admin/trusted-companies/reorder
- * @description Persists drag-sorted order for all trusted companies.
- *
- * WHY: Public home surface reads `sortOrder` for stable ordering.
- * HOW: `requireAdmin` → Zod `{ ids }` → service validates full id set → Prisma transaction.
- *
- * @dependencies next/server, next/cache, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/trusted-company.service
- * @sideEffects Prisma updates, audit, ISR revalidation
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

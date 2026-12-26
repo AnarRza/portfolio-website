@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Article schema for blog posts (`datePublished`, `author`, headline) + optional admin `jsonLd`.
-// ⚡ WHY THIS APPROACH: Sync server child — receives serialized post from page (no extra fetch).
-// 🔍 SEO IMPACT: Article rich-result eligibility; aligns `mainEntityOfPage` with canonical article URL.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { mergeSchemaOrgGraph } from "@/lib/seo/json-ld";
 import { absoluteUrl } from "@/lib/seo/site-url";
 import { resolveOgImageUrl } from "@/lib/seo/metadata-utils";

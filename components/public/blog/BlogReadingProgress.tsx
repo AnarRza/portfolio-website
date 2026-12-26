@@ -1,8 +1,3 @@
-/**
- * @file BlogReadingProgress.tsx
- * @description Thin scroll progress bar (brand accent) for article pages.
- */
-
 "use client";
 
 import { useEffect, useState } from "react";

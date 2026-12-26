@@ -1,5 +1,3 @@
-
-
 import type { CaseStudiesFile } from "@/lib/case-studies/types";
 
 type L = { az: string; en: string; ru: string };

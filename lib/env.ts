@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Central, fail-fast validation of server secrets and URLs so we never run with weak or missing config (silent undefined caused the old auth bypasses).
-// ⚡ WHY THIS APPROACH: Zod parses once on first `env.*` access; `parseServerEnv` is pure for unit tests without double-evaluating `process.env`.
-// 🔄 ALTERNATIVES: dotenv-flow + manual checks (rejected: no schema); envalid (rejected: one more dep; Zod already in stack).
-// ⚠️  TRADEOFFS: Any import that reads `env.*` triggers validation — invalid deploys crash on first request (intentional).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { z } from "zod";
 
 const optionalUrl = z.preprocess(
@@ -54,11 +47,7 @@ const serverEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
-/**
- * @description Parses and validates environment variables from an arbitrary source (used in tests with custom objects).
- * @security Ensures secrets meet minimum length before any session or revalidation logic runs.
- * @throws {Error} When validation fails, with a human-readable message (fail-fast).
- */
+/** Parses and validates environment variables from an arbitrary source (used in tests with custom objects). */
 export function parseServerEnv(
   source: Record<string, string | undefined>
 ): ServerEnv {
@@ -93,16 +82,12 @@ export function parseServerEnv(
 
 let cachedEnv: ServerEnv | undefined;
 
-/** @internal Vitest only — clears memoized env between cases that mutate `process.env`. */
+/** @internal Vitest only - clears memoized env between cases that mutate `process.env`. */
 export function __resetEnvCacheForTests(): void {
   cachedEnv = undefined;
 }
 
-/**
- * @description Lazily parses `process.env` once and caches the result.
- * @security Same guarantees as `parseServerEnv`; avoids parsing before tests set `process.env` when tests only import `parseServerEnv`.
- * @throws {Error} On first access if environment is invalid.
- */
+/** Lazily parses `process.env` once and caches the result. */
 export function getEnv(): ServerEnv {
   if (!cachedEnv) {
     cachedEnv = parseServerEnv(process.env);
@@ -110,9 +95,7 @@ export function getEnv(): ServerEnv {
   return cachedEnv;
 }
 
-/**
- * @description Proxy so callers can use `env.SESSION_SECRET` while keeping lazy validation for testability of `parseServerEnv`.
- */
+/** Proxy so callers can use `env.SESSION_SECRET` while keeping lazy validation for testability of `parseServerEnv`. */
 export const env = new Proxy({} as ServerEnv, {
   get(_target, prop: keyof ServerEnv) {
     return getEnv()[prop];

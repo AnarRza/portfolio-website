@@ -1,7 +1,3 @@
-/**
- * @file Update current admin profile fields (displayName, email, avatarUrl).
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuditAction } from "@/lib/audit/actions";

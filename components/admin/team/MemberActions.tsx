@@ -1,8 +1,3 @@
-/**
- * @file MemberActions.tsx
- * @description Row actions: role change, activate/deactivate (SUPER_ADMIN self-row disabled).
- */
-
 "use client";
 
 import type { AdminRole } from "@prisma/client";

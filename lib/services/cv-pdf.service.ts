@@ -1,7 +1,3 @@
-/**
- * @description Builds CV PDF payload from `SiteConfig` slices (hero + about + skills).
- */
-
 import { configService } from "@/lib/services/config.service";
 import { serviceRepository } from "@/lib/repositories/service.repository";
 

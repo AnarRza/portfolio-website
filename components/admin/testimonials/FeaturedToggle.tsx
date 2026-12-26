@@ -1,15 +1,3 @@
-/**
- * @file FeaturedToggle.tsx
- * @description Featured flag control for testimonials (home surface visibility when APPROVED).
- *
- * WHY: Small reusable control in table + form contexts.
- * HOW: Calls parent `onToggle` — network + toast handled upstream.
- * ALTERNATIVES: Native checkbox with PATCH debounce in parent only (rejected: need disabled/loading UX).
- *
- * @dependencies react
- * @sideEffects none
- */
-
 "use client";
 
 export function FeaturedToggle({

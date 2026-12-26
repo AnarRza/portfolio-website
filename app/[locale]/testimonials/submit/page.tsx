@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/testimonials/submit
- * @description Public testimonial submission page (moderated queue).
- *
- * WHY: Isolated URL for form analytics + clear UX separate from listing.
- * HOW: Renders `SubmitForm` client island.
- * ALTERNATIVES: Modal on listing page (rejected: spec asks dedicated route).
- *
- * @dependencies @/components/public/testimonials/SubmitForm
- * @sideEffects none in this server file
- */
-
 import type { Metadata } from "next";
 
 import { SubmitForm } from "@/components/public/testimonials/SubmitForm";

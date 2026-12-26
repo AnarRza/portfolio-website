@@ -36,7 +36,7 @@ export function sanitizeHtml(html: string | undefined | null, options?: sanitize
 // so <script>, event-handler attributes (onload, onclick, ...) and external
 // references (<image href="https://...">, <use href="...">) must be stripped
 // before the file ever reaches storage. Tag/attribute names stay case-sensitive
-// (viewBox, clipPath) — sanitize-html's htmlparser2 lowercases them by default.
+// (viewBox, clipPath) - sanitize-html's htmlparser2 lowercases them by default.
 const SVG_ALLOWED_TAGS = [
   'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
   'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask',

@@ -1,10 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// 🔍 WHY THIS EXISTS: Ensure `getEnv()` / `env.*` first access succeeds in every test file; bootstrap MSW for future HTTP doubles.
-// ⚡ WHY THIS APPROACH: Central `process.env` seed avoids duplicating 32+ char secrets; MSW `bypass` avoids breaking undecided fetch calls.
-// 🔄 ALTERNATIVES: dotenv-cli per command (rejected: CI would need another wrapper).
-// ⚠️  TRADEOFFS: Tests share one env snapshot — use `parseServerEnv({})` for isolated parsing tests.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { setupServer } from "msw/node";
 

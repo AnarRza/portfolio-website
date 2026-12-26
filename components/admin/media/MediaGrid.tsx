@@ -1,15 +1,3 @@
-/**
- * @file MediaGrid.tsx
- * @description Responsive 6/4/2 column grid wrapping `MediaCard` with light stagger on mount.
- *
- * WHY: Default admin view for scanning many thumbnails quickly.
- * HOW: CSS grid breakpoints + `motion.div` per cell (`useReducedMotion` zeros delays).
- * ALTERNATIVES: Masonry (rejected: inconsistent heights complicate selection UX).
- *
- * @dependencies framer-motion, react
- * @sideEffects none
- */
-
 "use client";
 
 import { useReducedMotion, motion } from "framer-motion";

@@ -1,15 +1,3 @@
-/**
- * @file CaseStudiesClient.tsx
- * @description Client shell for `/admin/case-studies`: stats, filters, table, and navigation.
- *
- * WHY: Keeps server page thin while preserving interactive list UX (pagination + filters).
- * HOW: Fetches `/api/admin/case-studies` when query deps change; debounced filters optional.
- * ALTERNATIVES: React Query (rejected: not used in adjacent admin pages).
- *
- * @dependencies @/components/layout/AdminLayout, @/components/ToastProvider
- * @sideEffects fetch to admin APIs
- */
-
 "use client";
 
 import Link from "next/link";

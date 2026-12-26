@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/admin/newsletter/campaigns/[id]/send
- * @description Processes the next Resend batch chunk for a campaign (client should loop until `done`).
- *
- * WHY: Avoids serverless timeouts on large lists while exposing progress via `sentCount/total`.
- * HOW: `requireAdmin` → `newsletterService.processCampaignSendBatch`.
- * ALTERNATIVES: Single long request (rejected: Vercel timeouts).
- *
- * @dependencies next/server, @/lib/auth/session, @/lib/auth/middleware, @/lib/services/newsletter.service
- * @sideEffects Resend batch, Prisma updates, audit, revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth/session";

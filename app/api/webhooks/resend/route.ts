@@ -1,15 +1,3 @@
-/**
- * @file route.ts — /api/webhooks/resend
- * @description Ingest Resend webhook events (opens/clicks/bounces/complaints) with Svix signature verification.
- *
- * WHY: Close the loop on deliverability + campaign analytics.
- * HOW: Raw body → `Webhook.verify` → JSON parse → `WebhookEventSchema` → `processWebhookEvent`.
- * ALTERNATIVES: Unsigned webhook (rejected: trivially forgeable).
- *
- * @dependencies next/server, svix, @/lib/env, @/lib/services/newsletter.service, @/lib/validations/newsletter.schema
- * @sideEffects Prisma updates, audit (service), revalidate (service)
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import { Webhook } from "svix";
 

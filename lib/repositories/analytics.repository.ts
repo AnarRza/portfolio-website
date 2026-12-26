@@ -1,7 +1,3 @@
-/**
- * @description Prisma accessors for `PageView` and `DailyStats`.
- */
-
 import type { DailyStats, PageView, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";

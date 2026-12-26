@@ -1,5 +1,3 @@
-
-
 const WINDOW_MS = 60_000;
 const MAX = 60;
 

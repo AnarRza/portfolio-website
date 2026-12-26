@@ -1,8 +1,3 @@
-/**
- * @file route.ts — /api/admin/team
- * @description List staff members and send invites (SUPER_ADMIN only).
- */
-
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 

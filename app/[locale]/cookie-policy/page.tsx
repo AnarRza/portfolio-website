@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/cookie-policy
- * @description Public cookie policy page sourced from `GdprConfig` TipTap HTML (localized).
- *
- * WHY: Legal page must be editable from admin without redeploying static copy.
- * HOW: Server-read `gdprService.getGdprConfig` → pick locale field → `dangerouslySetInnerHTML` + JSON-LD.
- * ALTERNATIVES: MDX files per locale (rejected: admin-editable HTML is required).
- *
- * @dependencies next, next-intl/server, @/lib/services/gdpr.service, @/lib/seo/site-url
- * @sideEffects none (read-only)
- */
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";

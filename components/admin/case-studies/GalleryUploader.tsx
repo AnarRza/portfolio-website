@@ -1,15 +1,3 @@
-/**
- * @file GalleryUploader.tsx
- * @description Multi-image upload to `/api/admin/upload` with drag-reorder for gallery URLs.
- *
- * WHY: Case studies store ordered `galleryImages` string URLs in Prisma.
- * HOW: `SortableList` over URLs; add via file input + FormData upload.
- * ALTERNATIVES: Dedicated media picker modal (rejected: blog cover pattern is enough).
- *
- * @dependencies @/components/admin/shared/SortableList, @/components/ToastProvider
- * @sideEffects network upload
- */
-
 "use client";
 
 import Image from "next/image";

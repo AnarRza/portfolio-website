@@ -1,15 +1,3 @@
-/**
- * @file nav-footer.schema.ts
- * @description Zod schemas for navbar/footer singleton configs (admin PATCH + server guards).
- *
- * WHY: Single validation source for API bodies and recursive nav links.
- * HOW: `NavLinkSchema` uses `z.lazy` for `children`; refine blocks nested grandchildren.
- * ALTERNATIVES: JSON Schema (rejected: project standard is Zod).
- *
- * @dependencies zod
- * @sideEffects none
- */
-
 import { z } from "zod";
 
 export const LocaleTextSchema = z.object({

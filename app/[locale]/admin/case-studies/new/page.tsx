@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/case-studies/new
- * @description Server entry for creating a case study (auth gate + empty form shell).
- *
- * WHY: Separates create route from edit for clearer URLs and smaller client bundles.
- * HOW: `getSession` → redirect; render `CaseStudyForm` in `AdminLayout` via page wrapper.
- * ALTERNATIVES: Modal create on list page (rejected: deep-linking requested).
- *
- * @dependencies next/navigation, @/lib/auth/session
- * @sideEffects redirect when unauthenticated
- */
-
 import { redirect } from "next/navigation";
 
 import { CaseStudyForm } from "@/components/admin/case-studies/CaseStudyForm";

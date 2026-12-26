@@ -1,15 +1,3 @@
-/**
- * @file page.tsx — /[locale]/admin/newsletter
- * @description Server entry for newsletter admin: auth gate + parallel stats/list prefetch for client shell.
- *
- * WHY: Keeps first paint data-rich without client waterfall on critical admin surfaces.
- * HOW: `getSession` → redirect if missing → `Promise.all` stats + subscribers + campaigns.
- * ALTERNATIVES: Client-only fetch (rejected: slower first load).
- *
- * @dependencies next/navigation, @/lib/auth/session, @/lib/services/newsletter.service
- * @sideEffects none (read-only)
- */
-
 import { redirect } from "next/navigation";
 
 import { hasPermission } from "@/lib/auth/permissions";

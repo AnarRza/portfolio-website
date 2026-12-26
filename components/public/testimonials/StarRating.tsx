@@ -1,15 +1,3 @@
-/**
- * @file StarRating.tsx
- * @description Animated 5-star display: fills stars sequentially when scrolled into view.
- *
- * WHY: Marketing polish requested for testimonials; respects reduced motion.
- * HOW: Framer `whileInView` + staggered delays per star.
- * ALTERNATIVES: CSS-only `@keyframes` (rejected: stagger logic clearer in motion).
- *
- * @dependencies framer-motion, @/lib/cn
- * @sideEffects none
- */
-
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
